@@ -401,8 +401,10 @@ function histMosques(){
 function prayPlan(f,from,c,t,used,hint){
   const j = f.k === 'jumuah', opts = [];
   if (km(from,HARAM) <= NEAR_HARAM && !(used && used.has('haram'))) opts.push({at:'haram', loc:HARAM, start:f.adhan-(j?45:15), dur:j?90:40});
+  // after a prayer swap the visitor's next stop is known (c.prayTo): the mosque with the least detour on the way there comes first
+  const to = c && c.prayTo && c.prayTo[f.k], ab = to ? km(from,to) : 0, far = m => to && ab > 0.2 ? km(from,m)+km(m,to)-ab+0.5*Math.min(km(from,m), km(m,to)) : km(from,m);
   let best = null, bk = HIST_KM;
-  for (const m of histMosques()){ const k = km(from,m); if (k <= bk && !(used && used.has(m.en))){ bk = k; best = m } }
+  for (const m of histMosques()){ const k = far(m); if (k <= bk && !(used && used.has(m.en))){ bk = k; best = m } }
   // by: the latest arrival that still counts as on time (the adhan; for Friday, 10 minutes before it). Aiming 10 minutes early, but
   // arriving by the adhan beats a nameless nearby mosque
   if (best && travel(c,from,best,f.adhan-30).min <= HIST_MIN) opts.push({at:best, loc:best, start:f.adhan-(j?20:10), by:f.adhan-(j?10:0), dur:j?60:35});

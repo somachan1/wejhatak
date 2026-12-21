@@ -197,17 +197,20 @@ function swapMeal(n){
     if (L.overflow.length <= L0.overflow.length){ save(); return }
     g = nw.g }
   skip.length = had; if (mt0) mt[it.k] = mt0; else delete mt[it.k]; toast(T('noSwap')) }
-// ⇄ on a prayer: another mosque the visitor reaches before the iqama (the one shown is left out from now on);
+// ⇄ on a prayer: another mosque the visitor reaches before the iqama (the one shown is left out from now on), on the way between the stops
+// before and after the prayer first (where the visitor goes next is kept for it, c.prayTo, for prayPlan in engine.js);
 // when no named mosque is left, a mosque near the place before or after
 function swapPray(n){
   const c = C(), L0 = dayLayout(day), it = L0.items[n]; if (!it || it.type !== 'prayer') return;
-  const where = x => x.at === 'haram' ? 'haram' : x.at ? x.at.en : 'near:'+(x.near ? x.near[1] : '');
-  const skip = c.praySkip = c.praySkip || [], had = skip.length, was = where(it);
+  const at = x => x.at === 'haram' ? 'haram' : x.at ? x.at.en : 'near:'+(x.near ? x.near[1] : '');
   if (!it.at){ toast(T('noSwap')); return }
+  const nx = L0.items.slice(n+1).find(x => x.type !== 'travel' && x.type !== 'end' && x.type !== 'prayer' && where(x)), pt = c.prayTo = c.prayTo || {}, pt0 = pt[it.k];
+  if (nx) pt[it.k] = {lat:where(nx).lat, lng:where(nx).lng};
+  const skip = c.praySkip = c.praySkip || [], had = skip.length, was = at(it);
   skip.push(was);
   const L = dayLayout(day), nw = L.items.find(x => x.type === 'prayer' && x.k === it.k);
-  if (nw && where(nw) !== was && L.overflow.length <= L0.overflow.length){ save(); return }
-  skip.length = had; if (mt0) mt[it.k] = mt0; else delete mt[it.k]; toast(T('noSwap')) }
+  if (nw && at(nw) !== was && L.overflow.length <= L0.overflow.length){ save(); return }
+  skip.length = had; if (pt0) pt[it.k] = pt0; else delete pt[it.k]; toast(T('noSwap')) }
 /* ---------- يومي الآن | the live day ----------
    "Start my day" turns it on: the top of the plan shows what is on now, what is next (when to leave, and directions) and the time
    to the next prayer, updated every 30 seconds. With the phone's location, staying at a place 10 minutes or more past its planned
