@@ -118,6 +118,15 @@ const PL = [
 ['khatqafz','fun','خط القفز (ترامبولين)','Khat al-Qafz (trampoline park)',24.4812,39.6568,60,'e',16,24,-1,1,'l',0,'',''],
 ['landactive','fun','لاند أكتف','Land Active',24.5116,39.6992,75,'e',16,24,-1,1,'l',0,'صالة ألعاب حركية','Indoor activity park'],
 ['funtory','fun','فنتوري','Funtory',24.4504,39.5560,75,'e',16,24,-1,1,'l',0,'ألعاب حركية وتعليمية للأطفال','Active and learning games for children'],
+/* more in Al-Awali and the east (Google Maps, 21 Dec 2026; hours approximate) */
+['qurayza','heritage','جبل بني قريظة','Jabal Bani Qurayza',24.4316,39.6599,30,'m',6,18,0,0,'m',0,'ديار بني قريظة في العوالي','Where the Banu Qurayza lived, in Al-Awali'],
+['shuran','parks','مسارات شوران','Shuran Trails',24.4096,39.6455,60,'e',16,23,0,0,'h',0,'مسارات مشي في التلال','Walking trails in the hills'],
+['muqrin','parks','ممشى الأمير مقرن بن عبدالعزيز','Prince Muqrin bin Abdulaziz Walkway',24.4782,39.6508,45,'e',16,24,0,0,'m',0,'',''],
+['kfdpark','parks','حديقة مخطط الملك فهد','King Fahd District Park',24.5044,39.6901,60,'e',16,24,0,0,'l',0,'',''],
+['happy','fun','هابي للمرح','Happy Fun',24.4042,39.6533,90,'e',16,24,-1,1,'l',1,'مدينة ملاهٍ عائلية','Family amusement park'],
+['escape','fun','وقت الهروب','Escape Time',24.4745,39.6474,75,'e',14,24,-1,2,'l',0,'غرف هروب، احجز مسبقاً','Escape rooms; book ahead'],
+['familymall','shop','مجمع العائلة الدائري','Family Mall (Ring Road)',24.4811,39.6563,60,'e',10,24,-1,1,'l',0,'',''],
+['basmat','shop','بصمة الحرم (كل شيء 5 ريال)','Basmat Al-Haram (everything 5 riyals)',24.4428,39.6362,45,'e',9,24,-1,0,'l',0,'هدايا بأسعار مخفضة','Bargain gifts'],
 ];
 const P = {};
 PL.forEach(r => { const [id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq] = r; P[id] = {id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq} });
@@ -129,9 +138,34 @@ const DAY_HOURS = {
       souq:[16,24], mall:[16,24], safiyyah:[16,23], creation:[16,23], khair:[16,23], sirah:[16,23], qisat:[16,24], majidi:[16,24], alnoor:[16,24], qubafront:[16,24], funday:[16,24],
       empire:[16,24], pinz:[16,28], bowlwood:[17.5,24.5], bowlplanet:[17,28], trend:[17,29], marsa:[14,29], billibar:[16,28.5], sparkys:[16,24], sparkys2:[16,24], hokair:[16,24], gamesclub:[16,26]}
 };
+/* ساعات العمل من خرائط Google (21 ديسمبر 2026) لكل يوم | opening hours from Google Maps, checked 21 December 2026, per day of the week.
+   d = every day not listed; 0 Sunday, 1 Monday … 4 Thursday, 5 Friday, 6 Saturday; null = closed that day.
+   Four numbers mean a break in the day: [opens, closes, opens again, closes]. Hours past 24 are after midnight (26 = 2:00 am).
+   These win over the opens/closes in PL and over DAY_HOURS. Places missing here had no hours on Google Maps. */
+const GHOURS = {
+  saqifa:{d:[7.5,16.75], 5:[7.5,11.25,13.25,16.75], 6:null, 0:null}, seerah:{d:[8,22.5], 5:[13,22.5], 6:[16,23.5]},
+  archexh:{d:[10,19], 5:null}, darmadinah:{d:[11,18], 5:null}, quranc:{d:[6.17,12,14,19], 5:[15,19], 6:[7,11,15,19]},
+  datemkt:{d:[6,24]}, mall:{d:[9,25]}, safiyyah:{d:[7,23.5], 5:[13,24]}, creation:{d:[7,23.5], 5:[13,24]},
+  sirah:{d:[5,12,16,23.5]}, urwa:{d:[8,18], 5:[22,24]}, ghars:{d:[16,24]}, alnoor:{d:[10,23.5], 5:[14,24]}, qubasq:{d:[0,24], 6:null},
+  sparkys:{d:[10,23.5], 4:[10,24.5], 5:[14,24.5]}, sparkys2:{d:[15.5,23], 4:[15.5,24], 5:[15.5,24], 6:[14.5,23]},
+  hokair:{d:[15.5,23], 4:[15.5,24], 5:[15.5,24], 6:[14.5,23]}, mustazil:{d:[5,13.33,16.5,23.33], 5:[5,13,16.5,23.33]},
+  marbad:{d:[16.5,23], 5:null}, callig:{d:[9.5,21], 5:[16,21], 6:[9.5,25]}, amoudi:{d:[8,21], 5:[15,21]},
+  artscenter:{d:[17,23], 0:null}, alqarrat:{d:[8,25], 5:[14,25]}, manar:{d:[9,23], 5:[13,23]}, aliat:{d:[9.5,24], 5:[14,24]},
+  funtory:{d:[16.5,24], 4:[16.5,26], 5:[16.5,26]}, pinz:{d:[16,26], 4:[16,28], 5:[16,28]},
+  bowlwood:{d:[17.5,29.5], 3:null, 4:[17.5,25], 5:[17.5,24.5]}, bowlplanet:{d:[17,26], 2:[17,24], 4:[17,28], 5:[17,28]},
+  trend:{d:[17,29]}, marsa:{d:[14,29]}, billibar:{d:[13,28.5], 5:[16,28.5]}, landactive:{d:[16,24], 4:[16,25], 5:[16,25]},
+  khatqafz:{d:[16,24], 4:[16,25], 5:[16,25]}, uhudview:{d:[9,18.5]}, ihn:{d:[9,24], 5:null}, faqir:{d:[9,17], 5:[13,17]},
+  reefbustan:{d:[16,25.5], 4:[16,26], 5:[16,26]}, gamesclub:{d:[17,26], 4:[17,28], 5:[17,28], 6:[17,27]},
+  happy:{d:[15,24]}, escape:{d:[16,24], 0:null}, familymall:{d:[8,25], 5:[16,25]}, basmat:{d:[7.5,26.5], 5:[14,26.5]}
+};
 const dow = c => toD(c.start).getUTCDay();
 // hours past 24 run into the next morning (26 = 2:00 am); a place open around the clock stays open after midnight too
-function hoursOn(p, wd){ const d = DAY_HOURS[wd], h = d && p.id in d ? d[p.id] : [p.open, p.close]; return h && h[0] === 0 && h[1] === 24 ? [0,48] : h }
+function hoursOn(p, wd){
+  const g = GHOURS[p.id], d = DAY_HOURS[wd], base = g && 'd' in g ? g.d : d && p.id in d ? d[p.id] : [p.open, p.close];
+  const h = g && wd in g ? g[wd] : base; if (!h) return null;
+  return h.length === 2 && h[0] === 0 && h[1] >= 24 ? [0,48] : h.map(x => Math.round(x*60)/60) }
+// the first start at or after minute s when a visit of n minutes fits inside the opening hours h (from hoursOn), or -1
+function fitIn(h, s, n){ for (let i = 0; i < h.length; i += 2){ const a = Math.max(s, h[i]*60); if (a+n <= h[i+1]*60) return a } return -1 }
 /* mosques are not an interest: the visitor meets them at prayer times (prayPlan), so rows with cat 'mosques' are never picked as visits */
 const CATS = ['haram','heritage','shop','parks','fun'], ICON = {heritage:'🏛',fun:'🎳',haram:'🕌',mosques:'🧭',battle:'⛰',museums:'🏛',food:'🍯',shop:'🛍',parks:'🌳'};
 const KIDS = ['qubawalk','kfpark','mall','datefarm','hejaz','seerah','aqiq','datemkt','funday','qisat','safiyyah','creation','princepark','qubafront','alnoor','qwpark','empire','pinz','bowlwood','bowlplanet','sparkys','sparkys2','hokair'];
@@ -232,13 +266,15 @@ function busTrip(c,a,b,t){
 const stay = c => AREA[c.area] || AREA.central;
 const dur = (a,c) => Math.round(a.dur*(c.elderly?1.2:1)*(c.kids>0?1.1:1)/5)*5;
 /* outdoor places (parks, nature, farms, open historic sites) are visited only before 12 pm or after 4 pm, out of the midday heat */
-const OUT_IDS = new Set(['waqif','uhudcave','uhud','rumat','baqi','ghars','rumah','banihara','saqifa','khatam','ihn','faqir','mustazil']), HEAT = [720, 960];
+const OUT_IDS = new Set(['qurayza','waqif','uhudcave','uhud','rumat','baqi','ghars','rumah','banihara','saqifa','khatam','ihn','faqir','mustazil']), HEAT = [720, 960];
 const isOutdoor = p => p.cat === 'parks' || OUT_IDS.has(p.id);
 const inHeat = (s,e) => s < HEAT[1] && e > HEAT[0];
 // open on the chosen day, and open for at least the visit length inside the chosen from–to window (outside the midday heat if outdoors)
 function openInWindow(p,c){ const h = hoursOn(p,dow(c)); if (!h) return false;
-  const a = Math.max(h[0]*60,toM(c.startTime)), b = Math.min(h[1]*60,endM(c)), n = dur(p,c);
-  return isOutdoor(p) ? Math.min(b,HEAT[0])-a >= n || b-Math.max(a,HEAT[1]) >= n : b-a >= n }
+  const n = dur(p,c);
+  for (let i = 0; i < h.length; i += 2){ const a = Math.max(h[i]*60,toM(c.startTime)), b = Math.min(h[i+1]*60,endM(c));
+    if (isOutdoor(p) ? Math.min(b,HEAT[0])-a >= n || b-Math.max(a,HEAT[1]) >= n : b-a >= n) return true }
+  return false }
 function allowed(p,c){ return !blockedWhy(p,c) }
 function blockedWhy(p,c){
   if (c.elderly && p.walk === 'h') return T('noElderly');
@@ -247,7 +283,8 @@ function blockedWhy(p,c){
   if (!openInWindow(p,c)) return T('closedTime');
   return '';
 }
-function hoursTxt(p,c){ const h = hoursOn(p,dow(c)); return !h ? T('closedDay') : h[0] === 0 && h[1] >= 24 ? T('open24') : tf(h[0]*60)+' – '+tf(h[1]*60) }
+function hoursTxt(p,c){ const h = hoursOn(p,dow(c)); if (!h) return T('closedDay'); if (h[0] === 0 && h[1] >= 24) return T('open24');
+  const w = []; for (let i = 0; i < h.length; i += 2) w.push(tf(h[i]*60)+' – '+tf(h[i+1]*60)); return w.join(lang === 'ar' ? '، ' : ', ') }
 
 /* ---------- الأيام والأوقات الثابتة | days and fixed blocks ---------- */
 function tripDays(c){ return 1 }
@@ -328,15 +365,16 @@ function layout(d,ids,c){
       for (const relax of isP ? [false, true] : [false]){ if (pick >= 0) break;
       for (let i = 0; i < q.length; i++){
         const a = q[i], h = hoursOn(a,d.wd); if (!h || (a === H && f.type !== 'end')) continue;
-        const tr = travel(c,loc,a,cur); let s = Math.max(cur+tr.min,h[0]*60);
+        // the visit starts once the place is open and has to end before it closes (or before its midday break)
+        const tr = travel(c,loc,a,cur); let s = fitIn(h, cur+tr.min, dur(a,c)); if (s < 0) continue;
         // outdoors: not between 12 and 4 pm; wait for 4 pm only if that is at most half an hour away
-        if (isOutdoor(a) && inHeat(s, s+dur(a,c))){ if (HEAT[1]-s > 30) continue; s = HEAT[1] }
+        if (isOutdoor(a) && inHeat(s, s+dur(a,c))){ if (HEAT[1]-s > 30) continue; s = fitIn(h, HEAT[1], dur(a,c)); if (s < 0) continue }
         const e = s+dur(a,c);
         let ok;
         if (wantH || after) ok = e+travel(c,a,HARAM,e).min+(wantH ? hd : 0) <= hs;
         else if (isP){ const pp = prayPlan(f,a,c,relax ? e : undefined); ok = e+(pp.loc ? travel(c,a,pp.loc,e).min : 0) <= pp.start }
         else ok = e+(f.loc ? travel(c,a,f.loc,e).min : 0) <= f.start;
-        if (ok && e <= h[1]*60){ pick = i; pl = {a,tr,s,e}; break }
+        if (ok){ pick = i; pl = {a,tr,s,e}; break }
       } }
       if (pick < 0) break;
       go(pl.a, pl.s, pl.tr);
