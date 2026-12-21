@@ -187,6 +187,9 @@ const PL = [
 /* more in Quba and the central area, second pass (Google Maps, 22 Dec 2026) */
 ['qubawsouq','shop','سوق بركة المدينة (ممشى قباء)','Quba Walkway Souq',24.4411,39.6161,40,'e',8,24,-1,1,'l',0,'سوق هدايا وتمور على ممشى قباء','Souvenirs and dates on the Quba walkway'],
 ['hayy','heritage','مشروع الحي','Al-Hayy Project',24.4579,39.6015,30,'m',6,22,0,0,'l',0,'حي مدني قديم مُرمَّم','Restored old Madinah neighbourhood'],
+/* more in the east and north, second pass (Google Maps, 22 Dec 2026) */
+['haraj','shop','حراج المدينة','Haraj Al-Madinah',24.5490,39.5977,45,'e',8,24,-1,1,'l',0,'سوق كبير للمستعمل والبضائع المخفّضة','Big second-hand and bargain market'],
+['jurfpark','parks','منتزه وادي قناة (الجرف)','Wadi Qanat Park (Al-Jurf)',24.5133,39.5907,60,'e',16,24,0,0,'m',0,'منتزه أخضر على امتداد وادي قناة','Green park along the Wadi Qanat valley'],
 ];
 const P = {};
 PL.forEach(r => { const [id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq] = r; P[id] = {id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq} });
@@ -552,10 +555,10 @@ const rideCost = L => L.items.filter(x => x.type === 'travel' && (x.mode === 'ca
 const KINDS = {
   museum:'manuscripts seerah archexh darmadinah hejaz quranc safiyyah creation khair qisat sirah callig madmuseum amoudi artscenter',
   mount:'maharis uhud rumat uhudcave qurayza uhudview sela ayr banihara', well:'urwawell haras ihab ghars rumah khatam ihn faqir mustazil', cemetery:'baqi',
-  landmark:'hayy khandaq oyouncastle qubacastle saqifa urwa waqif', farm:'ibnfarm awffarm khawaja datefarm salman aliya ajwafarm marbad', market:'qubawsouq ainiyah qubasouq hakaya datemkt souq castle basmat milaf',
+  landmark:'hayy khandaq oyouncastle qubacastle saqifa urwa waqif', farm:'ibnfarm awffarm khawaja datefarm salman aliya ajwafarm marbad', market:'haraj qubawsouq ainiyah qubasouq hakaya datemkt souq castle basmat milaf',
   mall:'oberoi citymall mazaya qubablvd mall majidi alnoor alqarrat manar aliat mac anwar familymall sultana',
   walk:'qubawalk qanat hijrahwalk aqiqwalk halimawalk muqrin shuran qubafront maqsid qubasq',
-  park:'jabalpark kfpark qwpark princepark khalidiyah qaswa baydaa reefbustan volcanic kfdpark medpark', wadi:'aqiq wadijinn', view:'overlook frame',
+  park:'jurfpark jabalpark kfpark qwpark princepark khalidiyah qaswa baydaa reefbustan volcanic kfdpark medpark', wadi:'aqiq wadijinn', view:'overlook frame',
   cinema:'empire', bowling:'pinz bowlwood bowlplanet', billiards:'trend marsa billibar gamesclub', escape:'escape',
   play:'badrani nemo drivemode funday sparkys sparkys2 hokair khatqafz landactive funtory happy chuck kinetic', cafe:'sweets qissat dabiat noon x44'
 };
