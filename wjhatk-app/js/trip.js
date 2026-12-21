@@ -252,38 +252,45 @@ function printPlan(){
 }
 
 /* ---------- اليوم على الخريطة | the day on a map ----------
-   On the app's own website: a street map (Leaflet with OpenStreetMap tiles, loaded only when the map is opened).
-   Inside the Claude link (which blocks map tiles) or with no internet: a simple drawn map of the stops, the route and three landmarks. */
-let view = ls.get('wjhatkView') || 'list', STOPS = [], lmap = null, LL = null;
+   A street map you can zoom and move (Leaflet, loaded only when the map is opened): OpenStreetMap pictures on the app's own website;
+   inside the Claude link, which blocks map pictures, Madinah's streets drawn from js/roads.js. With no internet: a drawn map of the stops. */
+let view = ls.get('wjhatkView') || 'list', STOPS = [], MK = [], lmap = null, LL = null, RL = null;
 function setView(v){ view = v; ls.set('wjhatkView', v); render() }
-// the day's stops in order, starting where the visitor stays; each one keeps how the visitor got there (mode)
+// the day's stops in order, starting where the visitor stays; each one keeps how the visitor got there (mode) and a Google Maps link (go)
 function mapStops(d, di){
   const c = C(), h = stay(c), out = [{lat:h.lat, lng:h.lng, ico:'🏨', t:T('stayPt'), tm:tf(d.start), home:true}]; let mode = null;
   for (const it of layout(d, PLAN.days[di], c).items){
     if (it.type === 'travel'){ mode = it.mode; continue }
     let s = null;
-    if (it.type === 'act'){ const p = P[it.id]; s = {lat:p.lat, lng:p.lng, ico:ICON[p.cat], t:nm(p), id:p.id} }
-    else if (it.type === 'meal' && it.g) s = {lat:it.loc.lat, lng:it.loc.lng, ico:mealIco(it.k), t:gname(it.g), url:gmapUrl(it.g)};
-    else if (it.type === 'prayer' && it.loc) s = {lat:it.loc.lat, lng:it.loc.lng, ico:'🕌', t:T('p')[it.k]+' · '+prayWhere(it)};
+    if (it.type === 'act'){ const p = P[it.id]; s = {lat:p.lat, lng:p.lng, ico:ICON[p.cat], t:nm(p), id:p.id, go:placeMap(p)} }
+    else if (it.type === 'meal' && it.g) s = {lat:it.loc.lat, lng:it.loc.lng, ico:mealIco(it.k), t:gname(it.g), go:gmapUrl(it.g)};
+    else if (it.type === 'prayer' && it.loc) s = {lat:it.loc.lat, lng:it.loc.lng, ico:'🕌', t:T('p')[it.k]+' · '+prayWhere(it), go:'https://www.google.com/maps/search/?api=1&query='+it.loc.lat+','+it.loc.lng};
     if (!s) continue;
     s.tm = tf(it.s); s.mode = mode; mode = null;
     const last = out[out.length-1];
-    if (km(last, s) < 0.05 && !last.home){ last.t += ' · '+s.t; continue }   // the same spot again (a visit after praying there)
+    if (km(last, s) < 0.05 && !last.home){ last.t += ' · '+s.t; if (s.id && !last.id){ last.id = s.id; last.go = s.go } continue }   // the same spot again (a visit after praying there)
     out.push(s) }
   return out }
 function mapView(d, di){
   STOPS = mapStops(d, di);
-  const row = (s, i) => { const inner = `<span class="num ${s.home ? 'home' : ''}">${s.home ? '⌂' : i}</span><span class="tm">${esc(s.tm)}</span><span class="tx"><b>${s.ico} ${esc(s.t)}</b></span>`;
-    return s.id ? `<button class="trow" onclick="openAct('${s.id}')">${inner}<span class="chev">${lang === 'ar' ? '‹' : '›'}</span></button>`
-      : s.url ? `<a class="trow" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${s.url}">${inner}<span class="chev">↗</span></a>`
-      : `<div class="trow soft">${inner}</div>` };
-  return `<div class="map" id="map" dir="ltr"></div><p class="hint" id="mapNote" style="margin:6px 2px 8px;font-size:12px">${T('mapLeg')}</p><div class="tl">${STOPS.map(row).join('')}</div>` }
+  const row = (s, i) => `<button class="trow${s.home ? ' soft' : ''}" onclick="stopTap(${i})"><span class="num ${s.home ? 'home' : ''}">${s.home ? '⌂' : i}</span><span class="tm">${esc(s.tm)}</span><span class="tx"><b>${s.ico} ${esc(s.t)}</b></span><span class="chev">📍</span></button>`;
+  return `<div class="map" id="map" dir="ltr"></div><p class="hint" id="mapNote" style="margin:6px 2px 8px;font-size:12px">${T('mapTap')} ${T('mapLeg')}</p><div class="tl">${STOPS.map(row).join('')}</div>` }
 const LEG = {walk:{color:'#195744', dash:'5 7'}, bus:{color:'#2563a8'}, taxi:{color:'#1f2a24'}, car:{color:'#1f2a24'}};
+// a row under the map: show that stop on the map with its card; on the drawn map, open it straight away
+function stopTap(i){
+  const m = MK[i];
+  if (!lmap || !m){ stopAct(i); return }
+  $('#map').scrollIntoView({behavior:'smooth', block:'center'});
+  lmap.setView(m.getLatLng(), Math.max(lmap.getZoom(), 16)); m.openPopup() }
+function stopAct(i){ const s = STOPS[i]; if (!s) return; if (s.id) openAct(s.id); else if (s.go) window.open(s.go, '_blank', 'noopener') }
+function stopCard(s, i){
+  return `<div class="pop" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><b>${s.home ? '⌂' : i} · ${esc(s.tm)}</b><div>${s.ico} ${esc(s.t)}</div>${s.id || s.go ? `<div class="pbtns">${s.id ? `<button onclick="openAct('${s.id}')">${T('mapMore')}</button>` : ''}${s.go ? `<a href="${s.go}" target="_blank" rel="noopener">${T('mapGo')}</a>` : ''}</div>` : ''}</div>` }
 function drawMap(){
   const el = $('#map'); if (!el) return;
-  if (lmap){ lmap.remove(); lmap = null }
-  if (EMBED || navigator.onLine === false){ svgMap(el); return }
-  loadLeaflet().then(() => { if (document.body.contains(el)) leafMap(el) }).catch(() => { if (document.body.contains(el)) svgMap(el) }) }
+  if (lmap){ lmap.remove(); lmap = null } MK = [];
+  const svg = () => { if (document.body.contains(el)) loadRoads().catch(() => {}).then(() => svgMap(el)) };
+  if (navigator.onLine === false && !window.L){ svg(); return }
+  loadLeaflet().then(() => EMBED ? loadRoads() : null).then(() => { if (document.body.contains(el)) leafMap(el) }).catch(svg) }
 function loadLeaflet(){
   if (window.L) return Promise.resolve(); if (LL) return LL;
   return LL = new Promise((ok, no) => {
@@ -292,17 +299,44 @@ function loadLeaflet(){
     const fail = () => { LL = null; no() };
     s.src = base+'leaflet.min.js'; s.onload = () => window.L ? ok() : fail(); s.onerror = fail; document.head.appendChild(s);
     setTimeout(() => { if (!window.L) fail() }, 8000) }) }
+// Madinah's streets (js/roads.js, from OpenStreetMap), for when map pictures can't be fetched: inside the Claude link, or offline
+function loadRoads(){
+  if (window.ROADS) return Promise.resolve(); if (RL) return RL;
+  return RL = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/roads.js'; s.onload = () => window.ROADS ? ok() : no(); s.onerror = () => { RL = null; no() }; document.head.appendChild(s) }) }
+// road styles by tier (1 motorway … 5 street): edge colour, fill colour, width
+const RS = {1:['#e3a23c','#f8c967',5], 2:['#e2c36b','#fde293',4.5], 3:['#d3cfc5','#fff',4], 4:['#d3cfc5','#fff',3.4], 5:['#d9d5cb','#fff',2.2]};
+function roadLines(){
+  const R = ROADS, by = {};
+  for (const w of R.w){ let x = 0, y = 0; const line = [];
+    for (let i = 1; i < w.length; i += 2){ x += w[i]; y += w[i+1]; line.push([R.o[0]+y/1e5, R.o[1]+x/1e5]) }
+    (by[w[0]] = by[w[0]] || []).push(line) }
+  return by }
+function streetLayer(L){
+  const by = roadLines(), r = L.canvas({padding:.5}), g = L.layerGroup(), lines = [];
+  for (const pass of [0, 1]) for (const t of [5, 4, 3, 2, 1]) if (by[t]){
+    const pl = L.polyline(by[t], {renderer:r, color:RS[t][pass], weight:RS[t][2]+(pass ? 0 : 1.6), interactive:false, lineCap:'round', lineJoin:'round'});
+    pl.t = t; pl.edge = !pass; lines.push(pl); g.addLayer(pl) }
+  // like a street map: side streets only when zoomed in, every road a little wider as you zoom in
+  const fit = () => { const z = lmap.getZoom(), f = z >= 17 ? 2 : z >= 16 ? 1.5 : z >= 15 ? 1.15 : z >= 14 ? 1 : .7;
+    for (const pl of lines){ pl.setStyle({weight:(RS[pl.t][2]+(pl.edge ? 1.6 : 0))*f, opacity:pl.t === 5 && z < 13.5 ? 0 : 1}) } };
+  lmap.on('zoomend', fit); setTimeout(fit);
+  return g }
 function leafMap(el){
   const L = window.L;   // Leaflet (the app's own L in common.js holds its texts)
   el.innerHTML = '';
-  lmap = L.map(el, {attributionControl:true}); lmap.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(lmap);
+  lmap = L.map(el, {zoomSnap:.5}); lmap.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+  const streets = () => { if (el.classList.contains('vec')) return; el.classList.add('vec'); streetLayer(L).addTo(lmap); lmap.attributionControl.addAttribution('© OpenStreetMap');
+    for (const m of [P.nabawi, P.quba, P.uhud].filter(Boolean))
+      L.marker([m.lat, m.lng], {interactive:false, keyboard:false, zIndexOffset:-1000, icon:L.divIcon({className:'lmk', html:`<i></i><span>${esc(nm(m))}</span>`, iconSize:[0,0]})}).addTo(lmap) };
+  if (EMBED && window.ROADS) streets();
+  else { const tl = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(lmap); let bad = 0;
+    tl.on('tileerror', () => { if (++bad === 3) loadRoads().then(() => { if (lmap){ lmap.removeLayer(tl); streets() } }).catch(() => {}) }) }
   STOPS.forEach((s, i) => {
-    if (i){ const g = LEG[s.mode] || LEG.walk; L.polyline([[STOPS[i-1].lat, STOPS[i-1].lng], [s.lat, s.lng]], {color:g.color, dashArray:g.dash || null, weight:4, opacity:.85}).addTo(lmap) }
-    L.marker([s.lat, s.lng], {icon:L.divIcon({className:'pin'+(s.home ? ' home' : ''), html:`<b>${s.home ? '⌂' : i}</b>`, iconSize:[28,28], iconAnchor:[14,14]})})
-      .addTo(lmap).bindPopup(`<div dir="auto"><b>${esc(s.tm)}</b> ${s.ico} ${esc(s.t)}</div>`) });
+    if (i){ const g = LEG[s.mode] || LEG.walk; L.polyline([[STOPS[i-1].lat, STOPS[i-1].lng], [s.lat, s.lng]], {color:g.color, dashArray:g.dash || null, weight:4, opacity:.85, interactive:false}).addTo(lmap) }
+    MK[i] = L.marker([s.lat, s.lng], {title:s.t, icon:L.divIcon({className:'pin'+(s.home ? ' home' : ''), html:`<b>${s.home ? '⌂' : i}</b>`, iconSize:[28,28], iconAnchor:[14,14]})})
+      .addTo(lmap).bindPopup(stopCard(s, i), {maxWidth:240}) });
   lmap.fitBounds(STOPS.map(s => [s.lat, s.lng]), {padding:[30,30], maxZoom:16}) }
-// the drawn map: the stops fitted to the box (with 1 km scale), the Prophet's Mosque, Quba and Uhud as landmarks when they are close
+// the drawn map (no internet): the stops fitted to the box, Madinah's streets when they are saved, the Prophet's Mosque, Quba and Uhud as landmarks
 function svgMap(el){
   const W = el.clientWidth || 340, H = el.clientHeight || 300, pad = 30, lat0 = STOPS[0].lat, kx = Math.cos(lat0*Math.PI/180);
   const xy = p => [p.lng*kx, -p.lat];
@@ -313,9 +347,16 @@ function svgMap(el){
   const k = Math.min((W-2*pad)/(x1-x0), (H-2*pad)/(y1-y0)), ox = (W-(x1-x0)*k)/2, oy = (H-(y1-y0)*k)/2;
   let pt = p => { const [x, y] = xy(p); return [ox+(x-x0)*k, oy+(y-y0)*k] };
   const kmPx = k*(1/111.32), green = getComputedStyle(document.documentElement).getPropertyValue('--g2').trim() || '#173d34';
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T('mapV'))}"><rect width="${W}" height="${H}" fill="#e9eee6"/>`;
-  for (let gx = ox%kmPx; gx < W; gx += kmPx) s += `<line x1="${gx}" y1="0" x2="${gx}" y2="${H}" stroke="#dce3d8"/>`;
-  for (let gy = oy%kmPx; gy < H; gy += kmPx) s += `<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="#dce3d8"/>`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T('mapV'))}"><rect width="${W}" height="${H}" fill="${window.ROADS ? '#f2efe9' : '#e9eee6'}"/>`;
+  if (window.ROADS){ const by = roadLines(), ds = {};
+    for (const t in by) for (const line of by[t]){ let d = '', inside = false;
+      line.forEach((q, j) => { const [px, py] = pt({lat:q[0], lng:q[1]}); if (px > -40 && px < W+40 && py > -40 && py < H+40) inside = true; d += (j ? 'L' : 'M')+px.toFixed(1)+' '+py.toFixed(1) });
+      if (inside) ds[t] = (ds[t] || '')+d }
+    const f = Math.min(1.6, Math.max(.6, kmPx/90));
+    for (const pass of [0, 1]) for (const t of [5, 4, 3, 2, 1]) if (ds[t]) s += `<path d="${ds[t]}" fill="none" stroke="${RS[t][pass]}" stroke-width="${((RS[t][2]+(pass ? 0 : 1.6))*f).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>` }
+  else {
+    for (let gx = ox%kmPx; gx < W; gx += kmPx) s += `<line x1="${gx}" y1="0" x2="${gx}" y2="${H}" stroke="#dce3d8"/>`;
+    for (let gy = oy%kmPx; gy < H; gy += kmPx) s += `<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="#dce3d8"/>` }
   for (const m of marks){ const [x, y] = pt(m); s += `<rect x="${x-5}" y="${y-5}" width="10" height="10" transform="rotate(45 ${x} ${y})" fill="#b78c44"/>` }
   // stops a few hundred metres apart would cover each other: each one that lands on an earlier one moves round it until it is clear
   const at = [];
@@ -326,10 +367,11 @@ function svgMap(el){
   STOPS.forEach((p, i) => { if (!i) return; const [ax, ay] = pt(STOPS[i-1]), [bx, by] = pt(p), g = LEG[p.mode] || LEG.walk;
     s += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${g.color}" stroke-width="3.5" stroke-linecap="round" ${g.dash ? `stroke-dasharray="${g.dash}"` : ''} opacity=".85"/>` });
   STOPS.forEach((p, i) => { const [x, y] = pt(p);
-    s += `<circle cx="${x}" cy="${y}" r="13" fill="${p.home ? '#b78c44' : green}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${p.home ? '⌂' : i}</text>` });
-  for (const m of marks){ const [x, y] = pt0(m); s += `<text x="${x}" y="${y+22}" text-anchor="middle" font-size="11" font-weight="700" fill="#6b5a35" stroke="#e9eee6" stroke-width="3" paint-order="stroke">${esc(nm(m))}</text>` }
+    s += `<g onclick="stopAct(${i})" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="13" fill="${p.home ? '#b78c44' : green}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${p.home ? '⌂' : i}</text></g>` });
+  for (const m of marks){ const [x, y] = pt0(m); s += `<text x="${x}" y="${y+22}" text-anchor="middle" font-size="11" font-weight="700" fill="#6b5a35" stroke="#f2efe9" stroke-width="3" paint-order="stroke">${esc(nm(m))}</text>` }
   const u = kmPx > W/3 ? 0.5 : kmPx < 40 ? 2 : 1, ul = u === 0.5 ? (lang === 'ar' ? '500 م' : '500 m') : u+(lang === 'ar' ? ' كم' : ' km');
-  s += `<line x1="12" y1="${H-14}" x2="${12+kmPx*u}" y2="${H-14}" stroke="#1f2a24" stroke-width="3"/><text x="12" y="${H-20}" font-size="11" fill="#1f2a24">${ul}</text></svg>`;
-  el.innerHTML = s;
-  const n = $('#mapNote'); if (n) n.textContent = T('mapSimple')+' '+T('mapLeg') }
+  s += `<line x1="12" y1="${H-14}" x2="${12+kmPx*u}" y2="${H-14}" stroke="#1f2a24" stroke-width="3"/><text x="12" y="${H-20}" font-size="11" fill="#1f2a24">${ul}</text>`;
+  if (window.ROADS) s += `<text x="${W-6}" y="${H-6}" text-anchor="end" font-size="9" fill="#6b6b6b">© OpenStreetMap</text>`;
+  el.innerHTML = s+'</svg>';
+  const n = $('#mapNote'); if (n) n.textContent = (window.ROADS ? '' : T('mapSimple')+' ')+T('mapLeg') }
 boot();

@@ -214,3 +214,10 @@ button.trow{cursor:pointer}
 .pin.home b{background:var(--gold2)}
 .trow .num{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:var(--g2);color:#fff;font-weight:800;font-size:13px}
 .trow .num.home{background:var(--gold2)}
+.map.vec.leaflet-container{background:#f2efe9}
+.lmk i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;background:#b78c44;transform:rotate(45deg);border:2px solid #fff}
+.lmk span{position:absolute;left:50%;top:10px;transform:translateX(-50%);white-space:nowrap;font:700 12px/1.2 system-ui,sans-serif;color:#6b5a35;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+.pop{font:600 13px/1.45 system-ui,sans-serif;min-width:190px}
+.pop .pbtns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.pop .pbtns button,.pop .pbtns a{flex:1;border:0;border-radius:9px;padding:7px 10px;font:800 13px system-ui,sans-serif;cursor:pointer;text-align:center;text-decoration:none;white-space:nowrap;background:var(--g2);color:#fff}
+.pop .pbtns a{background:var(--soft);color:inherit}
