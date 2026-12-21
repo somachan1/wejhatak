@@ -38,7 +38,7 @@ function dayView(d, di, forPrint){
       if (it.type === 'rest'){ ico = '🛏'; label = T('rest') }
       if (it.type === 'checkin'){ ico = '🧳'; label = T('checkin') }
       if (it.type === 'depart'){ ico = '✈'; cls = 'prayer'; label = T('depart')[c.leave] }
-      html += `<div class="trow ${cls}"><span class="tm">${tf(it.s)}</span>${pin(n)}<span class="ti">${ico}</span><span class="tx"><b style="font-size:14px">${label}</b>${sub.length || (end && it.type!=='prayer') ? `<small>${[it.type!=='prayer'?end:'', ...sub].filter(Boolean).join(' · ')}</small>` : ''}</span></div>`;
+      html += `<div class="trow ${cls}"><span class="tm">${tf(it.s)}</span>${pin(n)}<span class="ti">${ico}</span><span class="tx"><b style="font-size:14px">${label}</b>${sub.length || (end && it.type!=='prayer') ? `<small>${[it.type!=='prayer'?end:'', ...sub].filter(Boolean).join(' · ')}</small>` : ''}</span>${it.type === 'prayer' && it.at ? sw('swapPray', n) : ''}</div>`;
     }
   }
   if (d.end - d.start < 45) html = `<p class="warn">${T('noTime')}</p>` + html;
@@ -167,6 +167,17 @@ function swapMeal(n){
     if (!nw || !nw.g) break;
     if (L.overflow.length <= L0.overflow.length){ save(); return }
     g = nw.g }
+  skip.length = had; toast(T('noSwap')) }
+// ⇄ on a prayer: another mosque the visitor reaches before the iqama (the one shown is left out from now on);
+// when no named mosque is left, a mosque near the place before or after
+function swapPray(n){
+  const c = C(), d = days()[day], ids = PLAN.days[day], L0 = layout(d, ids, c), it = L0.items[n]; if (!it || it.type !== 'prayer') return;
+  const where = x => x.at === 'haram' ? 'haram' : x.at ? x.at.en : 'near:'+(x.near ? x.near[1] : '');
+  const skip = c.praySkip = c.praySkip || [], had = skip.length, was = where(it);
+  if (!it.at){ toast(T('noSwap')); return }
+  skip.push(was);
+  const L = layout(d, ids, c), nw = L.items.find(x => x.type === 'prayer' && x.k === it.k);
+  if (nw && where(nw) !== was && L.overflow.length <= L0.overflow.length){ save(); return }
   skip.length = had; toast(T('noSwap')) }
 function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200) }
 function addPlace(id){ PLAN.days[day] = order([...PLAN.days[day], id]); closeSheet(); save() }
