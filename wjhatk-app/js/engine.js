@@ -140,6 +140,13 @@ const PL = [
 ['hakaya','shop','حكاية الحي التراثي','Hakaya Heritage Market',24.4173,39.6097,45,'e',14,25,-1,1,'l',0,'سوق بطابع تراثي بجوار حديقة الملك فهد','Heritage-style market by King Fahd Park'],
 ['nemo','fun','ملاهي نيمو لاند','Nemo Land',24.3783,39.6188,75,'e',15,24,-1,1,'l',0,'ملاهي أطفال','Children\'s rides'],
 ['drivemode','fun','درايف مود','Drive Mode',24.4157,39.5898,60,'e',16,28,-1,1,'l',0,'ألعاب قيادة','Driving games'],
+/* more in Quba and the central area (Google Maps, 22 Dec 2026) */
+['manuscripts','heritage','معرض الحرمين الشريفين (المخطوطات النادرة)','Haramain Rare Manuscripts Exhibition',24.4662,39.6116,40,'x',8,20.5,-1,0,'l',0,'مخطوطات نادرة للمصحف','Rare Qur\'an manuscripts'],
+['ihab','heritage','بئر إهاب (بيت فاطمة بنت الحسين)','Bir Ihab (House of Fatima bint al-Husayn)',24.4554,39.5922,20,'m',6,22,0,0,'l',0,'',''],
+['qubacastle','heritage','قلعة قباء','Quba Castle',24.4475,39.6127,20,'m',6,22,0,0,'l',0,'',''],
+['qubasouq','shop','سوق قباء المدينة','Quba City Souq',24.4388,39.6180,40,'m',7,19,-1,1,'l',0,'سوق بجوار مسجد قباء','Market next to Quba Mosque'],
+['oberoi','shop','مول أوبروي التجاري','Oberoi Mall',24.4714,39.6130,40,'e',9,24,-1,1,'l',0,'',''],
+['citymall','shop','سيتي مول','City Mall',24.4569,39.6087,45,'e',16.5,24,-1,1,'l',0,'',''],
 ];
 const P = {};
 PL.forEach(r => { const [id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq] = r; P[id] = {id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq} });
@@ -172,6 +179,7 @@ const GHOURS = {
   happy:{d:[15,24]}, escape:{d:[16,24], 0:null}, familymall:{d:[8,25], 5:[16,25]}, basmat:{d:[7.5,26.5], 5:[14,26.5]},
   chuck:{d:[14,24], 4:[12,25], 5:[13,25]}, kinetic:{d:[16,24], 5:[14,24], 6:[14,24]}, sultana:{d:[10,24], 5:[16,24]},
   mazaya:{d:[8,24]}, qubablvd:{d:[10,24], 5:[16,24]}, hakaya:{d:[14,25]}, nemo:{d:[15,24], 4:[16,25], 5:[16,25]}, drivemode:{d:[16,28]},
+  manuscripts:{d:[8,20.5], 5:null}, qubasouq:{d:[7,19]}, oberoi:{d:[9,24]}, citymall:{d:[9.25,12,16.5,24], 5:[16.5,24]},
   // not on Google Maps: Empire's first show is about 10 am (elCinema) and the mall closes at 1 am; Khair Al-Khalq is in the As Safiyyah building, so its hours
   empire:{d:[10,25], 5:[14,25]}, khair:{d:[7,23.5], 5:[13,24]}
 };
@@ -290,7 +298,7 @@ function busTrip(c,a,b,t){
 const stay = c => AREA[c.area] || AREA.central;
 const dur = (a,c) => Math.round(a.dur*(c.elderly?1.2:1)*(c.kids>0?1.1:1)/5)*5;
 /* outdoor places (parks, nature, farms, open historic sites) are visited only before 12 pm or after 4 pm, out of the midday heat */
-const OUT_IDS = new Set(['qurayza','waqif','uhudcave','uhud','rumat','baqi','ghars','rumah','banihara','saqifa','khatam','ihn','faqir','mustazil']), HEAT = [720, 960];
+const OUT_IDS = new Set(['ihab','qubacastle','qurayza','waqif','uhudcave','uhud','rumat','baqi','ghars','rumah','banihara','saqifa','khatam','ihn','faqir','mustazil']), HEAT = [720, 960];
 const isOutdoor = p => p.cat === 'parks' || OUT_IDS.has(p.id);
 const inHeat = (s,e) => s < HEAT[1] && e > HEAT[0];
 // open on the chosen day, and open for at least the visit length inside the chosen from–to window (outside the midday heat if outdoors)
@@ -415,10 +423,13 @@ function layout(d,ids,c){
     // nothing else fits before this prayer and at least 45 minutes would be left empty since the last prayer: a coffee break at a café close by
     if (isP && !wantH && !after && items.some(x => x.type === 'prayer') && typeof mealPlace === 'function'){
       const pp0 = prayPlan(f,loc,c,cur,prayed), slack = pp0.start-(cur+(pp0.loc ? travel(c,loc,pp0.loc,cur).min : 0));
-      if (slack >= 45){ const g = mealPlace(loc, eat, c, 'coffee', cur);
-        if (g){ const gl = {lat:g.lat, lng:g.lng}, tr = travel(c,loc,gl,cur), s = cur+tr.min, pp = prayPlan(f,gl,c,s+30,prayed), e = Math.min(s+60, pp.start-(pp.loc ? travel(c,gl,pp.loc,s+30).min : 0));
-          if (e-s >= 30){ go(gl, s, tr); items.push({type:'meal',k:'coffee',rest:true,loc:gl,g,s,e}); cur = e; loc = gl }
-          else eat.delete(mealChain(g)) } } }
+      // up to three cafés: the best-rated one may be too far to fit before the prayer (those tried and dropped stay out of the list for now)
+      const skip = [];
+      for (let k = 0; slack >= 45 && k < 3; k++){ const g = mealPlace(loc, eat, c, 'coffee', cur); if (!g) break;
+        const gl = {lat:g.lat, lng:g.lng}, tr = travel(c,loc,gl,cur), s = cur+tr.min, pp = prayPlan(f,gl,c,s+30,prayed), e = Math.min(s+60, pp.start-(pp.loc ? travel(c,gl,pp.loc,s+30).min : 0));
+        if (e-s >= 30){ go(gl, s, tr); items.push({type:'meal',k:'coffee',rest:true,loc:gl,g,s,e}); cur = e; loc = gl; break }
+        skip.push(mealChain(g)) }
+      for (const x of skip) eat.delete(x) }
     if (isP){ const pp = after ? {at:'haram', loc:HARAM, start:hs, dur:f.k === 'jumuah'?90:40} : prayPlan(f,loc,c,cur,prayed), tr = pp.loc ? travel(c,loc,pp.loc,cur) : {min:0}, s = Math.max(pp.start,cur+tr.min);
       if (pp.at) prayed.add(pp.at === 'haram' ? 'haram' : pp.at.en);
       // no named mosque close by: say which place the nearby mosque is close to (the last visit or meal), so each prayer reads as its own mosque
@@ -455,10 +466,10 @@ function poolOf(c){ return PLACES.filter(p => c.cats.includes(p.cat) && allowed(
 const rideCost = L => L.items.filter(x => x.type === 'travel' && (x.mode === 'car' || x.mode === 'taxi')).reduce((a,x) => a+3+x.k, 0);
 /* نوع كل مكان | the type of each place: a plan takes one of each type when it can (build). A place not listed here counts as its interest (cat). */
 const KINDS = {
-  museum:'seerah archexh darmadinah hejaz quranc safiyyah creation khair qisat sirah callig madmuseum amoudi artscenter',
-  mount:'maharis uhud rumat uhudcave qurayza uhudview sela ayr banihara', well:'ghars rumah khatam ihn faqir mustazil', cemetery:'baqi',
-  landmark:'saqifa urwa waqif', farm:'datefarm salman aliya ajwafarm marbad', market:'hakaya datemkt souq castle basmat milaf',
-  mall:'mazaya qubablvd mall majidi alnoor alqarrat manar aliat mac anwar familymall sultana',
+  museum:'manuscripts seerah archexh darmadinah hejaz quranc safiyyah creation khair qisat sirah callig madmuseum amoudi artscenter',
+  mount:'maharis uhud rumat uhudcave qurayza uhudview sela ayr banihara', well:'ihab ghars rumah khatam ihn faqir mustazil', cemetery:'baqi',
+  landmark:'qubacastle saqifa urwa waqif', farm:'datefarm salman aliya ajwafarm marbad', market:'qubasouq hakaya datemkt souq castle basmat milaf',
+  mall:'oberoi citymall mazaya qubablvd mall majidi alnoor alqarrat manar aliat mac anwar familymall sultana',
   walk:'qubawalk qanat hijrahwalk aqiqwalk halimawalk muqrin shuran qubafront maqsid qubasq',
   park:'kfpark qwpark princepark khalidiyah qaswa baydaa reefbustan volcanic kfdpark medpark', wadi:'aqiq wadijinn', view:'overlook frame',
   cinema:'empire', bowling:'pinz bowlwood bowlplanet', billiards:'trend marsa billibar gamesclub', escape:'escape',
