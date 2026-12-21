@@ -156,11 +156,20 @@ const GHOURS = {
   trend:{d:[17,29]}, marsa:{d:[14,29]}, billibar:{d:[13,28.5], 5:[16,28.5]}, landactive:{d:[16,24], 4:[16,25], 5:[16,25]},
   khatqafz:{d:[16,24], 4:[16,25], 5:[16,25]}, uhudview:{d:[9,18.5]}, ihn:{d:[9,24], 5:null}, faqir:{d:[9,17], 5:[13,17]},
   reefbustan:{d:[16,25.5], 4:[16,26], 5:[16,26]}, gamesclub:{d:[17,26], 4:[17,28], 5:[17,28], 6:[17,27]},
-  happy:{d:[15,24]}, escape:{d:[16,24], 0:null}, familymall:{d:[8,25], 5:[16,25]}, basmat:{d:[7.5,26.5], 5:[14,26.5]}
+  happy:{d:[15,24]}, escape:{d:[16,24], 0:null}, familymall:{d:[8,25], 5:[16,25]}, basmat:{d:[7.5,26.5], 5:[14,26.5]},
+  // not on Google Maps: Empire's first show is about 10 am (elCinema) and the mall closes at 1 am; Khair Al-Khalq is in the As Safiyyah building, so its hours
+  empire:{d:[10,25], 5:[14,25]}, khair:{d:[7,23.5], 5:[13,24]}
 };
+/* closed for now: the Hejaz Railway Museum is marked permanently closed on Google Maps, and the Madinah Museum in the same old station is closed for refurbishment (2026) */
+const CLOSED = new Set(['hejaz','madmuseum']);
+/* Al-Baqi' has no fixed hours: it opens to men after Fajr (about two and a half hours) and after Asr (about an hour), so its hours follow the prayer times (pt, minutes) */
+const baqiHours = pt => [(pt.fajr+10)/60, (pt.fajr+150)/60, (pt.asr+10)/60, (pt.asr+60)/60];
+const PTC = {}, ptOf = c => { if (!PTC[c.start]){ const dt = toD(c.start); PTC[c.start] = prayerTimes(dt.getUTCFullYear(), dt.getUTCMonth()+1, dt.getUTCDate(), hijriMonth(dt) === 9) } return PTC[c.start] };
 const dow = c => toD(c.start).getUTCDay();
 // hours past 24 run into the next morning (26 = 2:00 am); a place open around the clock stays open after midnight too
-function hoursOn(p, wd){
+function hoursOn(p, wd, pt){
+  if (CLOSED.has(p.id)) return null;
+  if (p.id === 'baqi' && pt) return baqiHours(pt);
   const g = GHOURS[p.id], d = DAY_HOURS[wd], base = g && 'd' in g ? g.d : d && p.id in d ? d[p.id] : [p.open, p.close];
   const h = g && wd in g ? g[wd] : base; if (!h) return null;
   return h.length === 2 && h[0] === 0 && h[1] >= 24 ? [0,48] : h.map(x => Math.round(x*60)/60) }
@@ -270,7 +279,7 @@ const OUT_IDS = new Set(['qurayza','waqif','uhudcave','uhud','rumat','baqi','gha
 const isOutdoor = p => p.cat === 'parks' || OUT_IDS.has(p.id);
 const inHeat = (s,e) => s < HEAT[1] && e > HEAT[0];
 // open on the chosen day, and open for at least the visit length inside the chosen from–to window (outside the midday heat if outdoors)
-function openInWindow(p,c){ const h = hoursOn(p,dow(c)); if (!h) return false;
+function openInWindow(p,c){ const h = hoursOn(p,dow(c),ptOf(c)); if (!h) return false;
   const n = dur(p,c);
   for (let i = 0; i < h.length; i += 2){ const a = Math.max(h[i]*60,toM(c.startTime)), b = Math.min(h[i+1]*60,endM(c));
     if (isOutdoor(p) ? Math.min(b,HEAT[0])-a >= n || b-Math.max(a,HEAT[1]) >= n : b-a >= n) return true }
@@ -279,12 +288,13 @@ function allowed(p,c){ return !blockedWhy(p,c) }
 function blockedWhy(p,c){
   if (c.elderly && p.walk === 'h') return T('noElderly');
   if (p.price > {low:1,mid:2,high:3}[c.budget]) return T('overBudget');
-  if (!hoursOn(p,dow(c))) return T('closedDay');
+  if (CLOSED.has(p.id)) return T('closedNow');
+  if (!hoursOn(p,dow(c),ptOf(c))) return T('closedDay');
   if (!openInWindow(p,c)) return T('closedTime');
   return '';
 }
-function hoursTxt(p,c){ const h = hoursOn(p,dow(c)); if (!h) return T('closedDay'); if (h[0] === 0 && h[1] >= 24) return T('open24');
-  const w = []; for (let i = 0; i < h.length; i += 2) w.push(tf(h[i]*60)+' – '+tf(h[i+1]*60)); return w.join(lang === 'ar' ? '، ' : ', ') }
+function hoursTxt(p,c){ if (CLOSED.has(p.id)) return T('closedNow'); const h = hoursOn(p,dow(c),ptOf(c)); if (!h) return T('closedDay'); if (h[0] === 0 && h[1] >= 24) return T('open24');
+  const w = []; for (let i = 0; i < h.length; i += 2) w.push(tf(h[i]*60)+' – '+tf(h[i+1]*60)); return w.join(lang === 'ar' ? '، ' : ', ')+(p.id === 'baqi' ? ' ('+T('baqiH')+')' : '') }
 
 /* ---------- الأيام والأوقات الثابتة | days and fixed blocks ---------- */
 function tripDays(c){ return 1 }
@@ -364,7 +374,7 @@ function layout(d,ids,c){
       // first try to keep the preferred prayer place; if nothing fits that way, let the visit fill the time and pray at a closer mosque
       for (const relax of isP ? [false, true] : [false]){ if (pick >= 0) break;
       for (let i = 0; i < q.length; i++){
-        const a = q[i], h = hoursOn(a,d.wd); if (!h || (a === H && f.type !== 'end')) continue;
+        const a = q[i], h = hoursOn(a,d.wd,d.pt); if (!h || (a === H && f.type !== 'end')) continue;
         // the visit starts once the place is open and has to end before it closes (or before its midday break)
         const tr = travel(c,loc,a,cur); let s = fitIn(h, cur+tr.min, dur(a,c)); if (s < 0) continue;
         // outdoors: not between 12 and 4 pm; wait for 4 pm only if that is at most half an hour away
