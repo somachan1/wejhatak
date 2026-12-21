@@ -352,6 +352,123 @@ const CTAG = {'f380db68797c3018':'coffee,tea','20397b2cd25d57e5':'coffee,dessert
   'e96cb7b585eb12e2':'coffee,tea,dessert','6a8e9fef295fc8db':'coffee,matcha,dessert','e93470f1171dab50':'coffee,dessert','f78b33e3d7f27ab5':'coffee,dessert','ca146aaf676ac4e6':'coffee,dessert'};
 G.forEach(g => { if (g[0] === 'cafe' && !g[8]) g[8] = CTAG[g[5] && g[5].startsWith('0x') ? g[5].slice(2) : g[5] ? BigInt(g[5]).toString(16) : ''] || 'coffee' });
 
+/* ---------- more restaurants in every neighbourhood (Google Maps, 21 Dec 2026) ----------
+   the best rated around each area, at most three of one cuisine per area. [ 'food', English, Arabic, rating, reviews, id, note en, note ar, cuisine, lat, lng ] */
+G.push(
+/* central */
+['food','Sauce Boss','صوص بوس',4.9,3516,'0xba775b7b1d2dcf9f','','','burger',24.4638,39.6111],
+['food','Mahmoud Kebab','محمود كباب',4.8,7340,'0xe58e3b631a7df3e5','','','grill',24.4637,39.6108],
+['food','Hardee\'s (Teba)','هارديز (طيبة)',4.8,857,'0x94a796604b9e69ac','','','burger',24.4714,39.6108],
+['food','Sanabel Al-Madinah','سنابل المدينة',4.7,2936,'0xfee1595e3b9aed69','','','turkish',24.4727,39.612],
+['food','Sonargaon Restaurant','مطعم شونارغون',4.7,1089,'0xc3f2f5b00437c799','Bangladeshi.','بنغالي.','pak',24.464,39.6108],
+['food','Madina Bites','مدينة بايتس',4.7,906,'0x7e2e3e53c907cb11','','','mixed',24.4612,39.6077],
+['food','Darbar Shukran Al-Naema','دربار شكران النعمة',4.6,441,'0x428f55fca46c310','','','pak',24.4609,39.6104],
+['food','Usool Al-Mandi','مطاعم ومطابخ أصول المندي',4.8,314,'0x6b252dc6a2ed8107','','','rice',24.4565,39.5881],
+['food','Shami Sandwich','الساندوتش الشامي',4.4,3818,'0x5208ed068069e834','Shawarma and more.','شاورما وأكثر.','shawarma',24.4691,39.6313],
+['food','Al-Fateera Al-Ailiya','مطعم الفطيرة العائلية',4.6,204,'0x54bfdc6a8be397e7','Pies and pizza.','فطائر وبيتزا.','italian',24.458,39.6126],
+['food','Al-Taam Al-Baladi (Yemeni)','مطعم الطعم البلدي (المذاق اليمني سابقاً)',4.4,245,'0x11d1168602583ef7','','','yemeni',24.4579,39.6088],
+['food','Sama Balqees','مطعم سما بلقيس للأكلات الشعبية',4.4,219,'0xd8559b81cfc77eaf','Popular home-style dishes.','أكلات شعبية.','saudi',24.4589,39.5876],
+['food','City Star Restaurant','مطعم سيتي ستار',4.4,613,'0x36ee5d39c35422dd','','','mixed',24.4724,39.6269],
+/* Quba */
+['food','Al-Fursan Restaurant','مطاعم ومطابخ الفرسان',4.7,1735,'0x9cc461fef78b6449','','','mixed',24.4438,39.624],
+['food','Reef Abu Osaid','ريف أبو أسيد',4.6,6857,'0xd022b5bc9e82e7e2','','','bfast',24.4418,39.6283],
+['food','Saraya Ward','مطعم سرايا ورد',4.6,5335,'0x59e533ee11eeda52','','','mixed',24.4423,39.6282],
+['food','Glitter Farm','جليتر فارم',4.4,2621,'0x9abafbe6ce3e4cba','','','mixed',24.4423,39.6225],
+['food','Crisp and Co.','كرسب آند كو',4.5,341,'0x83f6a35ac6510781','','','burger',24.4461,39.6207],
+['food','Old But Gold (Quba)','أولد بت قولد (مقصد قباء)',4.4,608,'0x71a4edf2e0421315','','','burger',24.4371,39.6162],
+['food','Fawwal Mahfouz','فوال محفوظ',4.4,161,'0x46adc5f17a956581','','','bfast',24.4502,39.6029],
+['food','Burger Com','برجر كم',4.3,161,'0xa0ee513031949fe9','','','burger',24.4493,39.621],
+['food','Bakran Mandi (Al-Awali)','مطبخ بكران (العوالي)',4.3,3238,'0xe85c51dd1e5a4a94','','','rice',24.4477,39.6255],
+['food','Fatayer Al-Turki','فطائر التركي',4.2,3003,'0x5f1b15b8ff6b3358','','','turkish',24.453,39.615],
+/* Al-Awali & south-east */
+['food','Chill Chill','تشيل تشيل',4.8,10713,'0x911624f28e27c81c','','','burger',24.4246,39.6363],
+['food','Else','إلس',4.7,9493,'0x4718dbe1969d6128','','','mixed',24.4364,39.6592],
+['food','Abu Osaid','مطعم أبو أسيد',4.6,6759,'0x16e5a5de4dd831e6','','','bfast',24.4277,39.6486],
+['food','Bunz Up','بنز أب',4.7,598,'0x9898d64f986c6789','','','burger',24.4276,39.6612],
+['food','Char Burger','تشار برجر',4.9,170,'0xd70e6bf9cb92d5a4','','','burger',24.4348,39.6547],
+['food','White Ribbon','الربطة البيضاء',4.5,965,'0xb6620d0f7021ccff','','','mixed',24.44,39.6368],
+['food','Habkat Al-Mandi','مطعم حبكة المندي',4.5,379,'0x369ad8114d792972','','','rice',24.4362,39.6751],
+['food','Calamary','كالاماري',4.4,431,'0x5c763481e79450f','','','sea',24.4326,39.6331],
+['food','Al-Diwan Al-Yemeni','مطعم الديوان اليمني',4.3,1150,'0xa3f886002415da2a','','','yemeni',24.4498,39.662],
+['food','Samandar Al-Bahr','سمندر البحر مأكولات بحرية',4.3,715,'0x31514d5eb818fd45','','','sea',24.4471,39.6739],
+['food','Hilmi Kebab (Al-Badrani)','حلمي كباب وشاورما (البدراني)',4.3,1354,'0xee106d75ef4f4cf7','','','grill',24.4412,39.6666],
+['food','Mild','مايلد',4.3,1745,'0x8d7d9f83c3322400','','','mixed',24.4234,39.638],
+['food','Qasim Restaurant (Ring Road)','مطعم قاسم (الدائري)',4.3,1331,'0x9c08a15b40369782','','','bfast',24.4281,39.6491],
+['food','Chop & Wok','تشوب آند ووك',4.2,411,'0xf7b0c7c414b7168b','','','chinese',24.4317,39.6575],
+['food','Bread & Shrimp','خبزة وجمبري',4.2,431,'0x600859b03efb1043','','','sea',24.446,39.6691],
+['food','Blanca Pizzeria','بلانكا بيتزيريا',4.2,708,'0x4dad1a1b247346a3','','','italian',24.4275,39.6502],
+/* Al-Aziziyah & south */
+['food','Chef Eyad','مطعم الشيف إياد',4.6,2292,'0xd680118a02e271d1','','','mixed',24.4261,39.6004],
+['food','Fairouz Al-Sham','فيروز الشام',4.8,459,'0x855a11934c949471','','','levant',24.4307,39.5825],
+['food','Naham','نهم',4.7,688,'0x47d61a5df820931a','','','turkish',24.4252,39.5868],
+['food','Hawaif Pizza Napoli','حوايف بيتزا نابولي',4.9,314,'0xea2963603677da7b','','','italian',24.427,39.5855],
+['food','Mashwa Shaker','مشوى شاكر',4.8,406,'0x3380052036c997a8','','','shawarma',24.4255,39.5978],
+['food','Camel Burger (Al-Hijrah)','برجر الجمل (الهجرة)',4.7,564,'0xe2596270406049cf','Food truck.','عربة طعام.','burger',24.4157,39.6004],
+['food','Hippo (Al-Hijrah)','هيبو (الهجرة)',4.6,1151,'0x14172dbb9d6cb55','','','mixed',24.4243,39.5915],
+['food','Mutabbaq Nubalaa Saba','مطبق نبلاء سبأ',4.9,244,'0x61027f932bfd1438','','','bfast',24.4192,39.6],
+['food','Al-Kadi Restaurants','مطابخ ومطاعم الكادي',4.5,1616,'0x92af1f738acee62d','','','mixed',24.4158,39.5892],
+['food','Daraj Al-Yasmeen','مطعم درج الياسمين',4.5,1551,'0xf8a7d92dff65a29c','','','shawarma',24.4242,39.5908],
+['food','Shuaib (Shuran)','شعيب (شوران)',4.5,822,'0xc354794145e82f44','','','bfast',24.3861,39.6154],
+['food','Hamam Al-Chef','حمام الشيف',4.5,451,'0x704dd5af2c8b7fc9','Stuffed pigeon.','حمام محشي.','egypt',24.4274,39.606],
+['food','Daim Zaki','دايم زاكي',4.5,372,'0x112865f8e80e1cb3','','','shawarma',24.418,39.5998],
+['food','Shrimp Zone','منطقة الجمبري',4.4,2341,'0xf570961aab7360bc','','','sea',24.4262,39.5958],
+['food','Sea More','مطعم سي مور',4.4,2020,'0x6c3a8214f70ff845','','','sea',24.4265,39.5954],
+['food','Fatayer Mashawi Turki','فطائر مشويات تركي',4.4,650,'0x9b74dd99b5be0e9','','','turkish',24.4341,39.5922],
+/* Uhud */
+['food','Ghazi Foods','غازي فودز',4.6,308,'0xc0668df2b1348bf8','Pakistani.','باكستاني.','pak',24.4929,39.6118],
+['food','Maple Broast','مابل بروست',4.6,262,'0xee5176bbff0a969a','','','burger',24.4909,39.6095],
+['food','Biriyani Spot (Kerala)','بيرياني سبوت (كيرلا)',4.4,351,'0x5582a5ea4518d91','','','pak',24.4877,39.6095],
+['food','Alishaan (Indian & Chinese)','مطعم عالي شان للمأكولات الهندية والصينية',4.3,500,'0x5044da4c75af7b27','','','pak',24.4889,39.603],
+['food','Medina Asia Restaurant','مطعم المدينة الآسيوي',4.3,365,'0x573a6a54d4112ca7','','','chinese',24.5061,39.6105],
+['food','Shinwari Restaurant','مطعم شنواري الباكستاني',4.3,1512,'0x6303c27dd2460ed2','Pakistani kebab.','كباب باكستاني.','pak',24.4905,39.6119],
+['food','Uhud Yemeni & Hijazi Food','مطعم أحد للأكلات الشعبية اليمنية والحجازية',4.2,165,'0xe5fe4a663461dc75','','','yemeni',24.5061,39.6112],
+['food','Karachi Spice','مطعم كراتشي سبايس',4.2,2215,'0x5ee4d0d1238539c1','','','pak',24.4904,39.6094],
+/* Qiblatayn & Sultanah */
+['food','Chill Chill (Sultanah)','تشيل تشيل (سلطانة)',4.9,5376,'0xdb60b7aedeff096c','','','burger',24.4815,39.5698],
+['food','Pino Casual','بينو كاجول',4.8,2622,'0xbda79c707beb74ae','','','italian',24.4847,39.5733],
+['food','Cairo Restaurant (Sultanah)','مطعم كايرو (سلطانة)',4.9,806,'0x10a9d3e393e1b84','','','egypt',24.481,39.5945],
+['food','Pertutti','بيرتوتي',4.9,734,'0x7a11efbcdf28d55a','','','italian',24.462,39.53],
+['food','Kaboun','كابون',4.7,2010,'0x46b9ba8676ce3c3a','','','mixed',24.4938,39.5828],
+['food','Baytoti (west)','بيتوتي (الغرب)',4.7,1971,'0x315acb9a0ef88f84','','','mixed',24.4587,39.5448],
+['food','Giants','مطعم العملاق',4.8,631,'0x7b8de1db4b98c9ba','','','burger',24.4893,39.5831],
+['food','Green Ribbon','الربطة الخضراء',4.6,1474,'0x4638e053ca2160c1','','','mixed',24.482,39.5994],
+['food','Old Chopped Cheese','أولد تشوبد تشيز',4.8,369,'0x4dcf7b9d35e2a0f4','','','burger',24.4871,39.576],
+['food','Tamaz (Al-Salam)','مطعم تماز (السلام)',4.6,895,'0x58803c94fbc14666','','','bfast',24.4704,39.5607],
+['food','Suhool Al-Sham','سهول الشام للأكلات الشامية',4.8,262,'0xca2e2bc63cfd39f3','','','levant',24.4866,39.6001],
+['food','Chop and Co','تشوب آند كو',4.5,1225,'0xd51c3eb158408ff','','','mixed',24.4858,39.5777],
+['food','Talin','تالين',4.7,209,'0x76497d3cba354d40','','','mixed',24.4867,39.5803],
+['food','Karkar','مطعم كركر',4.5,693,'0x8131ef0a738e1564','','','shawarma',24.4919,39.5761],
+['food','Shawarma Layla (Sultanah)','شاورما ليلى (سلطانة)',4.5,589,'0xae2d950ca1b5dd8','','','shawarma',24.4861,39.5802],
+['food','Fatayer Antakya','فطاير انطاكية التركية',4.6,255,'0x70115dea9e98f322','','','turkish',24.4867,39.5998],
+['food','Falafel Dumyat','مطعم فلفلة دمياط للأكلات المصرية',4.4,646,'0x48c14536568a364','','','egypt',24.4875,39.5998],
+/* north-west (Al Noor Mall area) */
+['food','Sarh Saba (north)','صرح سبأ (الشمال)',4.9,879,'0xb8cf95a8110e610d','','','yemeni',24.4959,39.5953],
+['food','Hilmi Kebab (Al-Azhari)','حلمي كباب وشاورما (الأزهري)',4.8,1214,'0xd2243ddae6fb568c','','','grill',24.4963,39.5852],
+['food','Kebab Al-Shamal','مطعم كباب الشمال',4.5,832,'0x714b48bde613049','','','grill',24.4922,39.5923],
+['food','The End','ذا إند',4.6,339,'0xf649e73aaf64db05','','','burger',24.4921,39.5889],
+['food','Shawarma Salah','شاورما صلاح',4.4,473,'0xa8ca46de07440e74','','','shawarma',24.4938,39.5932],
+['food','Asalat Dimashq','مطعم أصالة دمشق',4.3,589,'0x10922f4b1869ed39','','','levant',24.4912,39.5916],
+['food','Bigga Burger','بيغا برجر',4.2,214,'0x3598f50f43e6eab3','','','burger',24.4975,39.585],
+['food','Fairouz Turkish Restaurant','مطعم فيروز التركي',4.2,309,'0x9ed456e2184c7081','','','turkish',24.4943,39.5856],
+['food','Beit Ward','بيت ورد',4.2,3073,'0x54c8f43001cc6c58','','','mixed',24.4936,39.5952],
+/* east (Al Rashid Mall area) */
+['food','Sarh Saba (east)','صرح سبأ (الشرق)',4.9,1570,'0xe4eb3d0098e208b1','','','yemeni',24.4882,39.6488],
+['food','Chomp Burger','تشومب برجر',4.7,2927,'0xd8d1464a029ffee8','','','burger',24.4851,39.6505],
+['food','Shuaib (Al-Uraidh)','شعيب (العريض)',4.6,3493,'0x87cfc0c3b61b0fb3','','','bfast',24.4785,39.6506],
+['food','Al-Chef','الشيف',4.7,831,'0x8b4270c84a579a1','','','shawarma',24.4778,39.6494],
+['food','Tamaz (Ring Road)','مطعم تماز (الدائري)',4.5,5091,'0x88e608e1fd43a01','','','bfast',24.4758,39.6578],
+['food','Hashi Barri (Al-Rabwah)','حاشي بري (الربوة)',4.6,573,'0x12c3c97641bb7afb','Camel meat.','لحم حاشي.','rice',24.4739,39.6477],
+['food','Felfelat Al-Zaitoon','مطعم فلفلة الزيتون',4.7,190,'0x6fc8f27a44980af5','','','mixed',24.4773,39.6358],
+['food','Baytoti (east)','بيتوتي (الشرق)',4.4,4688,'0xd4c099ec02a7733a','','','mixed',24.4754,39.6602],
+['food','Maasoob Al-Gharbia','معصوب الغربية',4.4,1797,'0x4ed12c303e3c0a76','Masoub and Hijazi breakfast.','معصوب وفطور حجازي.','saudi',24.4889,39.6611],
+['food','Rihat Al-Sham','ريحة الشام',4.5,214,'0x3b319d9d042aab65','','','levant',24.4812,39.6336],
+['food','Lulu\'at Taibah Fish','أسماك لؤلؤة طيبة',4.5,176,'0xedaeb7bfc97c6081','','','sea',24.4766,39.6433],
+['food','General Shawarma','جينيرال شاورما',4.4,274,'0xe51509e60552f73f','','','shawarma',24.4902,39.6657],
+['food','Hummus & Kebab','مطعم حمص وكباب',4.3,227,'0x1178589bb6bf5e08','','','grill',24.4663,39.6364],
+['food','Shawarma Owedah','شاورما عويضة',4.3,1260,'0xc30485d485dc1b55','','','shawarma',24.4877,39.6356],
+['food','Mathaq Mandi Al-Markh','مطعم مذاق مندي المرخ',4.2,153,'0x86c42e1cff440a73','','','rice',24.5007,39.6452],
+['food','The Soft Meat','ذا سوفت ميت',4.2,376,'0x7944e5ab54af9fef','','','burger',24.4776,39.6477]);
+
 /* ---------- neighbourhoods ---------- */
 const NB = [['central','المنطقة المركزية (حول الحرم)','Central area (around the Haram)',24.4675,39.6110],['quba','قباء','Quba',24.4420,39.6170],['awali','العوالي والجنوب الشرقي','Al-Awali & south-east',24.4330,39.6480],['south','العزيزية وجنوب المدينة','Al-Aziziyah & south',24.4200,39.6100],['uhud','أحد وسيد الشهداء','Uhud & Sayyid al-Shuhada',24.5000,39.6120],['west','القبلتين وسلطانة','Qiblatayn & Sultanah',24.4830,39.5820],['north','شمال غرب المدينة (النور مول)','North-west (Al Noor Mall area)',24.5020,39.5920],['east','شرق المدينة (الراشد مول)','East (Al Rashid Mall area)',24.4850,39.6450],['out','أطراف المدينة وخارجها','Outskirts & beyond',0,0]];
 const dkm = (a,b,c,d) => { const r = Math.PI/180, x = Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2; return 12742*Math.asin(Math.sqrt(x)) };
@@ -366,7 +483,8 @@ const gmapUrl = g => g[5] ? 'https://maps.google.com/?cid='+gdec(g) : 'https://w
 const nbName = k => (NB.find(n => n[0] === k) || NB[8])[lang === 'ar' ? 1 : 2];
 
 /* the exact Google Maps place for each planner stop */
-const PCID = {empire:'6117437795056528283',pinz:'10766515569159266512',bowlwood:'14631881498471831797',bowlplanet:'13833881032853439277',trend:'2601862881861517409',marsa:'369674837449279943',billibar:'18036909649065555056',sparkys:'921985599192624490',sparkys2:'7861752000532760890',hokair:'7020244108418304747',gamesclub:'3152359475011524510',
+const PCID = {khalidiyah:'10459294939745465729',qaswa:'12188892160880450712',qanat:'9280331512366700660',uhudview:'12948011963290707053',sela:'8534660275296973691',baydaa:'8697821913608094895',wadijinn:'282433822745633551',datefarm:'2420421057693247907',aliya:'8892241074692419250',ajwafarm:'12122798117198451786',salman:'8332256002064625962',
+  empire:'6117437795056528283',pinz:'10766515569159266512',bowlwood:'14631881498471831797',bowlplanet:'13833881032853439277',trend:'2601862881861517409',marsa:'369674837449279943',billibar:'18036909649065555056',sparkys:'921985599192624490',sparkys2:'7861752000532760890',hokair:'7020244108418304747',gamesclub:'3152359475011524510',
   nabawi:'4164084360606748207',quba:'7550015683493755470',qiblatain:'15727014482807593534',uhud:'5498450492024269087',rumat:'9926883612078003154',sab3:'16434854115162004954',ghamama:'9906442453783030358',jumuah:'1054591198533393633',saqifa:'7295829937512191148',
   seerah:'16987222150058120948',darmadinah:'10144107613328840979',hejaz:'18002810918518369525',quranc:'8473997865014230579',datemkt:'7372467700484152022',qubawalk:'3506170333292675420',kfpark:'4337791356463799228',aqiq:'9634829646053658592',mall:'17930843216312576989'};
 const placeMap = p => PCID[p.id] ? 'https://maps.google.com/?cid='+PCID[p.id] : 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.mq || p.en+' Madinah');

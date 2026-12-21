@@ -9,19 +9,19 @@ const PL = [
 ['nabawi','haram','المسجد النبوي والروضة الشريفة','Masjid an-Nabawi & the Rawdah',24.4672,39.6112,90,'x',0,24,0,0,'l',4,'زيارة الروضة تحتاج حجز موعد عبر تطبيق نسك','A Rawdah visit needs a booking in the Nusuk app'],
 ['quba','mosques','مسجد قباء','Quba Mosque',24.4393,39.6173,45,'m',5,23,0,0,'l',3,'أول مسجد في الإسلام','The first mosque in Islam'],
 ['qiblatain','mosques','مسجد القبلتين','Masjid al-Qiblatain',24.4844,39.5788,30,'x',5,23,0,0,'l',2,'',''],
-['uhud','battle','جبل أحد ومقبرة شهداء أحد','Mount Uhud & the Uhud Martyrs\' Cemetery',24.5025,39.6131,60,'m',6,18,0,0,'m',3,'الأفضل صباحاً لتجنب الحر','Best in the morning to avoid the heat'],
-['rumat','battle','جبل الرماة','Jabal al-Rumat (Archers\' Hill)',24.5007,39.6119,30,'m',6,17,0,0,'h',0,'صعود تل قصير','Short hill climb'],
+['uhud','heritage','جبل أحد ومقبرة شهداء أحد','Mount Uhud & the Uhud Martyrs\' Cemetery',24.5025,39.6131,60,'m',6,18,0,0,'m',3,'الأفضل صباحاً لتجنب الحر','Best in the morning to avoid the heat'],
+['rumat','heritage','جبل الرماة','Jabal al-Rumat (Archers\' Hill)',24.5007,39.6119,30,'m',6,17,0,0,'h',0,'صعود تل قصير','Short hill climb'],
 ['sab3','mosques','المساجد السبعة (غزوة الخندق)','The Seven Mosques (Battle of the Trench)',24.4767,39.5962,40,'x',6,22,0,0,'m',1,'',''],
 ['ghamama','mosques','مسجد الغمامة','Masjid al-Ghamama',24.4654,39.6084,20,'x',6,22,0,0,'l',0,'',''],
 ['jumuah','mosques','مسجد الجمعة','Masjid al-Jumu\'ah',24.4545,39.6121,20,'x',5,23,0,0,'l',0,'',''],
-['saqifa','battle','سقيفة بني ساعدة','Saqifat Bani Sa\'ida',24.4695,39.6098,20,'x',7,22,0,0,'l',0,'',''],
-['seerah','battle','المتحف الدولي للسيرة النبوية','International Museum of the Prophet\'s Biography',24.4658,39.6094,75,'x',9,22,-1,1,'l',2,'',''],
-['archexh','museums','معرض عمارة المسجد النبوي','Prophet\'s Mosque Architecture Exhibition',24.4683,39.6087,45,'x',9,21,-1,0,'l',0,'',''],
-['darmadinah','museums','متحف دار المدينة','Dar Al Madinah Museum',24.4772,39.6879,60,'x',9,21,-1,1,'l',0,'',''],
-['hejaz','museums','محطة سكة حديد الحجاز التاريخية','Historic Hejaz Railway Station',24.4619,39.6009,45,'a',9,22,-1,0,'l',0,'',''],
-['quranc','museums','مجمع الملك فهد لطباعة المصحف','King Fahd Qur\'an Printing Complex',24.5149,39.5405,60,'m',8,12,-1,0,'l',1,'تحقق من مواعيد الزيارة مسبقاً','Check visiting hours in advance'],
-['datemkt','food','سوق التمور المركزي وتذوق العجوة','Central Dates Market & Ajwa tasting',24.4632,39.5825,45,'x',8,22,-1,1,'l',1,'',''],
-['datefarm','food','جولة في مزرعة تمور بالعوالي','Date farm visit in Al-Awali',24.4330,39.6330,75,'m',8,17,-1,2,'m',0,'',''],
+['saqifa','heritage','سقيفة بني ساعدة','Saqifat Bani Sa\'ida',24.4695,39.6098,20,'x',7,22,0,0,'l',0,'',''],
+['seerah','heritage','المتحف الدولي للسيرة النبوية','International Museum of the Prophet\'s Biography',24.4658,39.6094,75,'x',9,22,-1,1,'l',2,'',''],
+['archexh','heritage','معرض عمارة المسجد النبوي','Prophet\'s Mosque Architecture Exhibition',24.4683,39.6087,45,'x',9,21,-1,0,'l',0,'',''],
+['darmadinah','heritage','متحف دار المدينة','Dar Al Madinah Museum',24.4772,39.6879,60,'x',9,21,-1,1,'l',0,'',''],
+['hejaz','heritage','محطة سكة حديد الحجاز التاريخية','Historic Hejaz Railway Station',24.4619,39.6009,45,'a',9,22,-1,0,'l',0,'',''],
+['quranc','heritage','مجمع الملك فهد لطباعة المصحف','King Fahd Qur\'an Printing Complex',24.5149,39.5405,60,'m',8,12,-1,0,'l',1,'تحقق من مواعيد الزيارة مسبقاً','Check visiting hours in advance'],
+['datemkt','shop','سوق التمور المركزي وتذوق العجوة','Central Dates Market & Ajwa tasting',24.4632,39.5825,45,'x',8,22,-1,1,'l',1,'',''],
+['datefarm','parks','بستان ماجد للتمور (العوالي)','Majed Dates Orchard (Al-Awali)',24.4383,39.6290,60,'m',8,17,-1,1,'m',0,'جولة بين النخيل وتذوق التمور','Walk among the palms and taste dates'],
 ['sweets','food','حلويات ومشروبات مدينية (سوبيا)','Madinah sweets & drinks (sobia)',24.4685,39.6130,30,'e',17,24,15,1,'l',0,'','','sobia Madinah'],
 ['qubawalk','parks','ممشى قباء','Quba Walkway',24.4450,39.6147,60,'e',16,24,0,0,'m',1,'',''],
 ['kfpark','parks','حديقة الملك فهد المركزية','King Fahd Central Park',24.4200,39.6062,75,'e',16,24,0,0,'m',0,'',''],
@@ -29,25 +29,25 @@ const PL = [
 ['souq','shop','أسواق المنطقة المركزية (هدايا وعطور)','Central-area markets (gifts & perfume)',24.4660,39.6125,60,'e',9,24,-1,1,'l',0,'',''],
 ['mall','shop','الراشد ميغا مول','Al Rashid Mega Mall',24.4875,39.6492,90,'e',10,24,-1,2,'l',0,'',''],
 /* more places (Google Maps locations, 21 Dec 2026) */
-['baqi','battle','مقبرة البقيع','Al-Baqi Cemetery',24.4672,39.6135,30,'m',6,9,0,0,'l',2,'زيارة الرجال في أوقات محددة، غالباً بعد الفجر والعصر','Men may visit at set times, usually after Fajr and Asr'],
+['baqi','heritage','مقبرة البقيع','Al-Baqi Cemetery',24.4672,39.6135,30,'m',6,9,0,0,'l',2,'زيارة الرجال في أوقات محددة، غالباً بعد الفجر والعصر','Men may visit at set times, usually after Fajr and Asr'],
 ['miqat','mosques','مسجد ذي الحليفة (ميقات أبيار علي)','Dhul Hulaifah Miqat Mosque',24.4137,39.5430,30,'x',0,24,0,0,'l',1,'ميقات من يتجه من المدينة إلى مكة','The miqat for pilgrims heading to Makkah'],
 ['abubakr','mosques','مسجد أبي بكر الصديق','Masjid Abu Bakr as-Siddiq',24.4662,39.6064,15,'x',6,22,0,0,'l',0,'',''],
 ['alimosque','mosques','مسجد علي بن أبي طالب','Masjid Ali ibn Abi Talib',24.4670,39.6064,15,'x',6,22,0,0,'l',0,'',''],
 ['mustarah','mosques','مسجد المستراح','Masjid al-Mustarah',24.4918,39.6097,15,'x',6,22,0,0,'l',0,'',''],
 ['ijabah','mosques','مسجد الإجابة','Masjid al-Ijabah',24.4719,39.6184,15,'x',6,22,0,0,'l',0,'',''],
 ['anbariya','mosques','مسجد العنبرية','Al-Anbariya Mosque',24.4616,39.6017,15,'x',6,22,0,0,'l',0,'مسجد عثماني بجوار محطة سكة الحجاز','Ottoman-era mosque beside the Hejaz Railway station'],
-['ghars','battle','بئر غرس','Ghars Well',24.4450,39.6272,30,'x',8,22,-1,0,'l',1,'',''],
-['rumah','battle','بئر رومة (بئر عثمان)','Well of Uthman (Bir Rumah)',24.4945,39.5786,30,'m',8,17,-1,0,'m',0,'',''],
+['ghars','heritage','بئر غرس','Ghars Well',24.4450,39.6272,30,'x',8,22,-1,0,'l',1,'',''],
+['rumah','heritage','بئر رومة (بئر عثمان)','Well of Uthman (Bir Rumah)',24.4945,39.5786,30,'m',8,17,-1,0,'m',0,'',''],
 ['shuhada','mosques','مسجد سيد الشهداء','Masjid Sayyid al-Shuhada',24.5033,39.6127,20,'m',5,23,0,0,'l',1,'',''],
-['banihara','battle','كهف بني حرام','Cave of Bani Haram',24.4742,39.5988,20,'m',6,18,0,0,'h',0,'يتطلب صعوداً قصيراً','Needs a short climb'],
-['sirah','battle','السيرة (قرب مسجد قباء)','AL SIRAH (near Quba Mosque)',24.4394,39.6158,60,'x',9,23,-1,1,'l',1,'',''],
-['urwa','museums','قصر عروة بن الزبير','Qasr Urwa ibn al-Zubayr',24.4504,39.5817,30,'a',8,18,0,0,'m',0,'',''],
-['safiyyah','museums','حديقة ومتحف الصافية','As Safiyyah Museum & Park',24.4636,39.6110,60,'e',9,23,-1,1,'l',2,'',''],
-['creation','museums','متحف قصة الخلق','Creation Story Museum',24.4637,39.6109,60,'x',9,23,-1,1,'l',1,'داخل حديقة الصافية','Inside As Safiyyah Museum & Park'],
-['khair','museums','متحف خير الخلق','Khair Al-Khalq Museum',24.4636,39.6110,45,'x',9,23,-1,1,'l',0,'',''],
-['qisat','museums','قصة المكان (واقع افتراضي)','Qisat Al-Makan VR experience',24.4721,39.6117,45,'x',10,24,-1,2,'l',0,'',''],
-['salman','food','مزرعة سلمان الفارسي','Salman al-Farsi Farm',24.4442,39.6316,45,'m',8,18,-1,0,'m',0,'',''],
-['castle','food','متجر تمور مزارع القلعة','Castle Farms dates shop',24.4660,39.6104,30,'x',9,23,-1,1,'l',0,'',''],
+['banihara','heritage','كهف بني حرام','Cave of Bani Haram',24.4742,39.5988,20,'m',6,18,0,0,'h',0,'يتطلب صعوداً قصيراً','Needs a short climb'],
+['sirah','heritage','السيرة (قرب مسجد قباء)','AL SIRAH (near Quba Mosque)',24.4394,39.6158,60,'x',9,23,-1,1,'l',1,'',''],
+['urwa','heritage','قصر عروة بن الزبير','Qasr Urwa ibn al-Zubayr',24.4504,39.5817,30,'a',8,18,0,0,'m',0,'',''],
+['safiyyah','heritage','حديقة ومتحف الصافية','As Safiyyah Museum & Park',24.4636,39.6110,60,'e',9,23,-1,1,'l',2,'',''],
+['creation','heritage','متحف قصة الخلق','Creation Story Museum',24.4637,39.6109,60,'x',9,23,-1,1,'l',1,'داخل حديقة الصافية','Inside As Safiyyah Museum & Park'],
+['khair','heritage','متحف خير الخلق','Khair Al-Khalq Museum',24.4636,39.6110,45,'x',9,23,-1,1,'l',0,'',''],
+['qisat','heritage','قصة المكان (واقع افتراضي)','Qisat Al-Makan VR experience',24.4721,39.6117,45,'x',10,24,-1,2,'l',0,'',''],
+['salman','parks','مزرعة سلمان الفارسي','Salman al-Farsi Farm',24.4447,39.6326,45,'m',8,18,-1,0,'m',0,'',''],
+['castle','shop','متجر تمور مزارع القلعة','Castle Farms dates shop',24.4660,39.6104,30,'x',9,23,-1,1,'l',0,'',''],
 ['qissat','food','مقهى قصة حجاز','Qissat Hijaz café',24.4514,39.5816,45,'a',14,24,30,2,'l',0,'',''],
 ['dabiat','food','مقهى ضبية البان','Dabiat Alban café',24.4233,39.6373,45,'a',14,24,30,2,'l',0,'',''],
 ['noon','food','مقهى نوون','Noon Specialty Coffee',24.4349,39.6572,45,'a',14,24,30,2,'l',0,'',''],
@@ -71,6 +71,16 @@ const PL = [
 ['sparkys','fun','سباركيز (الراشد ميغا مول)','Sparky\'s (Al Rashid Mega Mall)',24.4877,39.6497,90,'e',10,24,-1,2,'l',1,'ألعاب وملاهي داخلية للعائلة','Indoor rides and games for the family'],
 ['sparkys2','fun','سباركيز (غرب العزيزية)','Sparky\'s (south-west)',24.4274,39.5849,90,'e',10,24,-1,2,'l',0,'ألعاب وملاهي داخلية للعائلة','Indoor rides and games for the family'],
 ['hokair','fun','الحكير تايم','Al Hokair Time',24.4276,39.5851,90,'e',10,24,-1,2,'l',0,'ألعاب وملاهي','Rides and games'],
+/* حدائق وطبيعة ومزارع | parks, nature and date farms. From Google Maps (21 Dec 2026); hours approximate, verify them */
+['aliya','parks','حديقة العالية للتمور','Aliya Date Garden',24.4487,39.6281,45,'m',8,17,-1,1,'m',0,'',''],
+['ajwafarm','parks','مزرعة نخيل العجوة','Palm Tree farm for Ajwa',24.4347,39.6308,45,'m',8,17,-1,1,'m',0,'',''],
+['khalidiyah','parks','حديقة الخالدية','Al Khalidiyyah Park',24.4550,39.6617,60,'e',16,24,0,0,'m',0,'',''],
+['qaswa','parks','حديقة القصواء','Al Qaswa Garden',24.4258,39.5847,45,'e',16,24,0,0,'l',0,'',''],
+['qanat','parks','ممشى وادي قناة','Wadi Qanat Walkway',24.5154,39.5894,60,'e',6,24,0,0,'m',0,'ممشى على ضفاف الوادي شمال المدينة','Walkway along the valley in the north of the city'],
+['uhudview','parks','إطلالة جبل أحد','Jabal Uhud Viewpoint',24.5151,39.6190,40,'a',6,22,0,0,'m',1,'إطلالة على جبل أحد والمدينة','View over Mount Uhud and the city'],
+['sela','parks','جبل سلع','Jabal Sal\'',24.4754,39.5990,60,'m',6,18,0,0,'h',0,'صعود جبلي قصير، والأفضل في الصباح','A short climb, best in the morning'],
+['baydaa','parks','منتزه البيضاء','Albaidha Public Park',24.6858,39.4502,90,'a',8,23,0,0,'m',0,'منتزه واسع بين التلال البركانية، على بعد 30 كم تقريباً','Large park among volcanic hills, about 30 km away'],
+['wadijinn','parks','وادي الجن (البيضاء)','Wadi al-Jinn (Al-Baydaa)',24.6982,39.4654,60,'a',6,20,0,0,'l',0,'وادٍ شمال غرب المدينة، على بعد 30 كم تقريباً','Valley north-west of the city, about 30 km away'],
 ['gamesclub','fun','قيمز كلوب','Games Club',24.4899,39.5832,60,'e',14,24,-1,1,'l',0,'',''],
 ];
 const P = {};
@@ -86,7 +96,7 @@ const DAY_HOURS = {
 const dow = c => toD(c.start).getUTCDay();
 function hoursOn(p, wd){ const h = DAY_HOURS[wd]; return h && p.id in h ? h[p.id] : [p.open, p.close] }
 /* mosques are not an interest: the visitor meets them at prayer times (prayPlan), so rows with cat 'mosques' are never picked as visits */
-const CATS = ['haram','battle','museums','food','shop','parks','fun'], ICON = {fun:'🎳',haram:'🕌',mosques:'🧭',battle:'⛰',museums:'🏛',food:'🍯',shop:'🛍',parks:'🌳'};
+const CATS = ['haram','heritage','shop','parks','fun'], ICON = {heritage:'🏛',fun:'🎳',haram:'🕌',mosques:'🧭',battle:'⛰',museums:'🏛',food:'🍯',shop:'🛍',parks:'🌳'};
 const KIDS = ['qubawalk','kfpark','mall','datefarm','hejaz','seerah','aqiq','datemkt','funday','qisat','safiyyah','creation','princepark','qubafront','alnoor','qwpark','empire','pinz','bowlwood','bowlplanet','sparkys','sparkys2','hokair'];
 const AREA = {central:{lat:24.4680,lng:39.6110},north:{lat:24.4950,lng:39.6100},east:{lat:24.4700,lng:39.6450},south:{lat:24.4420,lng:39.6170},west:{lat:24.4820,lng:39.5800}};
 const AREA_ICON = {central:'🕌',north:'⬆',east:'➡',south:'⬇',west:'⬅'};
@@ -332,11 +342,12 @@ let S = defaults(); try { const s = JSON.parse(ls.get('wjhatkTrip')||'null');
   // older saves were multi-day trips with an arrival and a departure time: keep the choices, reset the times
   if (s && s.start) S = s.v >= 2 ? {...S,...s} : {...S,...s,v:0,startTime:'09:00',endTime:'21:00'} } catch(e){}
 // v3: seven interests instead of four, and meals are chosen
-if (S.v !== 3){ const m = {rel:['haram','mosques','battle'],cul:['museums'],food:['food'],nat:['shop','parks']};
+if (S.v !== 3){ const m = {rel:['haram','heritage'],cul:['heritage'],food:['parks'],nat:['shop','parks']};
   S.cats = [...new Set((S.cats||[]).flatMap(k => m[k] || (CATS.includes(k) ? [k] : [])))]; if (!S.cats.length) S.cats = [...CATS];
   S.meals = ['lunch','dinner']; S.v = 3 }
-// the mosques interest was removed: mosques are prayer places only
-S.cats = (S.cats||[]).filter(k => CATS.includes(k)); if (!S.cats.length) S.cats = [...CATS];
+// the mosques and food interests were removed (meals have their own step), and seerah and museums became one interest
+const CATMAP = {battle:'heritage', museums:'heritage'};
+S.cats = [...new Set((S.cats||[]).map(k => CATMAP[k] || k))].filter(k => CATS.includes(k)); if (!S.cats.length) S.cats = [...CATS];
 // the visitor only says "weekday" or "Friday"; prayer times use the next such day from today
 function dateFor(type){ const d = new Date(); for (let i = 0; i < 7; i++){ if ((d.getDay() === 5) === (type === 'fri')) return isoLocal(d); d.setDate(d.getDate()+1) } return isoLocal(d) }
 if (S.dayType !== 'fri' && S.dayType !== 'wd') S.dayType = toD(S.start).getUTCDay() === 5 ? 'fri' : 'wd';
@@ -352,6 +363,6 @@ let PLAN = null; try { PLAN = JSON.parse(ls.get('wjhatkPlan')||'null') } catch(e
 if (PLAN && (!PLAN.s || PLAN.s.v !== 3)) PLAN = null;   // a plan saved by an older version is dropped; the visitor plans their day again
 if (PLAN){ PLAN.s.dayType = PLAN.s.dayType || (toD(PLAN.s.start).getUTCDay() === 5 ? 'fri' : 'wd'); PLAN.s.start = PLAN.s.end = dateFor(PLAN.s.dayType); Object.assign(PLAN.s, {group:'solo', adults:1, kids:0, elderly:false});
   PLAN.s.area = {quba:'south', other:'central'}[PLAN.s.area] || (PLAN.s.area in AREA ? PLAN.s.area : 'central'); PLAN.s.transport = PLAN.s.transport || 'taxi'; PLAN.s.cuisines = PLAN.s.cuisines || ['local'];
-  PLAN.s.cats = PLAN.s.cats.filter(k => CATS.includes(k)); PLAN.days = PLAN.days.map(ids => ids.filter(id => P[id] && CATS.includes(P[id].cat))) }
+  PLAN.s.cats = [...new Set(PLAN.s.cats.map(k => CATMAP[k] || k))].filter(k => CATS.includes(k)); PLAN.days = PLAN.days.map(ids => ids.filter(id => P[id] && CATS.includes(P[id].cat))) }
 const saveS = () => ls.set('wjhatkTrip',JSON.stringify(S));
 const saveP = () => PLAN ? ls.set('wjhatkPlan',JSON.stringify(PLAN)) : ls.del('wjhatkPlan');
