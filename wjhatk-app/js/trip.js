@@ -164,16 +164,20 @@ function edit(op, id, arg){
   }
   closeSheet(); save();
 }
-// ⇄ on a place: the nearest other place that still fits the day where it was (opening hours, prayers, heat); a place swapped out is not offered again.
+// ⇄ on a place: another place that still fits the day where it was (opening hours, prayers, heat), chosen by the stops before and after it:
+// best on the way between them (the least detour), then near either. A place swapped out is not offered again.
 // Another kind than the day already has, and one of the visitor's interests, count as closer.
 const SWAPPED = new Set();
 function swapAct(id){
   const c = C(), d = days()[day], ids = PLAN.days[day], ii = ids.indexOf(id), cur = P[id]; if (ii < 0) return;
   SWAPPED.add(id);
   const used = new Set(PLAN.days.flat()), kinds = new Set(ids.filter(x => x !== id).map(x => kindOf(P[x])));
-  const score = p => km(cur, p)+(c.cats.includes(p.cat) ? 0 : 0.7)+(kinds.has(kindOf(p)) ? 1.5 : 0);
+  // the stops on either side of it (where the visitor stays when there is none)
+  const its = dayLayout(day).items.filter(x => x.type !== 'travel' && where(x)), k = its.findIndex(x => x.type === 'act' && x.id === id);
+  const a = (k > 0 && where(its[k-1])) || stay(c), b = (k >= 0 && k < its.length-1 && where(its[k+1])) || a;
+  const score = p => { const pa = km(a, p), pb = km(p, b); return (pa+pb-km(a, b))+0.5*Math.min(pa, pb)+(c.cats.includes(p.cat) ? 0 : 0.7)+(kinds.has(kindOf(p)) ? 1.5 : 0) };
   // only places the planner offers (mosques come with the prayers), and no other visit may drop out of the day
-  const list = PLACES.filter(p => CATS.includes(p.cat) && !used.has(p.id) && !SWAPPED.has(p.id) && allowed(p, c) && km(cur, p) < 6).sort((a, b) => score(a)-score(b));
+  const list = PLACES.filter(p => CATS.includes(p.cat) && !used.has(p.id) && !SWAPPED.has(p.id) && allowed(p, c) && Math.min(km(a, p), km(p, b)) < 6).sort((x, y) => score(x)-score(y));
   const lost = dayLayout(day).overflow.length;
   for (const p of list.slice(0, 20)){
     const t = ids.slice(); t[ii] = p.id; const L = dayLayout(day, t);
