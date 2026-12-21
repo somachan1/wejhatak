@@ -346,9 +346,11 @@ function prayPlan(f,from,c,t,used){
   if (km(from,HARAM) <= NEAR_HARAM && !(used && used.has('haram'))) opts.push({at:'haram', loc:HARAM, start:f.adhan-(j?45:15), dur:j?90:40});
   let best = null, bk = HIST_KM;
   for (const m of histMosques()){ const k = km(from,m); if (k <= bk && !(used && used.has(m.en))){ bk = k; best = m } }
-  if (best && travel(c,from,best,f.adhan-30).min <= HIST_MIN) opts.push({at:best, loc:best, start:f.adhan-(j?20:10), dur:j?60:35});
+  // by: the latest arrival that still counts as on time (the adhan; for Friday, 10 minutes before it). Aiming 10 minutes early, but
+  // arriving by the adhan beats a nameless nearby mosque
+  if (best && travel(c,from,best,f.adhan-30).min <= HIST_MIN) opts.push({at:best, loc:best, start:f.adhan-(j?20:10), by:f.adhan-(j?10:0), dur:j?60:35});
   opts.push({at:null, loc:null, start:f.adhan-(j?20:5), dur:j?60:30});
-  return t == null ? opts[0] : opts.find(o => t+(o.loc ? travel(c,from,o.loc,t).min : 0) <= o.start) || opts[opts.length-1];
+  return t == null ? opts[0] : opts.find(o => t+(o.loc ? travel(c,from,o.loc,t).min : 0) <= (o.by ?? o.start)) || opts[opts.length-1];
 }
 function fixedBlocks(d,c){
   const f = [], pt = d.pt, meals = c.meals || ['lunch','dinner'], fits = b => b.start >= d.start && b.start+b.dur <= d.end;
@@ -399,7 +401,7 @@ function layout(d,ids,c){
         const e = s+dur(a,c);
         let ok;
         if (wantH || after) ok = e+travel(c,a,HARAM,e).min+(wantH ? hd : 0) <= hs;
-        else if (isP){ const pp = prayPlan(f,a,c,relax ? e : undefined,prayed); ok = e+(pp.loc ? travel(c,a,pp.loc,e).min : 0) <= pp.start }
+        else if (isP){ const pp = prayPlan(f,a,c,relax ? e : undefined,prayed); ok = e+(pp.loc ? travel(c,a,pp.loc,e).min : 0) <= (pp.by ?? pp.start) }
         else ok = e+(f.loc ? travel(c,a,f.loc,e).min : 0) <= f.start;
         if (ok){ pick = i; pl = {a,tr,s,e}; break }
       } }
