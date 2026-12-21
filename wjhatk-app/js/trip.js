@@ -15,6 +15,8 @@ function dayView(d, di, forPrint){
   // each stop shows its number on the map; tapping the number shows it there
   const nums = {}; if (!forPrint){ STOPS = mapStops(d, items); STOPS.forEach((s, i) => { if (i) s.n.forEach(n => nums[n] = i) }) }
   const pin = n => nums[n] ? `<span class="num" role="button" title="${esc(T('mapV'))}" onclick="event.stopPropagation();event.preventDefault();stopTap(${nums[n]})">${nums[n]}</span>` : '';
+  // ⇄ beside a place or a meal: swap it for something else nearby
+  const sw = (fn, arg) => forPrint ? '' : `<span class="swapb" role="button" title="${esc(T('swap'))}" onclick="event.stopPropagation();event.preventDefault();${fn}(${arg})">⇄</span>`;
   for (const [n, it] of items.entries()){
     if (it.type === 'travel'){ via = ({walk:'🚶 ',car:'🚗 ',bus:'🚌 '}[it.mode] || '🚕 ')+it.min+' '+T('min')+(it.bus ? ' · '+it.bus.legs.map(l => l.no).join(' + ') : '');
       if (it.mode === 'taxi') cost += Math.round(10+2*it.k); if (it.mode === 'bus') cost += BUS_FARE*it.bus.legs.length; continue }
@@ -22,12 +24,12 @@ function dayView(d, di, forPrint){
     const end = it.e > it.s ? T('until')+' '+tf(it.e) : '';
     // a meal at one chosen restaurant or café (layout() picks it): its name and rating, and a tap opens it on the map
     if (it.type === 'meal' && it.g){ const g = it.g; at = it.loc; cost += MEAL[it.k][c.budget]*people;
-      html += `<a class="trow" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${gmapUrl(g)}"><span class="tm">${tf(it.s)}</span>${pin(n)}<span class="ti">${mealIco(it.k)}</span><span class="tx"><b>${esc(gname(g))}${g[3] ? ` <small style="display:inline">★ ${g[3]}</small>` : ''}</b><small>${[mealWhat(it.k), end, ...sub].filter(Boolean).join(' · ')}</small></span><span class="chev">${forPrint ? '' : '↗'}</span></a>`;
+      html += `<a class="trow" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${gmapUrl(g)}"><span class="tm">${tf(it.s)}</span>${pin(n)}<span class="ti">${mealIco(it.k)}</span><span class="tx"><b>${esc(gname(g))}${g[3] ? ` <small style="display:inline">★ ${g[3]}</small>` : ''}</b><small>${[mealWhat(it.k), end, ...sub].filter(Boolean).join(' · ')}</small></span>${sw('swapMeal', n)}<span class="chev">${forPrint ? '' : '↗'}</span></a>`;
       continue }
     if (it.type === 'act'){
       const p = P[it.id]; at = p; if (p.cost > 0) cost += p.cost*people;
       if (p.cost < 0) sub.push('💳 '+T('checkFee'));
-      html += `<button class="trow" onclick="openAct('${p.id}')"><span class="tm">${tf(it.s)}</span>${pin(n)}<span class="ti">${ICON[p.cat]}</span><span class="tx"><b>${esc(nm(p))}</b><small>${[end, ...sub].filter(Boolean).join(' · ')}</small></span><span class="chev">${forPrint ? '' : lang==='ar' ? '‹' : '›'}</span></button>`;
+      html += `<button class="trow" onclick="openAct('${p.id}')"><span class="tm">${tf(it.s)}</span>${pin(n)}<span class="ti">${ICON[p.cat]}</span><span class="tx"><b>${esc(nm(p))}</b><small>${[end, ...sub].filter(Boolean).join(' · ')}</small></span>${sw('swapAct', `'${p.id}'`)}<span class="chev">${forPrint ? '' : lang==='ar' ? '‹' : '›'}</span></button>`;
     } else {
       let ico = '', label = '', cls = 'soft';
       if (it.type === 'prayer'){ ico = '🕌'; cls = 'prayer'; label = `${T('p')[it.k]} <small style="display:inline">(${tf(it.adhan)}) ${esc(prayWhere(it))}</small>`; if (it.loc) at = it.loc }
@@ -56,10 +58,8 @@ function render(){
   $('#range').textContent = spanTxt(c)+' · '+T('areas')[c.area];
   $('#tabs').innerHTML = ds.length < 2 ? '' : ds.map((x,i) => `<button class="tab ${i===day?'on':''}" onclick="setDay(${i})">${T('dayN')} ${i+1}<small>${fmtDate(x.dt,true)}</small></button>`).join('');
   const on = $('#tabs .on'); if (on) on.scrollIntoView({inline:'center', block:'nearest'});
-  const left = poolOf(c).filter(id => !PLAN.days.flat().includes(id));
   $('#screen').innerHTML = `
     ${c.wantGuide && c.guide ? guideBox(c) : ''}
-    ${left.length ? `<button class="badge ideas" onclick="openLeftover()">${T('moreIdeas')(left.length)}</button><div style="height:8px"></div>` : ''}
     <div class="map" id="map" dir="ltr"></div><p class="hint" id="mapNote" style="margin:6px 2px 10px;font-size:12px">${T('mapTap')} ${T('mapLeg')}</p>
     <div class="tl">${v.html}</div>
     ${ds.length > 1 && day === 0 ? `<p class="notice">↔ ${T('swipe')}</p>` : ''}
@@ -142,15 +142,38 @@ function edit(op, id, arg){
   }
   closeSheet(); save();
 }
+// ⇄ on a place: the nearest other place that still fits the day where it was (opening hours, prayers, heat); a place swapped out is not offered again.
+// Another kind than the day already has, and one of the visitor's interests, count as closer.
+const SWAPPED = new Set();
+function swapAct(id){
+  const c = C(), d = days()[day], ids = PLAN.days[day], ii = ids.indexOf(id), cur = P[id]; if (ii < 0) return;
+  SWAPPED.add(id);
+  const used = new Set(PLAN.days.flat()), kinds = new Set(ids.filter(x => x !== id).map(x => kindOf(P[x])));
+  const score = p => km(cur, p)+(c.cats.includes(p.cat) ? 0 : 0.7)+(kinds.has(kindOf(p)) ? 1.5 : 0);
+  // only places the planner offers (mosques come with the prayers), and no other visit may drop out of the day
+  const list = PLACES.filter(p => CATS.includes(p.cat) && !used.has(p.id) && !SWAPPED.has(p.id) && allowed(p, c) && km(cur, p) < 6).sort((a, b) => score(a)-score(b));
+  const lost = layout(d, ids, c).overflow.length;
+  for (const p of list.slice(0, 20)){
+    const t = ids.slice(); t[ii] = p.id; const L = layout(d, t, c);
+    if (L.overflow.length <= lost && !L.overflow.includes(p.id)){ PLAN.days[day] = t; save(); return } }
+  toast(T('noSwap')) }
+// ⇄ on a meal: the next best restaurant or café near there that still lets every visit fit (the one shown is left out from now on)
+function swapMeal(n){
+  const c = C(), d = days()[day], ids = PLAN.days[day], L0 = layout(d, ids, c), it = L0.items[n]; if (!it || !it.g) return;
+  const skip = c.mealSkip = c.mealSkip || [], had = skip.length; let g = it.g;
+  for (let k = 0; k < 6; k++){
+    skip.push(mealChain(g));
+    const L = layout(d, ids, c), nw = L.items.find(x => x.type === 'meal' && x.k === it.k && Math.abs(x.s-it.s) < 90);
+    if (!nw || !nw.g) break;
+    if (L.overflow.length <= L0.overflow.length){ save(); return }
+    g = nw.g }
+  skip.length = had; toast(T('noSwap')) }
+function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200) }
 function addPlace(id){ PLAN.days[day] = order([...PLAN.days[day], id]); closeSheet(); save() }
 function openAdd(){
   const used = new Set(PLAN.days.flat()), free = PLACES.filter(p => !used.has(p.id) && allowed(p, C()));
   openSheet(`<h3>${T('addTitle')}</h3>${free.length ? CATS.map(k => { const o = free.filter(p => p.cat === k);
     return o.length ? `<div class="grp">${ICON[k]} ${T('cats')[k]}</div>` + o.map(p => `<button class="opt" onclick="addPlace('${p.id}')"><span class="txt"><b>${esc(nm(p))}</b><small>${dur(p, C())} ${T('min')}</small></span><span class="tick">+</span></button>`).join('') : '' }).join('') : `<p>${T('noMore')}</p>`}`);
-}
-function openLeftover(){
-  const left = poolOf(C()).filter(id => !PLAN.days.flat().includes(id));
-  openSheet(`<h3>${T('leftoverT')}</h3><p class="hint">${T('leftoverH')}</p>${left.map(id => `<button class="opt" onclick="addPlace('${id}')"><span class="ico">${ICON[P[id].cat]}</span><span class="txt"><b>${esc(nm(P[id]))}</b><small>${T('addHere')}</small></span><span class="tick">+</span></button>`).join('')}`);
 }
 function openMenu(){
   openSheet(`<h3>${T('menu')}</h3><div class="acts">
@@ -261,6 +284,8 @@ let STOPS = [], MK = [], lmap = null, LL = null, RL = null;
 // the day's stops in order, starting where the visitor stays; each one keeps how the visitor got there (mode) and a Google Maps link (go)
 function mapStops(d, items){
   const c = C(), h = stay(c), out = [{lat:h.lat, lng:h.lng, ico:'🏨', t:T('stayPt'), tm:tf(d.start), home:true}]; let mode = null;
+  // ⇄ beside a place or a meal: swap it for something else nearby
+  const sw = (fn, arg) => forPrint ? '' : `<span class="swapb" role="button" title="${esc(T('swap'))}" onclick="event.stopPropagation();event.preventDefault();${fn}(${arg})">⇄</span>`;
   for (const [n, it] of items.entries()){
     if (it.type === 'travel'){ mode = it.mode; continue }
     let s = null;

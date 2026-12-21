@@ -436,7 +436,7 @@ function layout(d,ids,c){
   return L;
 }
 function layoutPass(d,ids,c,hints){
-  const items = [], q = ids.filter(id => P[id]).map(id => P[id]), H = q.find(a => a.id === 'nabawi'), eat = new Set(), prayed = new Set(); let cur = d.start, loc = stay(c);
+  const items = [], q = ids.filter(id => P[id]).map(id => P[id]), H = q.find(a => a.id === 'nabawi'), eat = new Set(c.mealSkip || []), prayed = new Set(); let cur = d.start, loc = stay(c);
   const go = (to, s, tr) => { if (tr.min) items.push({type:'travel',s:s-tr.min,e:s,...tr}) };
   const fb = fixedBlocks(d,c);
   for (let fi = 0; fi < fb.length; fi++){

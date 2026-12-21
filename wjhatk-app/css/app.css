@@ -218,3 +218,5 @@ button.trow{cursor:pointer}
 .pop .pbtns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .pop .pbtns button,.pop .pbtns a{flex:1;border:0;border-radius:9px;padding:7px 10px;font:800 13px system-ui,sans-serif;cursor:pointer;text-align:center;text-decoration:none;white-space:nowrap;background:var(--g2);color:#fff}
 .pop .pbtns a{background:var(--soft);color:inherit}
+.trow .swapb{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--g2);font-weight:800;font-size:17px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1f2a24;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:99;box-shadow:0 4px 14px #0004}
