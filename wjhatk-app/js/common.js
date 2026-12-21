@@ -21,11 +21,11 @@ let lang = ls.get('wjhatkLang') || 'ar';
 
 const L = {
 ar: {
-  brand:'وجهتك', tagline:'المدينة على طريقتك', back:'رجوع', next:'التالي', close:'إغلاق', home:'الرئيسية',
+  brand:'وجهتك', tagline:'يومك على طريقتك', back:'رجوع', next:'التالي', close:'إغلاق', home:'الرئيسية',
   min:'د', sar:'ريال', people:'أشخاص', days:'أيام', d1:'يوم واحد', d2:'يومان', dayN:'اليوم',
   stepOf:(a,b)=>a+' من '+b,
 
-  hi:'أهلاً بك في المدينة المنورة', homeSub:'خطة ليومك في المدينة حول أوقات الصلاة وساعات عمل الأماكن، في دقيقة.',
+  hi:'أهلاً بك في وجهتك', homeSub:'خطة ليومك حول أوقات الصلاة وساعات عمل الأماكن، في دقيقة.', cityNow:'📍 نبدأ بالمدينة المنورة، ومدن أخرى قريباً',
   newTrip:'خطط ليومك', newTripH:'أسئلة قصيرة، شاشة لكل سؤال',
   myTrip:'خطة يومي', myTripNone:'لا توجد خطة محفوظة بعد',
   surveyT:'شاركنا رأيك', surveyH:'استبيان قصير للزوار (دقيقة واحدة)',
@@ -99,11 +99,11 @@ ar: {
   finCov:'تغطيها الشراكات وحدها', finPk:n=>n+' باقة شهرياً', finNo:'غير قابلة للتحقيق بهذا الهامش'
 },
 en: {
-  brand:'Wjhatk', tagline:'Madinah, your way', back:'Back', next:'Next', close:'Close', home:'Home',
+  brand:'Wjhatk', tagline:'Your day, your way', back:'Back', next:'Next', close:'Close', home:'Home',
   min:'min', sar:'SAR', people:'people', days:'days', d1:'1 day', d2:'2 days', dayN:'Day',
   stepOf:(a,b)=>a+' of '+b,
 
-  hi:'Welcome to Al-Madinah', homeSub:'A plan for your day around prayer times and opening hours, in a minute.',
+  hi:'Welcome to Wjhatk', homeSub:'A plan for your day around prayer times and opening hours, in a minute.', cityNow:'📍 Starting in Madinah, more cities coming soon',
   newTrip:'Plan your day', newTripH:'Short questions, one per screen',
   myTrip:'My day plan', myTripNone:'No saved plan yet',
   surveyT:'Share your opinion', surveyH:'A one-minute visitor survey',
