@@ -249,14 +249,16 @@ function histMosques(){
     if (!HMOSQ.some(m => km(m, g) < 0.4)) HMOSQ.push({lat:g.lat, lng:g.lng, ar:g[2], en:g[1]}) }
   return HMOSQ;
 }
-// f: a prayer block; from: where the visitor is just before it
-function prayPlan(f,from,c){
-  const j = f.k === 'jumuah';
-  if (km(from,HARAM) <= NEAR_HARAM) return {at:'haram', loc:HARAM, start:f.adhan-(j?45:15), dur:j?90:40};
+// f: a prayer block; from: where the visitor is just before it; t (optional): when they leave from there.
+// With t, a place they cannot reach in time is skipped for the next one: the Haram, then a historic mosque, then the nearest mosque.
+function prayPlan(f,from,c,t){
+  const j = f.k === 'jumuah', opts = [];
+  if (km(from,HARAM) <= NEAR_HARAM) opts.push({at:'haram', loc:HARAM, start:f.adhan-(j?45:15), dur:j?90:40});
   let best = null, bk = HIST_KM;
   for (const m of histMosques()){ const k = km(from,m); if (k <= bk){ bk = k; best = m } }
-  if (best && travel(c,from,best,f.adhan-30).min <= HIST_MIN) return {at:best, loc:best, start:f.adhan-(j?20:10), dur:j?60:35};
-  return {at:null, loc:null, start:f.adhan-(j?20:5), dur:j?60:30};
+  if (best && travel(c,from,best,f.adhan-30).min <= HIST_MIN) opts.push({at:best, loc:best, start:f.adhan-(j?20:10), dur:j?60:35});
+  opts.push({at:null, loc:null, start:f.adhan-(j?20:5), dur:j?60:30});
+  return t == null ? opts[0] : opts.find(o => t+(o.loc ? travel(c,from,o.loc,t).min : 0) <= o.start) || opts[opts.length-1];
 }
 function fixedBlocks(d,c){
   const f = [], pt = d.pt, meals = c.meals || ['lunch','dinner'], fits = b => b.start >= d.start && b.start+b.dur <= d.end;
@@ -295,6 +297,8 @@ function layout(d,ids,c){
     const wantH = reach && cur+travel(c,loc,HARAM,cur).min+hd <= hs, after = reach && !wantH;
     for (;;){
       let pick = -1, pl;
+      // first try to keep the preferred prayer place; if nothing fits that way, let the visit fill the time and pray at a closer mosque
+      for (const relax of isP ? [false, true] : [false]){ if (pick >= 0) break;
       for (let i = 0; i < q.length; i++){
         const a = q[i], h = hoursOn(a,d.wd); if (!h || (a === H && f.type !== 'end')) continue;
         const tr = travel(c,loc,a,cur); let s = Math.max(cur+tr.min,h[0]*60);
@@ -303,10 +307,10 @@ function layout(d,ids,c){
         const e = s+dur(a,c);
         let ok;
         if (wantH || after) ok = e+travel(c,a,HARAM,e).min+(wantH ? hd : 0) <= hs;
-        else if (isP){ const pp = prayPlan(f,a,c); ok = e+(pp.loc ? travel(c,a,pp.loc,e).min : 0) <= pp.start }
+        else if (isP){ const pp = prayPlan(f,a,c,relax ? e : undefined); ok = e+(pp.loc ? travel(c,a,pp.loc,e).min : 0) <= pp.start }
         else ok = e+(f.loc ? travel(c,a,f.loc,e).min : 0) <= f.start;
         if (ok && e <= h[1]*60){ pick = i; pl = {a,tr,s,e}; break }
-      }
+      } }
       if (pick < 0) break;
       go(pl.a, pl.s, pl.tr);
       items.push({type:'act',id:pl.a.id,s:pl.s,e:pl.e}); cur = pl.e; loc = pl.a; q.splice(pick,1);
@@ -314,7 +318,7 @@ function layout(d,ids,c){
     if (wantH){ const tr = travel(c,loc,HARAM,cur), s = Math.max(cur+tr.min, hs-hd);
       go(HARAM, s, tr); items.push({type:'act',id:H.id,s,e:s+hd,haramPrayer:true}); cur = s+hd; loc = HARAM; q.splice(q.indexOf(H),1) }
     if (f.type === 'end') break;
-    if (isP){ const pp = after ? {at:'haram', loc:HARAM, start:hs, dur:f.k === 'jumuah'?90:40} : prayPlan(f,loc,c), tr = pp.loc ? travel(c,loc,pp.loc,cur) : {min:0}, s = Math.max(pp.start,cur+tr.min);
+    if (isP){ const pp = after ? {at:'haram', loc:HARAM, start:hs, dur:f.k === 'jumuah'?90:40} : prayPlan(f,loc,c,cur), tr = pp.loc ? travel(c,loc,pp.loc,cur) : {min:0}, s = Math.max(pp.start,cur+tr.min);
       go(pp.loc, s, tr); items.push({...f,at:pp.at,loc:pp.loc,s,e:s+pp.dur}); cur = s+pp.dur; if (pp.loc) loc = pp.loc;
       if (after){ // visit after the prayer, shortened (to at least 30 minutes) so it does not run into the next prayer or the end of the day
         const np = fb.slice(fi+1).find(b => b.type === 'prayer'), lim = Math.min(d.end, np ? np.adhan-(np.k === 'jumuah'?45:15) : d.end);
@@ -347,8 +351,9 @@ function build(c){
     while (plan[i].length < 12){
       let ok = false;
       for (const p of pool.filter(p => !used.has(p.id)).sort((a,b) => score(a,loc,d,i)-score(b,loc,d,i))){
-        const t = order([...plan[i],p.id]);
-        if (!layout(d,t,c).overflow.length){ plan[i] = t; used.add(p.id); loc = p; ok = true; break }
+        // in its usual place in the day first; otherwise as the last choice, so it only fills a gap left between fixed times (prayers, meals)
+        const t = [order([...plan[i],p.id]), [...plan[i],p.id]].find(t => !layout(d,t,c).overflow.length);
+        if (t){ plan[i] = t; used.add(p.id); loc = p; ok = true; break }
       }
       if (!ok) break;
     }
