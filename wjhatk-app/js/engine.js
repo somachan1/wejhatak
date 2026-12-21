@@ -127,6 +127,12 @@ const PL = [
 ['escape','fun','وقت الهروب','Escape Time',24.4745,39.6474,75,'e',14,24,-1,2,'l',0,'غرف هروب، احجز مسبقاً','Escape rooms; book ahead'],
 ['familymall','shop','مجمع العائلة الدائري','Family Mall (Ring Road)',24.4811,39.6563,60,'e',10,24,-1,1,'l',0,'',''],
 ['basmat','shop','بصمة الحرم (كل شيء 5 ريال)','Basmat Al-Haram (everything 5 riyals)',24.4428,39.6362,45,'e',9,24,-1,0,'l',0,'هدايا بأسعار مخفضة','Bargain gifts'],
+/* more in the west and north (Google Maps, 22 Dec 2026) */
+['overlook','parks','مطل العزيزية','Aziziyah Overlook',24.4510,39.5541,45,'e',0,24,0,0,'m',1,'إطلالة على المدينة، والأجمل وقت الغروب','View over the city, best at sunset'],
+['medpark','parks','منتزه المدينة','Medina Park',24.5320,39.5963,60,'e',16,24,0,0,'l',0,'منتزه عائلي في الشمال','Family park in the north'],
+['chuck','fun','تشكي تشيز','Chuck E. Cheese',24.4867,39.5867,90,'e',14,24,-1,2,'l',0,'ألعاب أطفال ووجبات','Children\'s games and food'],
+['kinetic','fun','كاينتك (طريق السلام)','Kinetic (Al-Salam Road)',24.4865,39.5295,75,'e',16,24,-1,1,'l',0,'صالة ألعاب حركية','Active games park'],
+['sultana','shop','حدائق سلطانة مول','Sultanah Gardens Mall',24.4826,39.5723,45,'e',10,24,-1,1,'l',0,'',''],
 ];
 const P = {};
 PL.forEach(r => { const [id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq] = r; P[id] = {id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq} });
@@ -157,6 +163,7 @@ const GHOURS = {
   khatqafz:{d:[16,24], 4:[16,25], 5:[16,25]}, uhudview:{d:[9,18.5]}, ihn:{d:[9,24], 5:null}, faqir:{d:[9,17], 5:[13,17]},
   reefbustan:{d:[16,25.5], 4:[16,26], 5:[16,26]}, gamesclub:{d:[17,26], 4:[17,28], 5:[17,28], 6:[17,27]},
   happy:{d:[15,24]}, escape:{d:[16,24], 0:null}, familymall:{d:[8,25], 5:[16,25]}, basmat:{d:[7.5,26.5], 5:[14,26.5]},
+  chuck:{d:[14,24], 4:[12,25], 5:[13,25]}, kinetic:{d:[16,24], 5:[14,24], 6:[14,24]},
   // not on Google Maps: Empire's first show is about 10 am (elCinema) and the mall closes at 1 am; Khair Al-Khalq is in the As Safiyyah building, so its hours
   empire:{d:[10,25], 5:[14,25]}, khair:{d:[7,23.5], 5:[13,24]}
 };
