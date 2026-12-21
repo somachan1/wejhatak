@@ -349,7 +349,9 @@ function histMosques(){
 // f: a prayer block; from: where the visitor is just before it; t (optional): when they leave from there.
 // With t, a place they cannot reach in time is skipped for the next one: the Haram, then a historic mosque, then the nearest mosque.
 // used (optional): the mosques already prayed at today ('haram' for Masjid an-Nabawi), so each prayer is at a different one
-function prayPlan(f,from,c,t,used){
+// hint (optional): the next stop in the plan {lat,lng,name:[ar,en]}: with no named mosque close by, the visitor heads there and prays at a
+// mosque near it (a named one within 1 km if there is one), so the trip goes on from there instead of praying first and riding after
+function prayPlan(f,from,c,t,used,hint){
   const j = f.k === 'jumuah', opts = [];
   if (km(from,HARAM) <= NEAR_HARAM && !(used && used.has('haram'))) opts.push({at:'haram', loc:HARAM, start:f.adhan-(j?45:15), dur:j?90:40});
   let best = null, bk = HIST_KM;
@@ -357,6 +359,14 @@ function prayPlan(f,from,c,t,used){
   // by: the latest arrival that still counts as on time (the adhan; for Friday, 10 minutes before it). Aiming 10 minutes early, but
   // arriving by the adhan beats a nameless nearby mosque
   if (best && travel(c,from,best,f.adhan-30).min <= HIST_MIN) opts.push({at:best, loc:best, start:f.adhan-(j?20:10), by:f.adhan-(j?10:0), dur:j?60:35});
+  // heading to the next stop the visitor may arrive after the adhan, but at least 5 minutes before the iqama (the congregational prayer:
+  // 20 minutes after the adhan in Madinah's mosques, 10 for Maghrib, 25 for Fajr; for Jumu'ah 10 minutes before the khutbah)
+  const iq = j ? -10 : ({fajr:25, maghrib:10}[f.k] ?? 20)-5;
+  if (hint){
+    let hm = null, hk = 1;
+    for (const m of histMosques()){ const k = km(hint,m); if (k <= hk && !(used && used.has(m.en))){ hk = k; hm = m } }
+    opts.push(hm ? {at:hm, loc:hm, start:f.adhan-(j?20:10), by:f.adhan+iq, dur:j?60:35}
+                 : {at:null, loc:{lat:hint.lat, lng:hint.lng}, near:hint.name, start:f.adhan-(j?20:5), by:f.adhan+iq, dur:j?60:30}) }
   opts.push({at:null, loc:null, start:f.adhan-(j?20:5), dur:j?60:30});
   return t == null ? opts[0] : opts.find(o => t+(o.loc ? travel(c,from,o.loc,t).min : 0) <= (o.by ?? o.start)) || opts[opts.length-1];
 }
@@ -384,7 +394,32 @@ function fixedBlocks(d,c){
 }
 
 /* ---------- ترتيب الأنشطة في اليوم | lay activities into a day ---------- */
+// the plan as shown: a first pass, then, for each prayer with no named mosque close by, a second pass that prays near the next stop
+// instead. A prayer whose next stop changes in that pass loses its hint and the pass runs again (up to three times); the result is kept
+// only if no visit is lost.
 function layout(d,ids,c){
+  const L = layoutPass(d,ids,c), hints = {}, its = L.items; let loc = stay(c);
+  const at = x => x.type === 'act' ? P[x.id] : x.loc;
+  for (let i = 0; i < its.length; i++){ const x = its[i];
+    if (x.type === 'prayer' && !x.at && !x.loc){
+      const n = its.slice(i+1).find(y => (y.type === 'act' && !y.haramPrayer) || (y.type === 'meal' && y.g));
+      if (n && km(loc, at(n)) > 0.5) hints[x.k] = {lat:at(n).lat, lng:at(n).lng, name:n.type === 'act' ? [P[n.id].ar, P[n.id].en] : [n.g[2], n.g[1]]} }
+    if (x.type !== 'travel' && at(x)) loc = at(x) }
+  const n1 = L.items.filter(x => x.type === 'act').length;
+  for (let k = 0; k < 3 && Object.keys(hints).length; k++){
+    const L2 = layoutPass(d,ids,c,hints), bad = [];
+    if (L2.items.filter(x => x.type === 'act').length < n1 || L2.overflow.length > L.overflow.length) return L;
+    for (let i = 0; i < L2.items.length; i++){ const x = L2.items[i]; if (x.type !== 'prayer' || !hints[x.k] || !x.loc || x.at === 'haram') continue;
+      const n = L2.items.slice(i+1).find(y => (y.type === 'act' && !y.haramPrayer) || (y.type === 'meal' && y.g));
+      // (also when it leaves 45 minutes or more empty next to it: arriving early to a place that is not open yet, or no time left for a coffee break before it)
+      const idle = (a,b) => !a || !b ? 0 : b.s-a.e-L2.items.filter(y => y.s >= a.e && y.e <= b.s).reduce((s,y) => s+y.e-y.s, 0);
+      const np = L2.items.slice(i+1).find(y => y.type === 'prayer'), pp = L2.items.slice(0,i).reverse().find(y => y.type === 'prayer');
+      if (!n || km(at(n), hints[x.k]) > 0.05 || idle(x,np) >= 45 || idle(pp,x) >= 45) bad.push(x.k) }
+    if (!bad.length) return L2;
+    for (const b of bad) delete hints[b] }
+  return L;
+}
+function layoutPass(d,ids,c,hints){
   const items = [], q = ids.filter(id => P[id]).map(id => P[id]), H = q.find(a => a.id === 'nabawi'), eat = new Set(), prayed = new Set(); let cur = d.start, loc = stay(c);
   const go = (to, s, tr) => { if (tr.min) items.push({type:'travel',s:s-tr.min,e:s,...tr}) };
   const fb = fixedBlocks(d,c);
@@ -409,7 +444,7 @@ function layout(d,ids,c){
         const e = s+dur(a,c);
         let ok;
         if (wantH || after) ok = e+travel(c,a,HARAM,e).min+(wantH ? hd : 0) <= hs;
-        else if (isP){ const pp = prayPlan(f,a,c,relax ? e : undefined,prayed); ok = e+(pp.loc ? travel(c,a,pp.loc,e).min : 0) <= (pp.by ?? pp.start) }
+        else if (isP){ const pp = prayPlan(f,a,c,relax ? e : undefined,prayed,hints && hints[f.k]); ok = e+(pp.loc ? travel(c,a,pp.loc,e).min : 0) <= (pp.by ?? pp.start) }
         else ok = e+(f.loc ? travel(c,a,f.loc,e).min : 0) <= f.start;
         if (ok){ pick = i; pl = {a,tr,s,e}; break }
       } }
@@ -422,18 +457,18 @@ function layout(d,ids,c){
     if (f.type === 'end') break;
     // nothing else fits before this prayer and at least 45 minutes would be left empty since the last prayer: a coffee break at a café close by
     if (isP && !wantH && !after && items.some(x => x.type === 'prayer') && typeof mealPlace === 'function'){
-      const pp0 = prayPlan(f,loc,c,cur,prayed), slack = pp0.start-(cur+(pp0.loc ? travel(c,loc,pp0.loc,cur).min : 0));
+      const pp0 = prayPlan(f,loc,c,cur,prayed,hints && hints[f.k]), slack = pp0.start-(cur+(pp0.loc ? travel(c,loc,pp0.loc,cur).min : 0));
       // up to three cafés: the best-rated one may be too far to fit before the prayer (those tried and dropped stay out of the list for now)
       const skip = [];
       for (let k = 0; slack >= 45 && k < 3; k++){ const g = mealPlace(loc, eat, c, 'coffee', cur); if (!g) break;
-        const gl = {lat:g.lat, lng:g.lng}, tr = travel(c,loc,gl,cur), s = cur+tr.min, pp = prayPlan(f,gl,c,s+30,prayed), e = Math.min(s+60, pp.start-(pp.loc ? travel(c,gl,pp.loc,s+30).min : 0));
+        const gl = {lat:g.lat, lng:g.lng}, tr = travel(c,loc,gl,cur), s = cur+tr.min, pp = prayPlan(f,gl,c,s+30,prayed,hints && hints[f.k]), e = Math.min(s+60, pp.start-(pp.loc ? travel(c,gl,pp.loc,s+30).min : 0));
         if (e-s >= 30){ go(gl, s, tr); items.push({type:'meal',k:'coffee',rest:true,loc:gl,g,s,e}); cur = e; loc = gl; break }
         skip.push(mealChain(g)) }
       for (const x of skip) eat.delete(x) }
-    if (isP){ const pp = after ? {at:'haram', loc:HARAM, start:hs, dur:f.k === 'jumuah'?90:40} : prayPlan(f,loc,c,cur,prayed), tr = pp.loc ? travel(c,loc,pp.loc,cur) : {min:0}, s = Math.max(pp.start,cur+tr.min);
+    if (isP){ const pp = after ? {at:'haram', loc:HARAM, start:hs, dur:f.k === 'jumuah'?90:40} : prayPlan(f,loc,c,cur,prayed,hints && hints[f.k]), tr = pp.loc ? travel(c,loc,pp.loc,cur) : {min:0}, s = Math.max(pp.start,cur+tr.min);
       if (pp.at) prayed.add(pp.at === 'haram' ? 'haram' : pp.at.en);
       // no named mosque close by: say which place the nearby mosque is close to (the last visit or meal), so each prayer reads as its own mosque
-      const lastAt = !pp.at && [...items].reverse().find(x => x.type === 'act' || (x.type === 'meal' && x.g)), near = !lastAt ? null : lastAt.type === 'act' ? [P[lastAt.id].ar, P[lastAt.id].en] : [lastAt.g[2], lastAt.g[1]];
+      const lastAt = !pp.at && !pp.near && [...items].reverse().find(x => x.type === 'act' || (x.type === 'meal' && x.g)), near = pp.near || (!lastAt ? null : lastAt.type === 'act' ? [P[lastAt.id].ar, P[lastAt.id].en] : [lastAt.g[2], lastAt.g[1]]);
       go(pp.loc, s, tr); items.push({...f,at:pp.at,loc:pp.loc,near,s,e:s+pp.dur}); cur = s+pp.dur; if (pp.loc) loc = pp.loc;
       if (after){ // visit after the prayer, shortened (to at least 30 minutes) so it does not run into the next prayer or the end of the day
         const np = fb.slice(fi+1).find(b => b.type === 'prayer'), lim = Math.min(d.end, np ? np.adhan-(np.k === 'jumuah'?45:15) : d.end);
@@ -496,17 +531,17 @@ function build(c){
       while (plan[i].length < 12){ const cands = [];
         for (const p of pool.filter(p => !used.has(p.id)).sort((a,b) => score(a,loc,d,i)-score(b,loc,d,i))){
           // in its usual place in the day first; otherwise as the last choice, so it only fills a gap left between fixed times (prayers, meals)
-          for (const t of [order([...plan[i],p.id]), [...plan[i],p.id]]){ const L = layout(d,t,c);
+          for (const t of [order([...plan[i],p.id]), [...plan[i],p.id]]){ const L = layoutPass(d,t,c);
             if (!L.overflow.length){ cands.push({p, t, v:score(p,loc,d,i)+(N > 1 ? rideCost(L) : 0)}); break } }
           if (cands.length >= N) break }
         if (!cands.length) break;
         const b = cands.sort((x,y) => x.v-y.v)[0]; plan[i] = b.t; used.add(b.p.id); loc = b.p }
       // a gap of 45 minutes or more left between two prayers (say only parks were chosen, and it is the midday heat): it takes the best
       // open place from outside the chosen interests that fits there and shortens the gap by at least 20 minutes
-      for (let tries = 0; tries < 4; tries++){ const g0 = prayerGaps(layout(d,plan[i],c)); if (g0 < 45) break;
+      for (let tries = 0; tries < 4; tries++){ const g0 = prayerGaps(layoutPass(d,plan[i],c)); if (g0 < 45) break;
         let got = null;
         for (const p of extraPool.filter(p => !used.has(p.id)).sort((a,b) => score(a,loc,d,i)-score(b,loc,d,i)).slice(0,12)){
-          for (const t of [order([...plan[i],p.id]), [...plan[i],p.id]]){ const L = layout(d,t,c);
+          for (const t of [order([...plan[i],p.id]), [...plan[i],p.id]]){ const L = layoutPass(d,t,c);
             if (!L.overflow.length && prayerGaps(L) <= g0-20){ got = {p,t}; break } }
           if (got) break }
         if (!got) break; plan[i] = got.t; used.add(got.p.id) } });
