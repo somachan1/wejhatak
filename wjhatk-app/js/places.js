@@ -765,6 +765,26 @@ G.push(
 ['shop','Rukn Al-Rihab Dates','تمور ركن الرحاب',5.0,88,'0xaba2570dcf59a18e','Dates shop, open 24 hours.','محل تمور، مفتوح 24 ساعة.','',24.4572,39.6155],
 ['shop','Kurban Fish Market','سوق قربان للسمك',4.1,2566,'0x67021966f7bffd5f','Fresh fish market south of the Haram.','سوق سمك طازج جنوب الحرم.','',24.4594,39.6113]);
 
+/* ---------- more in Al-Awali (Google Maps, 22 Dec 2026) ---------- */
+G.push(
+['history','Bir Haras (Bir Ali)','بئر حرس (بئر علي)',4.8,104,'0x91985a6ce7bc993d','Historic well in the Al-Awali farms, near Ghars Well.','بئر تاريخية بين مزارع العوالي، قرب بئر غرس.','',24.4452,39.6271],
+['farm','Abdulrahman ibn Awf Farm','مزرعة الصحابي عبدالرحمن بن عوف',4.5,324,'0xadd56684f7689f0e','Date farm and shop; closed on Fridays.','مزرعة ومحل تمور؛ مغلقة يوم الجمعة.','',24.4341,39.6299],
+['farm','Abdulrahman Dates Farm','مزرعة عبدالرحمن للتمور',4.5,429,'0xc7ee80400423e89','Palm orchard selling its own dates.','بستان نخيل يبيع تموره.','',24.4399,39.6304],
+['farm','Ajwa Al-Aliya (Khawaja Farms)','عجوة العالية (مزارع خواجة)',4.4,165,'0x66fc526144910acb','Ajwa farm; 7 am to 10 pm.','مزرعة عجوة؛ من 7 صباحاً حتى 10 مساءً.','',24.4328,39.6232],
+['farm','Al-Hamidiyah Farm','مزرعة الحميدية',4.9,21,'0x3e8233a861f1a42d','','','',24.4473,39.6287],
+['farm','Suhaila Farm','مزرعة سهيلة',4.7,20,'0xd08dd07a24dec94','','','',24.4313,39.6299],
+['farm','Rawdat Al-Aliya Orchard','بستان روضة العالية',4.5,11,'0x2c8a177037ad597c','','','',24.4520,39.6379],
+['farm','Fahd Dates Farm','مزرعة فهد للتمور',4.6,58,'0x334bd58ce684596c','','','',24.4418,39.6288],
+['shop','Tala Luxury Dates','تالة التمور الفاخرة',4.8,221,'0x6f98dacd2f0d2bdc','Gift boxes of dates; 4 pm to midnight.','علب تمور للهدايا؛ من 4 عصراً حتى منتصف الليل.','',24.4220,39.6370],
+['shop','Sultan Dates','سلطان التمور',4.1,148,'0x166d9fa57cff56c','','','',24.4451,39.6407],
+['shop','Ajwa Al-Raya Dates','عجوة الراية للتمور',4.4,28,'0x895da3a8cc5245ea','','','',24.4323,39.6238],
+['shop','Al-Mohammadiyah Market 3','سوق المحمدية التجاري 3',4.1,87,'0x76efd23de8121a0a','','','',24.4207,39.6352],
+['shop','Tree Walk','تري ووك',4.7,12,'0xd5f00b29443fd74e','','','',24.4162,39.6773],
+['family','Al-Tifl al-Mughamir (Al-Badrani)','ملاهي الطفل المغامر (البدراني)',4.3,248,'0xf812f29341ecbe10','Children\'s rides; 4 pm to midnight.','ملاهي أطفال؛ من 4 عصراً حتى منتصف الليل.','',24.4470,39.6806],
+['walk','Halima al-Sa\'diyah Walkway','ممشى حليمة السعدية',4.5,47,'0xd32c56f5b3c1fb4b','','','',24.4531,39.6722],
+['walk','Maternity Hospital Walkway','ممشى مستشفى الولادة',4.3,94,'0xa2a618e374924ce2','','','',24.4359,39.6422],
+['walk','Al-Iskan Walkway','ممشى الإسكان',4.3,38,'0x201699a7fbb0b15e','','','',24.4478,39.6494]);
+
 /* ---------- neighbourhoods ---------- */
 const NB = [['central','المنطقة المركزية (حول الحرم)','Central area (around the Haram)',24.4675,39.6110],['quba','قباء','Quba',24.4420,39.6170],['awali','العوالي والجنوب الشرقي','Al-Awali & south-east',24.4330,39.6480],['south','العزيزية وجنوب المدينة','Al-Aziziyah & south',24.4200,39.6100],['uhud','أحد وسيد الشهداء','Uhud & Sayyid al-Shuhada',24.5000,39.6120],['west','القبلتين وسلطانة','Qiblatayn & Sultanah',24.4830,39.5820],['north','شمال غرب المدينة (النور مول)','North-west (Al Noor Mall area)',24.5020,39.5920],['east','شرق المدينة (الراشد مول)','East (Al Rashid Mall area)',24.4850,39.6450],['out','أطراف المدينة وخارجها','Outskirts & beyond',0,0]];
 const dkm = (a,b,c,d) => { const r = Math.PI/180, x = Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2; return 12742*Math.asin(Math.sqrt(x)) };
