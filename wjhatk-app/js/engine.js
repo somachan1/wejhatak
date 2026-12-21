@@ -93,6 +93,31 @@ const PL = [
 ['mustazil','heritage','بستان المستظل وبئر عذق','Bustan al-Mustazil & Idhq Well',24.4386,39.6158,30,'x',8,22,0,0,'l',1,'بستان وبئر تاريخيان قرب قباء','Historic garden and well near Quba'],
 ['ayr','parks','جبل عير','Jabal Ayr',24.4120,39.5659,60,'m',6,18,0,0,'h',0,'الحد الجنوبي لحرم المدينة، صعود جبلي والأفضل في الصباح','The southern boundary of Madinah\'s sanctuary; a climb, best in the morning'],
 ['marbad','parks','مزرعة المربد','Al Marbad Farm',24.4418,39.6285,45,'m',8,17,-1,1,'m',0,'مزرعة نخيل في العوالي، مع تذوق التمور وشرائها','Palm farm in Al-Awali, with date tasting and a shop'],
+/* more places in every neighbourhood (Google Maps, 21 Dec 2026; hours approximate) */
+['anif','mosques','مسجد بني أنيف','Masjid Bani Anif',24.4357,39.6155,15,'x',6,22,0,0,'l',0,'مسجد صغير مرمم قرب قباء','Small restored mosque near Quba'],
+['manaratain','mosques','مسجد المنارتين','Masjid al-Manaratayn',24.4554,39.5935,15,'x',5,23,0,0,'l',0,'',''],
+['ummibrahim','mosques','مسجد ومشربة أم إبراهيم','Masjid & Mashrabat Umm Ibrahim',24.4519,39.6327,15,'x',6,22,0,0,'l',0,'في العوالي','In Al-Awali'],
+['callig','heritage','متحف الخط العربي (مركز الأمير محمد بن سلمان)','Calligraphy Museum (Prince Mohammed bin Salman Center)',24.4632,39.6016,60,'x',9,21,-1,0,'l',1,'بجوار محطة سكة الحجاز','Beside the Hejaz Railway station'],
+['madmuseum','heritage','متحف المدينة','Madinah Museum',24.4619,39.6010,45,'x',9,21,-1,0,'l',0,'داخل محطة سكة الحجاز','Inside the Hejaz Railway station'],
+['amoudi','heritage','متحف أبوبكر العمودي','Abu Bakr Al-Amoudi Museum',24.4934,39.6107,60,'x',9,21,-1,0,'l',1,'مجموعة تراثية عن الحياة في المدينة قديماً','Heritage collection of old Madinah life'],
+['milaf','heritage','واحة ميلاف','Milaf Oasis',24.4361,39.6178,45,'x',9,22,-1,1,'l',1,'مركز تراثي عن النخيل والتمور قرب قباء','Heritage and date-culture centre near Quba'],
+['waqif','heritage','حصن بني واقف','Bani Waqif Fort',24.4360,39.6199,20,'x',8,22,0,0,'l',0,'حصن (أطم) مرمم قرب قباء','Restored fortified tower near Quba'],
+['uhudcave','heritage','كهف جبل أحد','Uhud Mountain Cave',24.5117,39.6130,45,'m',6,17,0,0,'h',0,'صعود شديد؛ الأفضل في الصباح','A steep climb; best in the morning'],
+['artscenter','heritage','مركز المدينة للفنون','Madina Arts Center',24.4162,39.6097,45,'x',10,22,-1,0,'l',0,'معارض فنية','Art exhibitions'],
+['maqsid','parks','مقصد قباء','Maqsid Quba',24.4372,39.6167,30,'e',6,24,0,0,'l',1,'ساحة ونافورة بجوار مسجد قباء','Plaza and fountain beside Quba Mosque'],
+['hijrahwalk','parks','ممشى الهجرة','Al-Hijrah Walkway',24.4260,39.5971,60,'e',16,24,0,0,'m',1,'ممشى طويل تحيط به المقاهي','Long walkway lined with cafés'],
+['aqiqwalk','parks','ممشى وادي العقيق','Wadi al-Aqiq Walkway',24.4826,39.5671,60,'e',16,24,0,0,'m',0,'',''],
+['halimawalk','parks','ممشى حليمة السعدية (ممشى الألوان)','Colours Walk (Halimah al-Sa\'diyah)',24.4574,39.6878,45,'e',16,24,0,0,'m',0,'',''],
+['reefbustan','parks','منتزه ريف البستان','Reef Al Bustan Park',24.4964,39.6030,60,'e',16,24,0,0,'l',0,'منتزه عائلي فيه ألعاب','Family park with games'],
+['volcanic','parks','الحديقة البركانية','Volcanic Park',24.4301,39.6604,45,'e',16,24,0,0,'m',0,'بين الصخور البركانية','Among black volcanic rocks'],
+['alqarrat','shop','مجمع القارات','Alqarrat Mall',24.4943,39.6011,75,'e',10,24,-1,1,'l',0,'',''],
+['manar','shop','المنار مول','Al Manar Mall',24.4604,39.5849,75,'e',10,24,-1,1,'l',0,'',''],
+['aliat','shop','العالية مول (كنان)','Aliat Mall (Kinan)',24.4150,39.6190,75,'e',10,24,-1,2,'l',0,'',''],
+['mac','shop','ماك سنتر','Mac Center',24.4653,39.6513,60,'e',10,24,-1,1,'l',0,'',''],
+['anwar','shop','أنوار المدينة مول','Anwar Al Madinah Mall',24.4711,39.6079,45,'e',9,24,-1,1,'l',0,'قرب الحرم','Near the Haram'],
+['khatqafz','fun','خط القفز (ترامبولين)','Khat al-Qafz (trampoline park)',24.4812,39.6568,60,'e',16,24,-1,1,'l',0,'',''],
+['landactive','fun','لاند أكتف','Land Active',24.5116,39.6992,75,'e',16,24,-1,1,'l',0,'صالة ألعاب حركية','Indoor activity park'],
+['funtory','fun','فنتوري','Funtory',24.4504,39.5560,75,'e',16,24,-1,1,'l',0,'ألعاب حركية وتعليمية للأطفال','Active and learning games for children'],
 ];
 const P = {};
 PL.forEach(r => { const [id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq] = r; P[id] = {id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq} });
@@ -207,7 +232,7 @@ function busTrip(c,a,b,t){
 const stay = c => AREA[c.area] || AREA.central;
 const dur = (a,c) => Math.round(a.dur*(c.elderly?1.2:1)*(c.kids>0?1.1:1)/5)*5;
 /* outdoor places (parks, nature, farms, open historic sites) are visited only before 12 pm or after 4 pm, out of the midday heat */
-const OUT_IDS = new Set(['uhud','rumat','baqi','ghars','rumah','banihara','saqifa','khatam','ihn','faqir','mustazil']), HEAT = [720, 960];
+const OUT_IDS = new Set(['waqif','uhudcave','uhud','rumat','baqi','ghars','rumah','banihara','saqifa','khatam','ihn','faqir','mustazil']), HEAT = [720, 960];
 const isOutdoor = p => p.cat === 'parks' || OUT_IDS.has(p.id);
 const inHeat = (s,e) => s < HEAT[1] && e > HEAT[0];
 // open on the chosen day, and open for at least the visit length inside the chosen from–to window (outside the midday heat if outdoors)
@@ -329,8 +354,11 @@ function layout(d,ids,c){
       continue }
     // a meal goes to one restaurant or café near where the visitor is (mealPlace in places.js); the travel there is counted,
     // and the meal ends on time if it can (it keeps at least 60% of its length)
-    let fm = f; if (f.type === 'meal' && typeof mealPlace === 'function'){ const g = mealPlace(loc, eat, c, f.k); if (g) fm = {...f, loc:{lat:g.lat, lng:g.lng}, g} }
-    const tr = fm.loc ? travel(c,loc,fm.loc,cur) : {min:0}, s = Math.max(fm.start,cur+tr.min), e = fm.type === 'meal' ? Math.max(fm.start+fm.dur, s+Math.ceil(fm.dur*0.6/5)*5) : s+fm.dur;
+    let fm = f; if (f.type === 'meal' && typeof mealPlace === 'function'){ const g = mealPlace(loc, eat, c, f.k, Math.max(f.start, cur)); if (g) fm = {...f, loc:{lat:g.lat, lng:g.lng}, g} }
+    const tr = fm.loc ? travel(c,loc,fm.loc,cur) : {min:0}, s = Math.max(fm.start,cur+tr.min);
+    let e = fm.type === 'meal' ? Math.max(fm.start+fm.dur, s+Math.ceil(fm.dur*0.6/5)*5) : s+fm.dur;
+    // a meal never pushes the next prayer late: it ends before it, and is dropped if under 20 minutes would be left
+    if (fm.type === 'meal'){ const np = fb.slice(fi+1).find(b => b.type === 'prayer'); if (np) e = Math.min(e, np.adhan-5); if (e-s < 20) continue }
     go(fm.loc, s, tr);
     items.push({...fm,s,e}); cur = e; if (fm.loc) loc = fm.loc;
     if (f.type === 'depart') break;

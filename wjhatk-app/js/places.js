@@ -598,6 +598,83 @@ G.push(
 ['nature','Wadi Buthan','وادي بطحان',0,0,'0x2b70a6aa86af87f6','One of Madinah\'s valleys, mentioned in hadith; runs through the south of the city.','من أودية المدينة الوارد ذكرها في الحديث، ويمر بجنوب المدينة.','',24.4108,39.6402],
 ['trip','Bir al-Rawha','بئر الروحاء',0,0,'0x654fab888f56fd40','About 70 km south-west on the old road to Makkah and Badr.','على بعد 70 كم تقريباً جنوب غرب المدينة، على الطريق القديم إلى مكة وبدر.','',24.0746,39.1674]);
 
+/* ---------- more places in every neighbourhood (Google Maps, 21 Dec 2026) ---------- */
+G.push(
+/* holy and historic */
+['holy','Masjid al-Manaratayn','مسجد المنارتين',4.6,1492,'0x468b8bca75326f3','Historic mosque with two minarets, west of the Haram.','مسجد تاريخي بمنارتين، غرب الحرم.','',24.4554,39.5935],
+['holy','Masjid Bani Haram','مسجد بني حرام',4.7,364,'0x924f98d4755089c8','Historic mosque below Jabal Sal\', near the Cave of Bani Haram.','مسجد تاريخي أسفل جبل سلع، قرب كهف بني حرام.','',24.4732,39.5972],
+['holy','Masjid Bani Anif','مسجد بني أنيف',4.9,884,'0xfaa1b1381edcb717','Small restored mosque near Quba, where the Prophet ﷺ is said to have prayed.','مسجد صغير مرمم قرب قباء، يُروى أن النبي ﷺ صلى فيه.','',24.4357,39.6155],
+['holy','Masjid al-Musabbih','مسجد المصبح',4.8,562,'0x80fa43a81be38366','Small historic mosque near Quba.','مسجد تاريخي صغير قرب قباء.','',24.4358,39.6154],
+['holy','Masjid & Mashrabat Umm Ibrahim','مسجد ومشربة أم إبراهيم',4.5,96,'0x7a498589dadf539d','In Al-Awali, at the garden house of Mariyah, mother of the Prophet\'s ﷺ son Ibrahim.','في العوالي، موضع بيت مارية أم إبراهيم ابن النبي ﷺ.','',24.4519,39.6327],
+['history','Battlefield of Uhud','ساحة معركة أحد',4.9,454,'0x3d0cfd3eca41a1e5','The open ground below Archers\' Hill where the battle was fought.','الساحة أسفل جبل الرماة حيث دارت المعركة.','',24.5026,39.6110],
+['history','Uhud Mountain Cave','كهف جبل أحد',4.8,1780,'0x7ea1f364b40d40cd','The cave on Mount Uhud linked to the battle; a steep climb.','الكهف في جبل أحد المرتبط بالغزوة؛ الصعود إليه شديد.','',24.5117,39.6130],
+['history','Bani Waqif Fort','حصن بني واقف',4.6,1544,'0xe14e0bba7c4d3c16','Restored fortified tower near Quba.','حصن (أطم) مرمم قرب قباء.','',24.4360,39.6199],
+['history','Bir al-Hujaym','بئر الهجيم',4.7,564,'0x1f1ac05f4c8597a','Historic well beside Masjid al-Usbah.','بئر تاريخية بجوار مسجد العصبة.','',24.4306,39.6060],
+['history','Utum Sirar (fort tower)','أطم صرار',4.4,55,'0x2e38aef68284a2fb','Ruins of an old fortified tower in the east of the city.','بقايا أطم (حصن) قديم في شرق المدينة.','',24.4867,39.6453],
+['history','Haram boundary marker (north)','علامة حدود الحرم (الشمال)',4.7,118,'0xf86ece5eb5691701','Marker of the northern boundary of Madinah\'s sanctuary (haram).','علامة الحد الشمالي لحرم المدينة.','',24.5309,39.5745],
+/* museums */
+['museum','Calligraphy Museum (Prince Mohammed bin Salman Center)','متحف مركز الأمير محمد بن سلمان العالمي للخط العربي',5,306,'0x72ac038707306b56','Arabic calligraphy museum beside the Hejaz Railway station.','متحف للخط العربي بجوار محطة سكة الحجاز.','',24.4632,39.6016],
+['museum','Madinah Museum','متحف المدينة',4.5,278,'0x385c28de646b42f6','History of Madinah, inside the Hejaz Railway station.','تاريخ المدينة المنورة، داخل محطة سكة الحجاز.','',24.4619,39.6010],
+['museum','Abu Bakr Al-Amoudi Museum','متحف أبوبكر العمودي',4.9,1541,'0xf5c032e085a7a97c','Private heritage collection of old Madinah life, on the way to Uhud.','مجموعة تراثية خاصة عن الحياة في المدينة قديماً، على طريق أحد.','',24.4934,39.6107],
+['museum','Milaf Oasis','واحة ميلاف',4.6,1220,'0x4269922f17626408','Heritage and date-culture centre near Quba.','مركز تراثي عن النخيل والتمور قرب قباء.','',24.4361,39.6178],
+['museum','Madina Arts Center','مركز المدينة للفنون',4.4,335,'0xa0e2e6a2def2e4a8','Art gallery and exhibitions near King Fahd Park.','معارض فنية قرب حديقة الملك فهد.','',24.4162,39.6097],
+/* walks and landmarks */
+['walk','Maqsid Quba','مقصد قباء',4.7,2800,'0x9afeff72a1751759','Landscaped plaza and fountain beside Quba Mosque.','ساحة مُنسّقة ونافورة بجوار مسجد قباء.','',24.4372,39.6167],
+['walk','Darb al-Sunnah Walk','ممشى درب السنة',4.8,243,'0x32ab4768813bb047','The walking path between Quba Mosque and the Haram starts here.','بداية ممشى درب السنة بين مسجد قباء والحرم.','',24.4399,39.6157],
+['walk','Al-Hijrah Walkway','ممشى الهجرة',4.4,13185,'0xda7451549a0a8d3a','Long walkway on the Hijrah road, with cafés along it.','ممشى طويل على طريق الهجرة، تحيط به المقاهي.','',24.4260,39.5971],
+['walk','King Fahd Central Park Walkway','ممشى حديقة الملك فهد المركزية',4.5,924,'0x222a60d60c35cb81','','','',24.4236,39.6030],
+['walk','Al-Qaswa Walkway','ممشى القصواء',4.5,2142,'0xff207727cefeeb4f','','','',24.4267,39.5859],
+['walk','Wadi al-Aqiq Walkway','ممشى وادي العقيق',4.6,1128,'0x5c4eb129e9b1e097','Walkway along the valley near Qiblatayn.','ممشى على ضفاف الوادي قرب القبلتين.','',24.4826,39.5671],
+['walk','Al-Hudoo Walkway','ممشى الهدوء',4.6,45,'0x98273ab7b74ff8aa','Quiet neighbourhood walkway north of Uhud.','ممشى هادئ شمال أحد.','',24.5143,39.5900],
+['walk','Quba Clock Tower','برج الساعة (قباء)',4.6,199,'0x952e88dea5bdc00a','Landmark on Quba Road.','معلم على طريق قباء.','',24.4619,39.6074],
+['nature','Jabal Sal\'','جبل سلع',4.7,165,'0x7671344d43b6b37b','The mountain beside the Trench; a short climb with city views.','الجبل المجاور للخندق؛ صعود قصير وإطلالة على المدينة.','',24.4754,39.5990],
+['nature','Al-Awsiya Bird Sanctuary','محمية الأوسية للطيور',4.1,528,'0x8ac3ea686c968bab','Palm garden with birds in Al-Awali.','بستان نخيل فيه طيور في العوالي.','',24.4417,39.6289],
+/* parks and family fun */
+['family','Reef Al Bustan Park','منتزه ريف البستان',4.2,7046,'0x713ab2bdfbf4fe49','Large family park with games and seating.','منتزه عائلي كبير فيه ألعاب وجلسات.','',24.4964,39.6030],
+['family','Aryaf Taibah Park','متنزه أرياف طيبة',4.1,2820,'0x2d6ed25d2dcac94c','Farm-style family park.','منتزه عائلي بطابع ريفي.','',24.5018,39.5961],
+['family','Al Khalidiyyah Park','حديقة حي الخالدية',4.1,4682,'0x9126e154fc91b581','','','',24.4550,39.6617],
+['family','Al Qaswa Garden','حديقة القصواء',4.4,503,'0xa927a4d73ed29c98','','','',24.4258,39.5847],
+['family','Hilwa Garden','حديقة حلوة',4.6,303,'0x57ad0a839b438fb8','','','',24.4328,39.6278],
+['family','Volcanic Park','الحديقة البركانية',4.3,159,'0xf0566aa793b7469','Park among black volcanic rocks.','حديقة بين الصخور البركانية السوداء.','',24.4301,39.6604],
+['family','Al Anabis Park','منتزه العنابس',4.1,236,'0x4bfa387603831c19','','','',24.4775,39.5844],
+['family','Al Hammad Garden','حديقة الحماد',4.1,132,'0x4b670c5a3da0f2f8','','','',24.4928,39.5835],
+['family','Al Jazeera Park','حديقة الجزيرة',4.1,103,'0xe482c9ede56461be','','','',24.4660,39.5959],
+['family','Uhud Park','حديقة أحد',4.8,33,'0x2fda4771ee60ae69','Small park facing Mount Uhud.','حديقة صغيرة مقابل جبل أحد.','',24.5026,39.6141],
+['family','Quba Children\'s Water Playground','ملعب قباء المائي للأطفال',4.3,473,'0xfe463c0c7777743c','Splash fountains for children.','نوافير مائية لعب للأطفال.','',24.4615,39.6076],
+['family','Sparky\'s (Al Rashid Mega Mall)','سباركيز (الراشد ميغا مول)',4.5,623,'0xccb8d047fe6ed6a','Indoor rides and games.','ألعاب وملاهي داخلية.','',24.4877,39.6497],
+['family','Sparky\'s (south-west)','سباركيز (جنوب غرب)',4.5,504,'0x6d1a8dca87f8c93a','Indoor rides and games.','ألعاب وملاهي داخلية.','',24.4274,39.5849],
+['family','Land Active','لاند أكتف',4.3,331,'0xa344abef8594f0d4','Indoor activity park.','صالة ألعاب حركية.','',24.5116,39.6992],
+['family','Alam al-Marah','عالم المرح',4,632,'0x22282c8713721568','Indoor games at Alqarrat Mall.','ألعاب داخلية في مجمع القارات.','',24.4935,39.6011],
+['family','Red Sea Beach (kids)','شاطئ الردسي',4.3,933,'0xb654e34c0656ec29','Children\'s play centre at Al Noor Mall.','مركز ألعاب أطفال في النور مول.','',24.4959,39.5951],
+['family','Peekaboo','بيكابو',4,425,'0x6baf7be399c272ca','Children\'s soft play.','صالة ألعاب حركية للأطفال.','',24.4941,39.5958],
+['family','Dahakat Fun Centre','مركز ضحكات للترفيه',4.2,241,'0x8202dc792a501b5','','','',24.4872,39.5714],
+['family','Jump & Fun World','ملاهي عالم القفز والمرح',4.4,205,'0xed2090ab843fde5b','','','',24.4609,39.5365],
+['family','Al-Tifl al-Mughamir (Al-Hizam)','ملاهي الطفل المغامر (الحزام)',4.6,122,'0xbf775a2761b3baef','Children\'s rides.','ملاهي أطفال.','',24.4550,39.6426],
+['family','Al-Tifl al-Mughamir (south)','ملاهي الطفل المغامر (الجنوب)',4.6,464,'0xa7c2d3db375db0b3','Children\'s rides.','ملاهي أطفال.','',24.3818,39.5962],
+['family','Funtory','فنتوري',4.2,327,'0x6bfd27959e5457fe','Active and learning games for children.','ألعاب حركية وتعليمية للأطفال.','',24.4504,39.5560],
+/* Al-Awali and the east */
+['farm','Palm Tree Farm for Ajwa','مزرعة نخيل العجوة',4.3,679,'0xa83cd4a88363544a','Ajwa palm farm in Al-Awali; tasting and a shop.','مزرعة نخيل عجوة في العوالي؛ تذوق ومتجر.','',24.4347,39.6308],
+['farm','Majed Dates Orchard','بستان ماجد للتمور',4.4,591,'0x21971020c6ae69a3','Walk among the palms and taste dates.','جولة بين النخيل وتذوق التمور.','',24.4383,39.6290],
+['farm','Aliya Date Garden','حديقة العالية للتمور',4.5,278,'0x7b679624f22deeb2','','','',24.4486,39.6281],
+['farm','Ahmed\'s Date Farm','مزرعة أحمد للتمور',4.4,184,'0x43eddb72d3fe6ec6','','','',24.4402,39.6311],
+['farm','Kher Kom Farms','مزارع خيركم',4.8,58,'0x1ba7c70e3ba9412','','','',24.4455,39.6373],
+['walk','Halimah al-Sa\'diyah Walkway (Colours Walk)','ممشى حليمة السعدية (ممشى الألوان)',4.5,297,'0xd29614f1236c1a1e','Colourful neighbourhood walkway in the east.','ممشى ملوّن في شرق المدينة.','',24.4574,39.6878],
+['walk','Al-Badrani Walkway','ممشى البدراني',4.3,353,'0xff86a8334679e7df','Walkway with a foot-massage stone path.','ممشى فيه مسار حصى لتدليك القدمين.','',24.4463,39.6677],
+['family','Al-Nadwa Garden','حديقة الندوة الشرقية',4.1,142,'0x480a1819e2813646','','','',24.4312,39.6268],
+['family','Khat al-Qafz (trampolines)','خط القفز',4.3,501,'0x66d66761e2834cfc','Trampoline park.','صالة قفز (ترامبولين).','',24.4812,39.6568],
+['family','Kids Scientists','أطفال علماء',4.3,165,'0x3e576125193558c9','Science play centre for children at Al Rashid Mall.','مركز ألعاب علمية للأطفال في الراشد مول.','',24.4877,39.6487],
+['family','LooPoo Kids Zone','لووبوو كيدز زون',4.1,154,'0x9dd9f3b3157777f0','','','',24.4461,39.6873],
+['family','Marshmallow World','مارشمالو وورلد',4.6,96,'0x968e90085d1cf289','Children\'s play centre.','مركز ألعاب أطفال.','',24.4631,39.6535],
+/* shopping */
+['shop','Alqarrat Mall','مجمع القارات',4,17613,'0x54839577597c717c','','','',24.4943,39.6011],
+['shop','Al Manar Mall','المنار مول',4.1,10378,'0xf51459bd64ce7474','','','',24.4604,39.5849],
+['shop','Aliat Mall (Kinan)','العالية مول (كنان)',4.3,8568,'0x5e83e39e6f4b9c4','','','',24.4150,39.6190],
+['shop','Mac Center','ماك سنتر',4.2,3907,'0x2a79f3fab72e8bd3','','','',24.4653,39.6513],
+['shop','Al-Orouba Mall','العروبة مول',4.4,718,'0xba124b1d91e395ee','','','',24.4938,39.5958],
+['shop','Dawoodiya Shopping Center','مركز الداودية التجاري',4.3,909,'0xbab2cbb16f81761e','','','',24.4538,39.6108],
+['shop','Quba Commercial Complex','مجمع قباء التجاري',4.1,569,'0x3959114bf29a42c0','','','',24.4602,39.6076],
+['shop','Anwar Al Madinah Mall','أنوار المدينة مول',4.4,342,'0xef597c0483ee4fa6','Near the Haram.','قرب الحرم.','',24.4711,39.6079]);
+
 /* ---------- neighbourhoods ---------- */
 const NB = [['central','المنطقة المركزية (حول الحرم)','Central area (around the Haram)',24.4675,39.6110],['quba','قباء','Quba',24.4420,39.6170],['awali','العوالي والجنوب الشرقي','Al-Awali & south-east',24.4330,39.6480],['south','العزيزية وجنوب المدينة','Al-Aziziyah & south',24.4200,39.6100],['uhud','أحد وسيد الشهداء','Uhud & Sayyid al-Shuhada',24.5000,39.6120],['west','القبلتين وسلطانة','Qiblatayn & Sultanah',24.4830,39.5820],['north','شمال غرب المدينة (النور مول)','North-west (Al Noor Mall area)',24.5020,39.5920],['east','شرق المدينة (الراشد مول)','East (Al Rashid Mall area)',24.4850,39.6450],['out','أطراف المدينة وخارجها','Outskirts & beyond',0,0]];
 const dkm = (a,b,c,d) => { const r = Math.PI/180, x = Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2; return 12742*Math.asin(Math.sqrt(x)) };
@@ -612,7 +689,7 @@ const gmapUrl = g => g[5] ? 'https://maps.google.com/?cid='+gdec(g) : 'https://w
 const nbName = k => (NB.find(n => n[0] === k) || NB[8])[lang === 'ar' ? 1 : 2];
 
 /* the exact Google Maps place for each planner stop */
-const PCID = {suqya:'14978069784761405817',fash:'16659809715178185939',usbah:'9277850508934467304',khatam:'10093878104872697150',ihn:'7935573935625967380',faqir:'11660869423850120318',mustazil:'7783095712998790854',ayr:'18116216136905848498',marbad:'8539230670978778613',khalidiyah:'10459294939745465729',qaswa:'12188892160880450712',qanat:'9280331512366700660',uhudview:'12948011963290707053',sela:'8534660275296973691',baydaa:'8697821913608094895',wadijinn:'282433822745633551',datefarm:'2420421057693247907',aliya:'8892241074692419250',ajwafarm:'12122798117198451786',salman:'8332256002064625962',
+const PCID = {suqya:'14978069784761405817',fash:'16659809715178185939',usbah:'9277850508934467304',khatam:'10093878104872697150',ihn:'7935573935625967380',faqir:'11660869423850120318',mustazil:'7783095712998790854',ayr:'18116216136905848498',marbad:'8539230670978778613',anif:'18059910835326465815',manaratain:'317706894130226931',ummibrahim:'8811720973056168861',callig:'8262983294794099542',madmuseum:'4061165899613946614',amoudi:'17708209674717211004',milaf:'4785516810011304968',waqif:'16234926602294475798',uhudcave:'9124841933872382157',artscenter:'11593081978004628648',maqsid:'11168644993725568857',hijrahwalk:'15741296021370211642',aqiqwalk:'6651448493245325463',halimawalk:'15174339020385425950',reefbustan:'8159030203980774985',volcanic:'1082384167816885353',alqarrat:'6089875460970017148',manar:'17659838708801500276',aliat:'425658583195367876',mac:'3060745679915617235',anwar:'17246952606827171750',khatqafz:'7410223906994474236',landactive:'11764717171825242324',funtory:'7781419254726023166',khalidiyah:'10459294939745465729',qaswa:'12188892160880450712',qanat:'9280331512366700660',uhudview:'12948011963290707053',sela:'8534660275296973691',baydaa:'8697821913608094895',wadijinn:'282433822745633551',datefarm:'2420421057693247907',aliya:'8892241074692419250',ajwafarm:'12122798117198451786',salman:'8332256002064625962',
   empire:'6117437795056528283',pinz:'10766515569159266512',bowlwood:'14631881498471831797',bowlplanet:'13833881032853439277',trend:'2601862881861517409',marsa:'369674837449279943',billibar:'18036909649065555056',sparkys:'921985599192624490',sparkys2:'7861752000532760890',hokair:'7020244108418304747',gamesclub:'3152359475011524510',
   nabawi:'4164084360606748207',quba:'7550015683493755470',qiblatain:'15727014482807593534',uhud:'5498450492024269087',rumat:'9926883612078003154',sab3:'16434854115162004954',ghamama:'9906442453783030358',jumuah:'1054591198533393633',saqifa:'7295829937512191148',
   seerah:'16987222150058120948',darmadinah:'10144107613328840979',hejaz:'18002810918518369525',quranc:'8473997865014230579',datemkt:'7372467700484152022',qubawalk:'3506170333292675420',kfpark:'4337791356463799228',aqiq:'9634829646053658592',mall:'17930843216312576989'};
@@ -644,10 +721,12 @@ function mealList(at, cuisines, kind, drinks){
   if (kind !== 'breakfast') tags.delete('bfast');
   let list = pick(t => tags.has(t)); if (list.length < 2) list = list.concat(pick(t => t === 'mixed')); if (!list.length) list = nearby(at.lat, at.lng, ['food'], 2, 12);
   return list }
-/* the one place for a meal: among the best matches, a good rating close by (each km counts like 0.15 of a star),
-   one branch per chain and nothing already chosen today. Used by layout() in engine.js. */
-function mealPlace(at, used, c, kind){
-  const l = mealList(at, c.cuisines, kind, c.drinks).slice(0, 15).sort((a,b) => (gscore(b[0])-0.15*b[1]) - (gscore(a[0])-0.15*a[1]));
+/* the one place for a meal: among the matches, a good rating close by, walkable first (each km counts like 0.1 of a star,
+   and a place farther than the visitor walks at that time, walkKm in engine.js, loses half a star),
+   one branch per chain and nothing already chosen today. Used by layout() in engine.js; t is the meal time. */
+function mealPlace(at, used, c, kind, t){
+  const wk = typeof walkKm === 'function' ? walkKm(c, t) : 1.1, v = x => gscore(x[0])-0.1*x[1]-(x[1] > wk ? 0.5 : 0);
+  const l = mealList(at, c.cuisines, kind, c.drinks).sort((a,b) => v(b) - v(a));
   const x = l.find(x => !used.has(mealChain(x[0]))); if (!x) return null;
   used.add(mealChain(x[0])); return x[0] }
 function mealPick(at, used, cuisines, kind, drinks){ used = used || new Set();
