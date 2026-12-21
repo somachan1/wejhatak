@@ -205,14 +205,11 @@ button.trow{cursor:pointer}
   #printall table{width:100%;border-collapse:collapse}#printall td,#printall th{border:1px solid #ccc;padding:4px;text-align:start}
 }
 /* the day on a map */
-.seg{flex:none;display:flex;gap:3px;background:var(--soft);border-radius:12px;padding:3px;margin-bottom:8px}
-.seg button{flex:1;border:0;background:none;color:inherit;border-radius:10px;min-height:40px;font-weight:800;font-size:14px;cursor:pointer}
-.seg button.on{background:var(--card);box-shadow:0 1px 3px #0002}
-.map{flex:none;height:min(52vh,420px);border-radius:14px;overflow:hidden;background:#e9eee6;position:relative}
+.map{flex:none;height:min(40vh,330px);border-radius:14px;overflow:hidden;background:#e9eee6;position:relative}
 .map>svg{display:block;width:100%;height:100%}
 .pin b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--g2);color:#fff;font:800 13px/1 system-ui,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px #0006}
 .pin.home b{background:var(--gold2)}
-.trow .num{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:var(--g2);color:#fff;font-weight:800;font-size:13px}
+.trow .num{cursor:pointer;display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:var(--g2);color:#fff;font-weight:800;font-size:13px}
 .trow .num.home{background:var(--gold2)}
 .map.vec.leaflet-container{background:#f2efe9}
 .lmk i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;background:#b78c44;transform:rotate(45deg);border:2px solid #fff}

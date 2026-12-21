@@ -12,19 +12,22 @@ function syncDays(ds){ while (PLAN.days.length < ds.length) PLAN.days.push([]); 
 function dayView(d, di, forPrint){
   const c = C(), ids = PLAN.days[di], {items, overflow} = layout(d, ids, c), people = c.adults + c.kids*0.5;
   let via = '', cost = 0, html = '', at = AREA[c.area] || HARAM, eaten = new Set();
-  for (const it of items){
+  // each stop shows its number on the map; tapping the number shows it there
+  const nums = {}; if (!forPrint){ STOPS = mapStops(d, items); STOPS.forEach((s, i) => { if (i) s.n.forEach(n => nums[n] = i) }) }
+  const pin = n => nums[n] ? `<span class="num" role="button" title="${esc(T('mapV'))}" onclick="event.stopPropagation();event.preventDefault();stopTap(${nums[n]})">${nums[n]}</span>` : '';
+  for (const [n, it] of items.entries()){
     if (it.type === 'travel'){ via = ({walk:'🚶 ',car:'🚗 ',bus:'🚌 '}[it.mode] || '🚕 ')+it.min+' '+T('min')+(it.bus ? ' · '+it.bus.legs.map(l => l.no).join(' + ') : '');
       if (it.mode === 'taxi') cost += Math.round(10+2*it.k); if (it.mode === 'bus') cost += BUS_FARE*it.bus.legs.length; continue }
     const sub = []; if (via){ sub.push(via); via = '' }
     const end = it.e > it.s ? T('until')+' '+tf(it.e) : '';
     // a meal at one chosen restaurant or café (layout() picks it): its name and rating, and a tap opens it on the map
     if (it.type === 'meal' && it.g){ const g = it.g; at = it.loc; cost += MEAL[it.k][c.budget]*people;
-      html += `<a class="trow" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${gmapUrl(g)}"><span class="tm">${tf(it.s)}</span><span class="ti">${mealIco(it.k)}</span><span class="tx"><b>${esc(gname(g))}${g[3] ? ` <small style="display:inline">★ ${g[3]}</small>` : ''}</b><small>${[mealWhat(it.k), end, ...sub].filter(Boolean).join(' · ')}</small></span><span class="chev">${forPrint ? '' : '↗'}</span></a>`;
+      html += `<a class="trow" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${gmapUrl(g)}"><span class="tm">${tf(it.s)}</span>${pin(n)}<span class="ti">${mealIco(it.k)}</span><span class="tx"><b>${esc(gname(g))}${g[3] ? ` <small style="display:inline">★ ${g[3]}</small>` : ''}</b><small>${[mealWhat(it.k), end, ...sub].filter(Boolean).join(' · ')}</small></span><span class="chev">${forPrint ? '' : '↗'}</span></a>`;
       continue }
     if (it.type === 'act'){
       const p = P[it.id]; at = p; if (p.cost > 0) cost += p.cost*people;
       if (p.cost < 0) sub.push('💳 '+T('checkFee'));
-      html += `<button class="trow" onclick="openAct('${p.id}')"><span class="tm">${tf(it.s)}</span><span class="ti">${ICON[p.cat]}</span><span class="tx"><b>${esc(nm(p))}</b><small>${[end, ...sub].filter(Boolean).join(' · ')}</small></span><span class="chev">${forPrint ? '' : lang==='ar' ? '‹' : '›'}</span></button>`;
+      html += `<button class="trow" onclick="openAct('${p.id}')"><span class="tm">${tf(it.s)}</span>${pin(n)}<span class="ti">${ICON[p.cat]}</span><span class="tx"><b>${esc(nm(p))}</b><small>${[end, ...sub].filter(Boolean).join(' · ')}</small></span><span class="chev">${forPrint ? '' : lang==='ar' ? '‹' : '›'}</span></button>`;
     } else {
       let ico = '', label = '', cls = 'soft';
       if (it.type === 'prayer'){ ico = '🕌'; cls = 'prayer'; label = `${T('p')[it.k]} <small style="display:inline">(${tf(it.adhan)}) ${esc(prayWhere(it))}</small>`; if (it.loc) at = it.loc }
@@ -33,7 +36,7 @@ function dayView(d, di, forPrint){
       if (it.type === 'rest'){ ico = '🛏'; label = T('rest') }
       if (it.type === 'checkin'){ ico = '🧳'; label = T('checkin') }
       if (it.type === 'depart'){ ico = '✈'; cls = 'prayer'; label = T('depart')[c.leave] }
-      html += `<div class="trow ${cls}"><span class="tm">${tf(it.s)}</span><span class="ti">${ico}</span><span class="tx"><b style="font-size:14px">${label}</b>${sub.length || (end && it.type!=='prayer') ? `<small>${[it.type!=='prayer'?end:'', ...sub].filter(Boolean).join(' · ')}</small>` : ''}</span></div>`;
+      html += `<div class="trow ${cls}"><span class="tm">${tf(it.s)}</span>${pin(n)}<span class="ti">${ico}</span><span class="tx"><b style="font-size:14px">${label}</b>${sub.length || (end && it.type!=='prayer') ? `<small>${[it.type!=='prayer'?end:'', ...sub].filter(Boolean).join(' · ')}</small>` : ''}</span></div>`;
     }
   }
   if (d.end - d.start < 45) html = `<p class="warn">${T('noTime')}</p>` + html;
@@ -57,11 +60,11 @@ function render(){
   $('#screen').innerHTML = `
     ${c.wantGuide && c.guide ? guideBox(c) : ''}
     ${left.length ? `<button class="badge ideas" onclick="openLeftover()">${T('moreIdeas')(left.length)}</button><div style="height:8px"></div>` : ''}
-    <div class="seg" role="tablist"><button role="tab" aria-selected="${view !== 'map'}" class="${view !== 'map' ? 'on' : ''}" onclick="setView('list')">${T('listV')}</button><button role="tab" aria-selected="${view === 'map'}" class="${view === 'map' ? 'on' : ''}" onclick="setView('map')">${T('mapV')}</button></div>
-    ${view === 'map' ? mapView(d, day) : `<div class="tl">${v.html}</div>`}
+    <div class="map" id="map" dir="ltr"></div><p class="hint" id="mapNote" style="margin:6px 2px 10px;font-size:12px">${T('mapTap')} ${T('mapLeg')}</p>
+    <div class="tl">${v.html}</div>
     ${ds.length > 1 && day === 0 ? `<p class="notice">↔ ${T('swipe')}</p>` : ''}
     <p class="notice">${T('disclaimer')}</p>`;
-  if (view === 'map') drawMap();
+  drawMap();
   $('#bottom').innerHTML = `<button class="secondary" style="flex:0 0 auto" onclick="exportImg()">${T('imgBtn')}</button><button class="primary" onclick="openAdd()">${T('add')}</button>`;
 }
 // the guide joins for the whole plan: fee = hourly rate × planned hours
@@ -254,27 +257,22 @@ function printPlan(){
 /* ---------- اليوم على الخريطة | the day on a map ----------
    A street map you can zoom and move (Leaflet, loaded only when the map is opened): OpenStreetMap pictures on the app's own website;
    inside the Claude link, which blocks map pictures, Madinah's streets drawn from js/roads.js. With no internet: a drawn map of the stops. */
-let view = ls.get('wjhatkView') || 'list', STOPS = [], MK = [], lmap = null, LL = null, RL = null;
-function setView(v){ view = v; ls.set('wjhatkView', v); render() }
+let STOPS = [], MK = [], lmap = null, LL = null, RL = null;
 // the day's stops in order, starting where the visitor stays; each one keeps how the visitor got there (mode) and a Google Maps link (go)
-function mapStops(d, di){
+function mapStops(d, items){
   const c = C(), h = stay(c), out = [{lat:h.lat, lng:h.lng, ico:'🏨', t:T('stayPt'), tm:tf(d.start), home:true}]; let mode = null;
-  for (const it of layout(d, PLAN.days[di], c).items){
+  for (const [n, it] of items.entries()){
     if (it.type === 'travel'){ mode = it.mode; continue }
     let s = null;
     if (it.type === 'act'){ const p = P[it.id]; s = {lat:p.lat, lng:p.lng, ico:ICON[p.cat], t:nm(p), id:p.id, go:placeMap(p)} }
     else if (it.type === 'meal' && it.g) s = {lat:it.loc.lat, lng:it.loc.lng, ico:mealIco(it.k), t:gname(it.g), go:gmapUrl(it.g)};
     else if (it.type === 'prayer' && it.loc) s = {lat:it.loc.lat, lng:it.loc.lng, ico:'🕌', t:T('p')[it.k]+' · '+prayWhere(it), go:'https://www.google.com/maps/search/?api=1&query='+it.loc.lat+','+it.loc.lng};
     if (!s) continue;
-    s.tm = tf(it.s); s.mode = mode; mode = null;
+    s.tm = tf(it.s); s.mode = mode; s.n = [n]; mode = null;
     const last = out[out.length-1];
-    if (km(last, s) < 0.05 && !last.home){ last.t += ' · '+s.t; if (s.id && !last.id){ last.id = s.id; last.go = s.go } continue }   // the same spot again (a visit after praying there)
+    if (km(last, s) < 0.05 && !last.home){ last.t += ' · '+s.t; last.n.push(n); if (s.id && !last.id){ last.id = s.id; last.go = s.go } continue }   // the same spot again (a visit after praying there)
     out.push(s) }
   return out }
-function mapView(d, di){
-  STOPS = mapStops(d, di);
-  const row = (s, i) => `<button class="trow${s.home ? ' soft' : ''}" onclick="stopTap(${i})"><span class="num ${s.home ? 'home' : ''}">${s.home ? '⌂' : i}</span><span class="tm">${esc(s.tm)}</span><span class="tx"><b>${s.ico} ${esc(s.t)}</b></span><span class="chev">📍</span></button>`;
-  return `<div class="map" id="map" dir="ltr"></div><p class="hint" id="mapNote" style="margin:6px 2px 8px;font-size:12px">${T('mapTap')} ${T('mapLeg')}</p><div class="tl">${STOPS.map(row).join('')}</div>` }
 const LEG = {walk:{color:'#195744', dash:'5 7'}, bus:{color:'#2563a8'}, taxi:{color:'#1f2a24'}, car:{color:'#1f2a24'}};
 // a row under the map: show that stop on the map with its card; on the drawn map, open it straight away
 function stopTap(i){
