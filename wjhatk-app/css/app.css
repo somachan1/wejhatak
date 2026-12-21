@@ -205,7 +205,7 @@ button.trow{cursor:pointer}
   #printall table{width:100%;border-collapse:collapse}#printall td,#printall th{border:1px solid #ccc;padding:4px;text-align:start}
 }
 /* the day on a map */
-.map{flex:none;height:min(40vh,330px);border-radius:14px;overflow:hidden;background:#e9eee6;position:relative}
+.map{flex:none;isolation:isolate;z-index:0;height:min(40vh,330px);border-radius:14px;overflow:hidden;background:#e9eee6;position:relative}
 .map>svg{display:block;width:100%;height:100%}
 .pin b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--g2);color:#fff;font:800 13px/1 system-ui,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px #0006}
 .pin.home b{background:var(--gold2)}
@@ -220,3 +220,16 @@ button.trow{cursor:pointer}
 .pop .pbtns a{background:var(--soft);color:inherit}
 .trow .swapb{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--g2);font-weight:800;font-size:17px;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1f2a24;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:99;box-shadow:0 4px 14px #0004}
+.trow .dirb{display:inline-block;margin-inline-start:2px;padding:1px 8px;border-radius:8px;background:var(--soft);color:var(--g2);font-weight:800;cursor:pointer;white-space:nowrap}
+.livebtn{display:block;width:100%;border:0;border-radius:14px;min-height:46px;margin-bottom:10px;background:var(--g2);color:#fff;font:800 16px system-ui,sans-serif;cursor:pointer}
+.live{background:var(--card);border:2px solid var(--g2);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.live .lrow{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
+.live .lrow b{flex:none;min-width:44px;color:var(--g2)}
+.live .lrow span{flex:1;min-width:0}
+.live .lbtns{display:flex;gap:8px;margin:8px 0 4px}
+.live .lbtns button{flex:1;border:0;border-radius:10px;min-height:38px;background:var(--soft);color:inherit;font-weight:800;cursor:pointer}
+.live .lbtns button:first-child{background:var(--g2);color:#fff}
+.live .hint{display:block;font-size:11px;margin:0}
+.hph{margin:10px 0 0}
+.hph img{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px;background:var(--soft)}
+.hph figcaption{font-size:11px;color:var(--mute,#6b6b5f);margin-top:4px}

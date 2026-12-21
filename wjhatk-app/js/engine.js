@@ -5,6 +5,29 @@
    Coordinates and opening hours are approximate; the team must verify them.
    id, category, Arabic name, English name, lat, lng, minutes, best slot (m morning / a afternoon / e evening / x any),
    opens, closes (hour), cost per person SAR (-1 = check fees), price level 0-3, walking (l/m/h), priority, note ar, note en, map query */
+/* texts for pace, limited walking, children, directions, sharing and the live day (kept here, next to the features) */
+Object.assign(L.ar, {
+  paceQ:'كيف تحب أن يكون يومك؟', paceH:'اختر الوتيرة، وأخبرنا إن كان معك أطفال أو من يحتاج مشياً أقل.',
+  paces:{relaxed:'هادئ', balanced:'متوازن', packed:'حافل'}, pacesH:{relaxed:'أماكن أقل، ووقت أطول في كل مكان، واستراحات', balanced:'المعتاد لأغلب الزوار', packed:'أكبر عدد من الأماكن في الوقت المتاح'},
+  accessL:'♿ مشي محدود أو كرسي متحرك', accessH:'دون صعود، ومشاوير قصيرة، وسيارة لما يزيد على ٣٠٠ متر',
+  kidsL:'👧 معي أطفال', kidsH:'حدائق وأماكن لعب أكثر، وزيارات متاحف أقصر',
+  rvPace:'الوتيرة', dirs:'🧭 الطريق', shareL:'🔗 رابط الخطة', shareCopied:'نُسخ رابط الخطة', shareGot:'فُتحت الخطة المشتركة',
+  liveStart:'▶ ابدأ يومي', liveStop:'إنهاء', liveNow:'الآن', liveNext:'التالي', liveLeave:t => 'انطلق '+t, livePray:(p,t) => p+' بعد '+t,
+  liveDone:'انتهت خطة اليوم', liveReplan:'⟳ أعد الترتيب من الآن', replanned:'تأخرت قليلاً، فرتّبنا بقية يومك من جديد', leaveNow:n => 'حان وقت التوجه إلى '+n,
+  liveH:'يتابع ساعتك وموقعك: إن بقيت في مكان بعد موعد مغادرته رُتّب بقية اليوم تلقائياً، وننبهك عند وقت الانطلاق ما دام التطبيق مفتوحاً.', liveBefore:'يبدأ يومك', hm:(h,m) => (h ? h+' س ' : '')+m+' د',
+  histL:'📜 نبذة', photoBy:'الصورة:'
+});
+Object.assign(L.en, {
+  paceQ:'How would you like your day?', paceH:'Pick the pace, and tell us if children or someone who walks less are coming.',
+  paces:{relaxed:'Relaxed', balanced:'Balanced', packed:'Packed'}, pacesH:{relaxed:'Fewer places, more time at each, and breaks', balanced:'What suits most visitors', packed:'As many places as the time allows'},
+  accessL:'♿ Limited walking or a wheelchair', accessH:'No climbs, short walks, and a ride for anything over 300 m',
+  kidsL:'👧 Children are coming', kidsH:'More parks and play places, shorter museum visits',
+  rvPace:'Pace', dirs:'🧭 Directions', shareL:'🔗 Plan link', shareCopied:'Plan link copied', shareGot:'Opened the shared plan',
+  liveStart:'▶ Start my day', liveStop:'End', liveNow:'Now', liveNext:'Next', liveLeave:t => 'leave at '+t, livePray:(p,t) => p+' in '+t,
+  liveDone:"Today's plan is done", liveReplan:'⟳ Re-plan from now', replanned:'You ran a little late, so the rest of your day was re-planned', leaveNow:n => 'Time to head to '+n,
+  liveH:'Follows your clock and location: if you stay at a place past its leaving time, the rest of the day is re-planned, and you get a reminder when it is time to go while the app is open.', liveBefore:'Your day starts', hm:(h,m) => (h ? h+' h ' : '')+m+' min',
+  histL:'📜 History', photoBy:'Photo:'
+});
 const PL = [
 ['nabawi','haram','المسجد النبوي والروضة الشريفة','Masjid an-Nabawi & the Rawdah',24.4672,39.6112,90,'x',0,24,0,0,'l',4,'زيارة الروضة تحتاج حجز موعد عبر تطبيق نسك','A Rawdah visit needs a booking in the Nusuk app'],
 ['quba','mosques','مسجد قباء','Quba Mosque',24.4393,39.6173,45,'m',5,23,0,0,'l',3,'أول مسجد في الإسلام','The first mosque in Islam'],
@@ -259,16 +282,18 @@ function tf(m){ m = Math.round(m); const h = Math.floor(m/60)%24, mi = ((m%60)+6
 function km(a,b){ const dLat=(b.lat-a.lat)*RAD, dLng=(b.lng-a.lng)*RAD, x=Math.sin(dLat/2)**2+Math.cos(a.lat*RAD)*Math.cos(b.lat*RAD)*Math.sin(dLng/2)**2; return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))*1.3 }
 // t: the minute of the day the trip starts (used to skip bus routes that are not running then)
 // how far the visitor is asked to walk: about 20 minutes, less in the midday heat (12-4 pm) and for elderly travellers
-const walkKm = (c,t) => c.elderly ? 0.6 : t != null && t >= 720 && t < 960 ? 1.1 : 1.6;
+// limited walking or a wheelchair (access): a ride for anything over about 300 m
+const slow = c => c.elderly || c.access;
+const walkKm = (c,t) => c.access ? 0.3 : c.elderly ? 0.6 : t != null && t >= 720 && t < 960 ? 1.1 : 1.6;
 function travel(c,a,b,t){ const k = km(a,b); if (k < 0.15) return {min:0,k};
-  const walkMin = k/(c.elderly?3:4.5)*60;
+  const walkMin = k/(slow(c)?3:4.5)*60;
   if (k <= walkKm(c,t)) return {min:ceil5(walkMin),mode:'walk',k};
   // own car: drive + parking; otherwise a taxi or ride app
   if (c.transport === 'car') return {min:ceil5(10+k/25*60),mode:'car',k};
   // bus: a real Madinah Bus route (walk to the stop, wait, ride, walk on); walk if that is quicker; taxi if no route fits
   if (c.transport === 'bus'){ const bt = busTrip(c,a,b,t);
     if (bt && bt.min < walkMin) return {min:ceil5(bt.min),mode:'bus',k,bus:bt};
-    if (walkMin <= 25) return {min:ceil5(walkMin),mode:'walk',k};
+    if (walkMin <= 25 && !c.access) return {min:ceil5(walkMin),mode:'walk',k};
     return {min:ceil5(10+k/25*60),mode:'taxi',k,noBus:true} }
   return {min:ceil5(10+k/25*60),mode:'taxi',k} }
 
@@ -290,13 +315,13 @@ function busRuns(r,t){ if (r.hours >= 24 || t == null) return true; const m = ((
 // ride from position i, k stops on (the routes are loops: out and back)
 function busRide(r,i,k){ const j = (i+k)%r.L, d = j > i ? r.cum[j]-r.cum[i] : r.cum[r.L]-r.cum[i]+r.cum[j]; return d/20*60+k*0.5 }
 const busToward = (r,i) => BS[i < r.turn ? r.seq[r.turn] : r.seq[0]];
-function nearStops(p,c,maxKm){ const sp = c.elderly?3:4.5;
+function nearStops(p,c,maxKm){ const sp = slow(c)?3:4.5;
   return BUS_STOPS.map(s => ({s:BS[s[0]], k:km(p,BS[s[0]])})).filter(x => x.k <= maxKm).sort((x,y) => x.k-y.k).map(x => ({...x, w:x.k/sp*60})) }
 const BT = {};
 function busTrip(c,a,b,t){
-  const runs = BR.filter(r => busRuns(r,t)), key = [a.lat,a.lng,b.lat,b.lng,c.elderly?1:0,runs.map(r => r.no).join('.')].join();
+  const runs = BR.filter(r => busRuns(r,t)), key = [a.lat,a.lng,b.lat,b.lng,c.access?2:c.elderly?1:0,runs.map(r => r.no).join('.')].join();
   if (key in BT) return BT[key];
-  const R = c.elderly?0.8:1.3, A = nearStops(a,c,R), B = {}; nearStops(b,c,R).forEach(x => B[x.s.id] = x);
+  const R = c.access?0.4:c.elderly?0.8:1.3, A = nearStops(a,c,R), B = {}; nearStops(b,c,R).forEach(x => B[x.s.id] = x);
   // best ride from each position of each route to a stop near b
   const toB = {}; for (const r of runs){ toB[r.no] = r.seq.slice(0,r.L).map((_,i) => { let o = null;
     for (let k = 1; k < r.L; k++){ const j = (i+k)%r.L, end = B[r.seq[j]]; if (!end) continue;
@@ -314,8 +339,11 @@ function busTrip(c,a,b,t){
           if (!best || m < best.min) best = {min:m, walk1:o.w, walk2:d2.end.w, legs:[leg(r,i,j,k), leg(r2,i2,d2.j,d2.k)]} } } } }
   return BT[key] = best;
 }
-const stay = c => AREA[c.area] || AREA.central;
-const dur = (a,c) => Math.round(a.dur*(c.elderly?1.2:1)*(c.kids>0?1.1:1)/5)*5;
+// c.from: where a plan made again during the day starts (the live view), instead of where the visitor stays
+const stay = c => c.from || AREA[c.area] || AREA.central;
+// how long a visit takes: longer at a relaxed pace or with limited walking, shorter when packed; with children, museums are shorter and the rest a little longer
+const PACE = {relaxed:1.3, balanced:1, packed:0.85};
+const dur = (a,c) => Math.round(a.dur*(slow(c)?1.2:1)*(c.withKids ? (kindOf(a) === 'museum' ? 0.75 : 1.1) : 1)*(PACE[c.pace] || 1)/5)*5;
 /* outdoor places (parks, nature, farms, open historic sites) are visited only before 12 pm or after 4 pm, out of the midday heat */
 const OUT_IDS = new Set(['hayy','urwawell','khandaq','oyouncastle','haras','ihab','qubacastle','qurayza','waqif','uhudcave','uhud','rumat','baqi','ghars','rumah','banihara','saqifa','khatam','ihn','faqir','mustazil']), HEAT = [720, 960];
 const isOutdoor = p => p.cat === 'parks' || OUT_IDS.has(p.id);
@@ -328,7 +356,7 @@ function openInWindow(p,c){ const h = hoursOn(p,dow(c),ptOf(c)); if (!h) return 
   return false }
 function allowed(p,c){ return !blockedWhy(p,c) }
 function blockedWhy(p,c){
-  if (c.elderly && p.walk === 'h') return T('noElderly');
+  if (slow(c) && p.walk === 'h') return T('noElderly');
   if (p.price > {low:1,mid:2,high:3}[c.budget]) return T('overBudget');
   if (CLOSED.has(p.id)) return T('closedNow');
   if (!hoursOn(p,dow(c),ptOf(c))) return T('closedDay');
@@ -545,9 +573,11 @@ function build(c){
     // balanced mix: each place already taken from the same interest counts like 4 km of extra travel,
     // and one place of each type (one museum, one mall, one bowling alley…): a second of a type costs KPEN, so it is only taken when nothing else fits
     const same = (p,i) => plan[i].filter(id => P[id].cat === p.cat).length, sameKind = (p,i) => plan[i].filter(id => kindOf(P[id]) === kindOf(p)).length;
-    const score = (p,loc,d,i) => { const k = km(loc,p); return k+(k > walkKm(c) ? 3 : 0)+km(home,p)*0.7-p.pri*2.5+same(p,i)*4+sameKind(p,i)*KPEN-(p.id==='quba'&&d.dt.getUTCDay()===6?2:0) };
+    // with children, places that suit them (KIDS) count as 4 km closer
+    const score = (p,loc,d,i) => { const k = km(loc,p); return k+(k > walkKm(c) ? 3 : 0)+km(home,p)*0.7-p.pri*2.5-(c.withKids && KIDS.includes(p.id) ? 4 : 0)+same(p,i)*4+sameKind(p,i)*KPEN-(p.id==='quba'&&d.dt.getUTCDay()===6?2:0) };
     days.forEach((d,i) => { let loc = home;
-      while (plan[i].length < 12){ const cands = [];
+      // a relaxed day takes at most 6 places, so there is time to rest (the gap filler below still keeps no long empty time between prayers)
+      while (plan[i].length < (c.pace === 'relaxed' ? 6 : 12)){ const cands = [];
         for (const p of pool.filter(p => !used.has(p.id)).sort((a,b) => score(a,loc,d,i)-score(b,loc,d,i))){
           // in its usual place in the day first; otherwise as the last choice, so it only fills a gap left between fixed times (prayers, meals)
           for (const t of [order([...plan[i],p.id]), [...plan[i],p.id]]){ const L = layoutPass(d,t,c);
@@ -574,7 +604,7 @@ function build(c){
 function defaults(){
   const t = new Date(); t.setDate(t.getDate()+1);
   return {v:3,meals:['lunch','dinner'],start:isoLocal(t),startTime:'09:00',end:isoLocal(t),endTime:'21:00',leave:'any',group:'family',adults:2,kids:1,elderly:false,
-          area:'central',cats:[...CATS],picked:PLACES.map(p => p.id),pace:'balanced',budget:'mid',cuisines:['local']};
+          area:'central',cats:[...CATS],picked:PLACES.map(p => p.id),pace:'balanced',access:false,withKids:false,budget:'mid',cuisines:['local']};
 }
 /* ---------- المطابخ | cuisines: the visitor's choices → the cuisine tags of the restaurants in places.js ---------- */
 const CUIS = {local:['saudi','rice','yemeni','bfast'], arabic:['levant','grill','shawarma','egypt'], pak:['pak'], turkish:['turkish'],
@@ -595,7 +625,7 @@ function dateFor(type){ const d = new Date(); for (let i = 0; i < 7; i++){ if ((
 if (S.dayType !== 'fri' && S.dayType !== 'wd') S.dayType = toD(S.start).getUTCDay() === 5 ? 'fri' : 'wd';
 S.start = S.end = dateFor(S.dayType); S.leave = 'any';
 // the travellers question was removed: plan for one adult (costs are per person)
-Object.assign(S, {group:'solo', adults:1, kids:0, elderly:false});
+Object.assign(S, {group:'solo', adults:1, kids:0, elderly:false}); if (!(S.pace in PACE)) S.pace = 'balanced';
 // older saves used other area names
 S.area = {quba:'south', other:'central'}[S.area] || (S.area in AREA ? S.area : 'central');
 if (!['car','bus','taxi'].includes(S.transport)) S.transport = 'taxi';

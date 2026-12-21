@@ -8,28 +8,41 @@ function C(){ return PLAN.s }
 function days(){ return dayList(C()) }
 function syncDays(ds){ while (PLAN.days.length < ds.length) PLAN.days.push([]); PLAN.days.length = ds.length }
 
+/* the day as laid out. After a re-plan in the live view (PLAN.live) what was already done stays as it was (past), and the rest
+   is laid out again from that time and place, without the mosques and restaurants already used */
+function ctx(di){ const d = days()[di], c = C(), lv = di === 0 && PLAN.live;
+  if (!lv) return {d, c, past:[]};
+  const past = lv.past, used = past.filter(x => x.type === 'prayer' && x.at).map(x => x.at === 'haram' ? 'haram' : x.at.en), ate = past.filter(x => x.type === 'meal' && x.g).map(x => mealChain(x.g));
+  return {d:{...d, start:lv.t}, c:{...c, from:lv.from, praySkip:[...(c.praySkip || []), ...used], mealSkip:[...(c.mealSkip || []), ...ate]}, past} }
+function dayLayout(di, ids){ const x = ctx(di), L = layout(x.d, ids || PLAN.days[di], x.c); return {items:[...x.past, ...L.items], overflow:L.overflow, np:x.past.length} }
+const where = it => it.type === 'act' ? P[it.id] : it.loc;
+// Google Maps directions from the last stop, by the way the plan goes (walking, transit, or driving for a car or taxi)
+const dirUrl = (a, b, mode) => 'https://www.google.com/maps/dir/?api=1&origin='+a.lat+','+a.lng+'&destination='+b.lat+','+b.lng+'&travelmode='+({walk:'walking', bus:'transit'}[mode] || 'driving');
+const dirBtn = url => `<span class="dirb" role="link" onclick="event.stopPropagation();event.preventDefault();window.open('${url}','_blank','noopener')">${T('dirs')}</span>`;
+
 /* one day → rows */
 function dayView(d, di, forPrint){
-  const c = C(), ids = PLAN.days[di], {items, overflow} = layout(d, ids, c), people = c.adults + c.kids*0.5;
-  let via = '', cost = 0, html = '', at = AREA[c.area] || HARAM, eaten = new Set();
+  const c = C(), ids = PLAN.days[di], {items, overflow, np} = dayLayout(di), people = c.adults + c.kids*0.5;
+  let via = '', cost = 0, html = '', at = AREA[c.area] || HARAM, eaten = new Set(), prev = AREA[c.area] || AREA.central, leg = null;
   // each stop shows its number on the map; tapping the number shows it there
   const nums = {}; if (!forPrint){ STOPS = mapStops(d, items); STOPS.forEach((s, i) => { if (i) s.n.forEach(n => nums[n] = i) }) }
   const pin = n => nums[n] ? `<span class="num" role="button" title="${esc(T('mapV'))}" onclick="event.stopPropagation();event.preventDefault();stopTap(${nums[n]})">${nums[n]}</span>` : '';
   // ⇄ beside a place or a meal: swap it for something else nearby
-  const sw = (fn, arg) => forPrint ? '' : `<span class="swapb" role="button" title="${esc(T('swap'))}" onclick="event.stopPropagation();event.preventDefault();${fn}(${arg})">⇄</span>`;
+  const sw = (fn, arg, n) => forPrint || n < np ? '' : `<span class="swapb" role="button" title="${esc(T('swap'))}" onclick="event.stopPropagation();event.preventDefault();${fn}(${arg})">⇄</span>`;
   for (const [n, it] of items.entries()){
-    if (it.type === 'travel'){ via = ({walk:'🚶 ',car:'🚗 ',bus:'🚌 '}[it.mode] || '🚕 ')+it.min+' '+T('min')+(it.bus ? ' · '+it.bus.legs.map(l => l.no).join(' + ') : '');
+    if (it.type === 'travel'){ leg = it; via = ({walk:'🚶 ',car:'🚗 ',bus:'🚌 '}[it.mode] || '🚕 ')+it.min+' '+T('min')+(it.bus ? ' · '+it.bus.legs.map(l => l.no).join(' + ') : '');
       if (it.mode === 'taxi') cost += Math.round(10+2*it.k); if (it.mode === 'bus') cost += BUS_FARE*it.bus.legs.length; continue }
     const sub = []; if (via){ sub.push(via); via = '' }
+    const here = where(it); if (here && leg && !forPrint && n >= np) sub.push(dirBtn(dirUrl(prev, here, leg.mode))); if (here) prev = here; leg = null;
     const end = it.e > it.s ? T('until')+' '+tf(it.e) : '';
     // a meal at one chosen restaurant or café (layout() picks it): its name and rating, and a tap opens it on the map
     if (it.type === 'meal' && it.g){ const g = it.g; at = it.loc; cost += MEAL[it.k][c.budget]*people;
-      html += `<a class="trow" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${gmapUrl(g)}"><span class="tm">${tf(it.s)}</span>${pin(n)}<span class="ti">${mealIco(it.k)}</span><span class="tx"><b>${esc(gname(g))}${g[3] ? ` <small style="display:inline">★ ${g[3]}</small>` : ''}</b><small>${[mealWhat(it.k), end, ...sub].filter(Boolean).join(' · ')}</small></span>${sw('swapMeal', n)}<span class="chev">${forPrint ? '' : '↗'}</span></a>`;
+      html += `<a class="trow" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${gmapUrl(g)}"><span class="tm">${tf(it.s)}</span>${pin(n)}<span class="ti">${mealIco(it.k)}</span><span class="tx"><b>${esc(gname(g))}${g[3] ? ` <small style="display:inline">★ ${g[3]}</small>` : ''}</b><small>${[mealWhat(it.k), end, ...sub].filter(Boolean).join(' · ')}</small></span>${sw('swapMeal', n, n)}<span class="chev">${forPrint ? '' : '↗'}</span></a>`;
       continue }
     if (it.type === 'act'){
       const p = P[it.id]; at = p; if (p.cost > 0) cost += p.cost*people;
       if (p.cost < 0) sub.push('💳 '+T('checkFee'));
-      html += `<button class="trow" onclick="openAct('${p.id}')"><span class="tm">${tf(it.s)}</span>${pin(n)}<span class="ti">${ICON[p.cat]}</span><span class="tx"><b>${esc(nm(p))}</b><small>${[end, ...sub].filter(Boolean).join(' · ')}</small></span>${sw('swapAct', `'${p.id}'`)}<span class="chev">${forPrint ? '' : lang==='ar' ? '‹' : '›'}</span></button>`;
+      html += `<button class="trow" onclick="openAct('${p.id}')"><span class="tm">${tf(it.s)}</span>${pin(n)}<span class="ti">${ICON[p.cat]}</span><span class="tx"><b>${esc(nm(p))}</b><small>${[end, ...sub].filter(Boolean).join(' · ')}</small></span>${sw('swapAct', `'${p.id}'`, n)}<span class="chev">${forPrint ? '' : lang==='ar' ? '‹' : '›'}</span></button>`;
     } else {
       let ico = '', label = '', cls = 'soft';
       if (it.type === 'prayer'){ ico = '🕌'; cls = 'prayer'; label = `${T('p')[it.k]} <small style="display:inline">(${tf(it.adhan)}) ${esc(prayWhere(it))}</small>`; if (it.loc) at = it.loc }
@@ -38,7 +51,7 @@ function dayView(d, di, forPrint){
       if (it.type === 'rest'){ ico = '🛏'; label = T('rest') }
       if (it.type === 'checkin'){ ico = '🧳'; label = T('checkin') }
       if (it.type === 'depart'){ ico = '✈'; cls = 'prayer'; label = T('depart')[c.leave] }
-      html += `<div class="trow ${cls}"><span class="tm">${tf(it.s)}</span>${pin(n)}<span class="ti">${ico}</span><span class="tx"><b style="font-size:14px">${label}</b>${sub.length || (end && it.type!=='prayer') ? `<small>${[it.type!=='prayer'?end:'', ...sub].filter(Boolean).join(' · ')}</small>` : ''}</span>${it.type === 'prayer' && it.at ? sw('swapPray', n) : ''}</div>`;
+      html += `<div class="trow ${cls}"><span class="tm">${tf(it.s)}</span>${pin(n)}<span class="ti">${ico}</span><span class="tx"><b style="font-size:14px">${label}</b>${sub.length || (end && it.type!=='prayer') ? `<small>${[it.type!=='prayer'?end:'', ...sub].filter(Boolean).join(' · ')}</small>` : ''}</span>${it.type === 'prayer' && it.at ? sw('swapPray', n, n) : ''}</div>`;
     }
   }
   if (d.end - d.start < 45) html = `<p class="warn">${T('noTime')}</p>` + html;
@@ -60,11 +73,12 @@ function render(){
   const on = $('#tabs .on'); if (on) on.scrollIntoView({inline:'center', block:'nearest'});
   $('#screen').innerHTML = `
     ${c.wantGuide && c.guide ? guideBox(c) : ''}
+    ${liveBox()}
     <div class="map" id="map" dir="ltr"></div><p class="hint" id="mapNote" style="margin:6px 2px 10px;font-size:12px">${T('mapTap')} ${T('mapLeg')}</p>
     <div class="tl">${v.html}</div>
     ${ds.length > 1 && day === 0 ? `<p class="notice">↔ ${T('swipe')}</p>` : ''}
     <p class="notice">${T('disclaimer')}</p>`;
-  drawMap();
+  drawMap(); liveTick();
   $('#bottom').innerHTML = `<button class="secondary" style="flex:0 0 auto" onclick="exportImg()">${T('imgBtn')}</button><button class="primary" onclick="openAdd()">${T('add')}</button>`;
 }
 // the guide joins for the whole plan: fee = hourly rate × planned hours
@@ -95,10 +109,11 @@ $('#screen').addEventListener('touchend', e => {
 function save(){ saveP(); render() }
 function openAct(id){
   const c = C(), ds = days(), ids = PLAN.days[day], ii = ids.indexOf(id), p = P[id];
-  const items = layout(ds[day], ids, c).items, k = items.findIndex(x => x.type === 'act' && x.id === id), it = items[k], tr = k > 0 && items[k-1].type === 'travel' ? items[k-1] : null;
+  const items = dayLayout(day).items, k = items.findIndex(x => x.type === 'act' && x.id === id), it = items[k], tr = k > 0 && items[k-1].type === 'travel' ? items[k-1] : null;
   openSheet(`<h3>${ICON[p.cat]} ${esc(nm(p))}</h3>
     <small class="hint">${it ? tf(it.s)+' – '+tf(it.e) : T('dayOver')}${p.cost < 0 ? ' · 💳 '+T('checkFee') : ''}<br>🕘 ${T('openHours')}: ${hoursTxt(p,c)}</small>
     ${note(p) ? `<p style="margin:6px 0 0">${esc(note(p))}</p>` : ''}
+    ${histHtml(p)}
     ${typeof isOutdoor === 'function' && isOutdoor(p) ? `<p class="hint" style="margin:6px 0 0">${T('outdoorH')}</p>` : ''}
     ${busHtml(p, c, tr)}
     ${nearHtml(p)}
@@ -111,6 +126,13 @@ function openAct(id){
     </div>
     ${ds.length > 1 ? `<div class="label" style="margin-top:14px">${T('moveTo')}</div><div class="daypick">${ds.map((x,j) => j===day ? '' : `<button onclick="edit('move','${id}',${j})">${T('dayN')} ${j+1} · ${fmtDate(x.dt,true)}</button>`).join('')}</div>` : ''}`);
 }
+/* a few lines of history and a photo (js/history.js, HIST: text checked against sources, photos from Wikimedia Commons with their
+   author and licence). Inside the Claude link outside pictures are blocked: the photo then removes itself and the text stays. */
+function histHtml(p){ const h = typeof HIST !== 'undefined' && HIST[p.id]; if (!h) return '';
+  const file = h.img ? h.img.replace(/^File:/, '') : '';
+  return (file ? `<figure class="hph"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=640" alt="${esc(nm(p))}" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>${T('photoBy')} ${esc(h.by || '')} · <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>` : '')+
+    (h[lang] ? `<div class="label" style="margin-top:10px">${T('histL')}</div><p style="margin:4px 0 0;line-height:1.7">${esc(h[lang])}</p>` : '') }
+(function loadHist(){ const s = document.createElement('script'); s.src = 'js/history.js'; s.onerror = () => {}; document.head.appendChild(s) })();
 /* Madinah Bus: the way there by bus (when the plan uses buses) and the stop nearest the place */
 const stopLink = s => `<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}">${esc(nm(s))}</a>`;
 const routeChip = l => `<b style="border:2px solid ${l.color};border-radius:6px;padding:0 6px">${l.no}</b>`;
@@ -152,18 +174,18 @@ function swapAct(id){
   const score = p => km(cur, p)+(c.cats.includes(p.cat) ? 0 : 0.7)+(kinds.has(kindOf(p)) ? 1.5 : 0);
   // only places the planner offers (mosques come with the prayers), and no other visit may drop out of the day
   const list = PLACES.filter(p => CATS.includes(p.cat) && !used.has(p.id) && !SWAPPED.has(p.id) && allowed(p, c) && km(cur, p) < 6).sort((a, b) => score(a)-score(b));
-  const lost = layout(d, ids, c).overflow.length;
+  const lost = dayLayout(day).overflow.length;
   for (const p of list.slice(0, 20)){
-    const t = ids.slice(); t[ii] = p.id; const L = layout(d, t, c);
+    const t = ids.slice(); t[ii] = p.id; const L = dayLayout(day, t);
     if (L.overflow.length <= lost && !L.overflow.includes(p.id)){ PLAN.days[day] = t; save(); return } }
   toast(T('noSwap')) }
 // ⇄ on a meal: the next best restaurant or café near there that still lets every visit fit (the one shown is left out from now on)
 function swapMeal(n){
-  const c = C(), d = days()[day], ids = PLAN.days[day], L0 = layout(d, ids, c), it = L0.items[n]; if (!it || !it.g) return;
+  const c = C(), L0 = dayLayout(day), it = L0.items[n]; if (!it || !it.g) return;
   const skip = c.mealSkip = c.mealSkip || [], had = skip.length; let g = it.g;
   for (let k = 0; k < 6; k++){
     skip.push(mealChain(g));
-    const L = layout(d, ids, c), nw = L.items.find(x => x.type === 'meal' && x.k === it.k && Math.abs(x.s-it.s) < 90);
+    const L = dayLayout(day), nw = L.items.find(x => x.type === 'meal' && x.k === it.k && Math.abs(x.s-it.s) < 90);
     if (!nw || !nw.g) break;
     if (L.overflow.length <= L0.overflow.length){ save(); return }
     g = nw.g }
@@ -171,14 +193,74 @@ function swapMeal(n){
 // ⇄ on a prayer: another mosque the visitor reaches before the iqama (the one shown is left out from now on);
 // when no named mosque is left, a mosque near the place before or after
 function swapPray(n){
-  const c = C(), d = days()[day], ids = PLAN.days[day], L0 = layout(d, ids, c), it = L0.items[n]; if (!it || it.type !== 'prayer') return;
+  const c = C(), L0 = dayLayout(day), it = L0.items[n]; if (!it || it.type !== 'prayer') return;
   const where = x => x.at === 'haram' ? 'haram' : x.at ? x.at.en : 'near:'+(x.near ? x.near[1] : '');
   const skip = c.praySkip = c.praySkip || [], had = skip.length, was = where(it);
   if (!it.at){ toast(T('noSwap')); return }
   skip.push(was);
-  const L = layout(d, ids, c), nw = L.items.find(x => x.type === 'prayer' && x.k === it.k);
+  const L = dayLayout(day), nw = L.items.find(x => x.type === 'prayer' && x.k === it.k);
   if (nw && where(nw) !== was && L.overflow.length <= L0.overflow.length){ save(); return }
   skip.length = had; toast(T('noSwap')) }
+/* ---------- يومي الآن | the live day ----------
+   "Start my day" turns it on: the top of the plan shows what is on now, what is next (when to leave, and directions) and the time
+   to the next prayer, updated every 30 seconds. With the phone's location, staying at a place 10 minutes or more past its planned
+   end re-plans the rest of the day from there (replan); without it, a button does the same. When it is time to leave for the next
+   stop, a reminder (a notification if allowed, a vibration and a note), only while the app is open. */
+let LIVE = ls.get('wjhatkLive') === '1', POS = null, GEO = null, TICK = null;
+// now, in the plan's minutes (after midnight counts on from 24:00 when the plan runs late); window.NOW_M can set it for testing
+function nowM(){ if (window.NOW_M != null) return NOW_M; const t = new Date(), m = t.getHours()*60+t.getMinutes(), d = days()[day]; return m < d.start-240 && m+1440 <= d.end+60 ? m+1440 : m }
+const itName = it => it.type === 'act' ? ICON[P[it.id].cat]+' '+nm(P[it.id]) : it.type === 'meal' ? mealIco(it.k)+' '+(it.g ? gname(it.g) : T(it.k)[C().budget]) : it.type === 'prayer' ? '🕌 '+T('p')[it.k]+' · '+prayWhere(it) : '';
+const hmTxt = m => T('hm')(Math.floor(m/60), Math.round(m%60));
+function liveBox(){ return PLAN && day === 0 ? (LIVE ? '<div class="live" id="live"></div>' : `<button class="livebtn" onclick="liveOn()">${T('liveStart')}</button>`) : '' }
+function liveOn(){ LIVE = true; ls.set('wjhatkLive', '1');
+  try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission() } catch(e){}
+  render() }
+function liveOff(){ LIVE = false; ls.del('wjhatkLive'); if (GEO != null && navigator.geolocation) navigator.geolocation.clearWatch(GEO); GEO = null; POS = null; render() }
+function liveTick(){
+  const box = $('#live'); if (!LIVE || !box){ clearInterval(TICK); TICK = null; return }
+  if (!TICK) TICK = setInterval(liveTick, 30000);
+  if (GEO == null && navigator.geolocation) try { GEO = navigator.geolocation.watchPosition(p => { POS = {lat:p.coords.latitude, lng:p.coords.longitude} }, () => {}, {enableHighAccuracy:true, maximumAge:60000}) } catch(e){}
+  const d = days()[day], now = nowM(), L = dayLayout(day), its = L.items, stops = its.filter(x => x.type !== 'travel' && x.type !== 'end');
+  const cur = stops.find(x => x.s <= now && now < x.e), next = stops.find(x => x.s > now);
+  const last = [...stops].reverse().find(x => x.e <= now);
+  // still at the last stop 10 minutes after it ended (by location): the rest of the day is laid out again from here
+  if (!cur && last && POS && where(last) && km(POS, where(last)) < 0.25 && now >= last.e+10 && next && its.indexOf(last) >= L.np){ replan(now, its.indexOf(last)); return }
+  const np = d.pt && ['fajr','dhuhr','asr','maghrib','isha'].map(k => ({k:k === 'dhuhr' && d.fri ? 'jumuah' : k, t:d.pt[k]})).find(x => x.t > now);
+  let h = `<div class="lrow"><b>${T('liveNow')}</b><span>${cur ? esc(itName(cur))+' · '+T('until')+' '+tf(cur.e) : now < d.start ? T('liveBefore')+' '+tf(d.start) : !next ? T('liveDone') : '—'}</span></div>`;
+  if (next){ const k = its.indexOf(next), tr = k > 0 && its[k-1].type === 'travel' ? its[k-1] : null, from = k > 0 ? [...its.slice(0, k)].reverse().map(where).find(Boolean) : null;
+    h += `<div class="lrow"><b>${T('liveNext')}</b><span>${esc(itName(next))} · ${tf(next.s)}${tr ? ' · '+T('liveLeave')(tf(tr.s)) : ''}</span>${tr && where(next) ? dirBtn(dirUrl(POS || from || stay(C()), where(next), tr.mode)) : ''}</div>`;
+    // time to leave: one reminder per departure
+    if (tr && now >= tr.s && now < next.s && ls.get('wjhatkLeft') !== String(tr.s)){ ls.set('wjhatkLeft', String(tr.s)); const msg = T('leaveNow')(itName(next).replace(/^\S+ /, ''));
+      toast(msg); try { navigator.vibrate && navigator.vibrate([200, 100, 200]) } catch(e){}
+      try { if ('Notification' in window && Notification.permission === 'granted') new Notification(T('brand'), {body:msg, icon:'icons/icon-192.png'}) } catch(e){} } }
+  if (np) h += `<div class="lrow"><b>🕌</b><span>${T('livePray')(T('p')[np.k], hmTxt(np.t-now))}</span></div>`;
+  h += `<div class="lbtns"><button onclick="replanNow()">${T('liveReplan')}</button><button onclick="liveOff()">${T('liveStop')}</button></div><small class="hint">${T('liveH')}</small>`;
+  box.innerHTML = h }
+// lay out the rest of the day again from now: what came before (up to the stop the visitor is at) stays, that stop ends now
+function replan(now, k){
+  const L = dayLayout(day), at = L.items[k]; if (!at) return; const past = L.items.slice(0, k+1).map(x => x === at ? {...x, e:Math.max(x.s, now)} : x);
+  const done = new Set(past.filter(x => x.type === 'act').map(x => x.id)), from = POS && km(POS, where(at) || POS) < 0.5 ? POS : where(at) || POS || stay(C());
+  PLAN.days[day] = PLAN.days[day].filter(id => !done.has(id));
+  PLAN.live = {t:now, from:{lat:from.lat, lng:from.lng}, past};
+  save(); toast(T('replanned')) }
+// the button: from the stop the clock says the visitor is at (or has just left)
+function replanNow(){ const now = nowM(), its = dayLayout(day).items; let k = -1;
+  its.forEach((x, i) => { if (x.type !== 'travel' && x.type !== 'end' && x.s <= now) k = i }); if (k >= 0) replan(now, k) }
+
+/* ---------- رابط الخطة | the plan as a link: the whole plan in the address (no server), opened by the same page ---------- */
+const b64u = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
+function sharePlan(btn){
+  const s = {...PLAN.s}; delete s.guideList;
+  const url = location.href.split('#')[0].split('?')[0]+'#p='+b64u(JSON.stringify({s, days:PLAN.days}));
+  if (navigator.share) navigator.share({title:T('brand')+' · '+T('tripT'), url}).catch(() => {});
+  else copyText(url, btn) }
+(function openShared(){
+  const m = location.hash.match(/^#p=([\w-]+)/); if (!m) return;
+  try { const p = JSON.parse(unb64u(m[1]));
+    if (p && p.s && p.s.v === 3 && Array.isArray(p.days)){ p.s.start = p.s.end = dateFor(p.s.dayType === 'fri' ? 'fri' : 'wd'); PLAN = {s:p.s, days:p.days.map(ids => ids.filter(id => P[id]))}; saveP(); ls.set('wjhatkDay', '0'); day = 0; setTimeout(() => toast(T('shareGot')), 300) } } catch(e){}
+  history.replaceState(null, '', location.pathname+location.search) })();
+
 function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200) }
 function addPlace(id){ PLAN.days[day] = order([...PLAN.days[day], id]); closeSheet(); save() }
 function openAdd(){
@@ -190,6 +272,7 @@ function openMenu(){
   openSheet(`<h3>${T('menu')}</h3><div class="acts">
     ${PLAN ? `<a class="full" href="plan.html#review">✎ ${T('edit')}</a>
       ${EMBED ? `<button class="full" onclick="copyText(planText(),this)">📋 ${T('copyPlan')}</button>` : `<button class="full" onclick="closeSheet();printPlan()">🖨 ${T('print')}</button>`}` : ''}
+    ${PLAN && !EMBED ? `<button class="full" onclick="sharePlan(this)">${T('shareL')}</button>` : ''}
     <button class="full" onclick="exportImg()">🖼 ${T('imgMenu')}</button>
     <button class="full" onclick="closeSheet();toggleLang()">🌐 ${T('lang')}</button>
     <a class="full" href="index.html">⌂ ${T('home')}</a>
@@ -206,7 +289,7 @@ function planText(){
   ds.forEach((d,i) => {
     lines.push('', T('dayTypes')[c.dayType||'wd']+' · '+spanTxt(c));
     if (c.wantGuide && c.guide) lines.push('🧑‍🏫 '+T('yourGuide')+': '+c.guide[lang]+' · '+c.guide.rate+' '+T('perHour'));
-    for (const it of layout(d, PLAN.days[i], c).items){
+    for (const it of dayLayout(i).items){
       const label = it.type === 'act' ? nm(P[it.id]) : it.type === 'prayer' ? T('p')[it.k]+' ('+tf(it.adhan)+') '+prayWhere(it) : it.type === 'meal' ? (it.g ? mealWhat(it.k)+': '+gname(it.g) : T(it.k)[C().budget])
         : it.type === 'rest' ? T('rest') : it.type === 'checkin' ? T('checkin') : it.type === 'depart' ? T('depart')[c.leave] : '';
       if (label) lines.push(tf(it.s)+'  '+label);
@@ -218,8 +301,8 @@ function planText(){
 /* ---------- الخطة كصورة | the plan as an image (drawn on a canvas, no library) ---------- */
 function planRows(){
   const c = C(), d = days()[0], rows = [], eaten = new Set(); let at = stay(c), via = '';
-  for (const it of layout(d, PLAN.days[0], c).items){
-    if (it.type === 'travel'){ via = ({walk:'🚶',car:'🚗',bus:'🚌'}[it.mode] || '🚕')+' '+it.min+' '+T('min')+(it.bus ? ' · '+it.bus.legs.map(l => l.no).join(' + ') : ''); continue }
+  for (const it of dayLayout(0).items){
+    if (it.type === 'travel'){ leg = it; via = ({walk:'🚶',car:'🚗',bus:'🚌'}[it.mode] || '🚕')+' '+it.min+' '+T('min')+(it.bus ? ' · '+it.bus.legs.map(l => l.no).join(' + ') : ''); continue }
     let r = null;
     if (it.type === 'act'){ const p = P[it.id]; at = p; r = {ico:ICON[p.cat], t:nm(p), s:T('until')+' '+tf(it.e)} }
     else if (it.type === 'prayer'){ if (it.loc) at = it.loc; r = {ico:'🕌', t:T('p')[it.k]+' ('+tf(it.adhan)+')', s:prayWhere(it), pr:true} }
@@ -296,7 +379,7 @@ let STOPS = [], MK = [], lmap = null, LL = null, RL = null;
 function mapStops(d, items){
   const c = C(), h = stay(c), out = [{lat:h.lat, lng:h.lng, ico:'🏨', t:T('stayPt'), tm:tf(d.start), home:true}]; let mode = null;
   // ⇄ beside a place or a meal: swap it for something else nearby
-  const sw = (fn, arg) => forPrint ? '' : `<span class="swapb" role="button" title="${esc(T('swap'))}" onclick="event.stopPropagation();event.preventDefault();${fn}(${arg})">⇄</span>`;
+  const sw = (fn, arg, n) => forPrint || n < np ? '' : `<span class="swapb" role="button" title="${esc(T('swap'))}" onclick="event.stopPropagation();event.preventDefault();${fn}(${arg})">⇄</span>`;
   for (const [n, it] of items.entries()){
     if (it.type === 'travel'){ mode = it.mode; continue }
     let s = null;

@@ -1,7 +1,7 @@
 /* وجهتك — مخطط الرحلة: شاشة لكل سؤال | Wjhatk — trip builder, one question per screen */
 
 function screens(){
-  return ['when','stay','cats','budget','food','guide','review'];
+  return ['when','stay','cats','pace','budget','food','guide','review'];
 }
 let idx = 0;
 
@@ -35,6 +35,13 @@ const VIEWS = {
   cats: () => ({ title:T('catsQ'), hint:T('catsH'), body:`
     <div class="tight"><div class="opts two">${CATS.map(k => opt(S.cats.includes(k), `toggleCat('${k}')`, ICON[k], T('cats')[k], T('catsD')[k])).join('')}</div></div>` }),
 
+  pace: () => ({ title:T('paceQ'), hint:T('paceH'), body:`<div class="tight">
+    <div class="opts">${[['relaxed','🌿'],['balanced','⚖'],['packed','⚡']].map(([k,i]) => opt(S.pace===k, `setv('pace','${k}')`, i, T('paces')[k], T('pacesH')[k])).join('')}</div>
+    <div style="height:10px"></div>
+    <label class="switch"><span class="txt"><b>${T('accessL')}</b><small>${T('accessH')}</small></span><input type="checkbox" ${S.access?'checked':''} onchange="S.access=this.checked;saveS()"></label>
+    <label class="switch"><span class="txt"><b>${T('kidsL')}</b><small>${T('kidsH')}</small></span><input type="checkbox" ${S.withKids?'checked':''} onchange="S.withKids=this.checked;saveS()"></label>
+    </div>` }),
+
   budget: () => ({ title:T('budgetQ'), body:`<div class="tight">
     <div class="label">${T('budgetL')}</div>
     <div class="opts">${[['low','💵'],['mid','💳'],['high','💎']].map(([k,i]) => opt(S.budget===k, `setv('budget','${k}')`, i, T('budgets')[k], T('budgetsH')[k])).join('')}</div>
@@ -65,6 +72,7 @@ const VIEWS = {
       ${row('when', T('rv').when, T('dayTypes')[S.dayType]+' · '+spanTxt(S))}
       ${row('stay', T('rv').stay, T('areas')[S.area]+' · '+T('modes')[S.transport])}
       ${row('cats', T('rv').acts, S.cats.map(k => ICON[k]+' '+T('cats')[k]).join(lang==='ar'?'، ':', '))}
+      ${row('pace', T('rvPace'), T('paces')[S.pace]+(S.access ? ' · ♿' : '')+(S.withKids ? ' · 👧' : ''))}
       ${row('budget', T('rv').budget, T('budgets')[S.budget])}
       
       ${row('guide', T('rv').guide, S.wantGuide && S.guide ? '🧑‍🏫 '+esc(S.guide[lang])+' · '+S.guide.rate+' '+T('perHour') : T('guideNone'))}
