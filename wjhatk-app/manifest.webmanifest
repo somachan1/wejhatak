@@ -1,7 +1,7 @@
 {
   "name": "وجهتك — Wjhatk",
   "short_name": "وجهتك",
-  "description": "خطة رحلتك في المدينة المنورة حول أوقات الصلاة | Your Madinah trip plan around prayer times",
+  "description": "خطة يومك حول أوقات الصلاة وساعات العمل، تبدأ بالمدينة المنورة ومدن أخرى قريباً | Your day plan around prayer times and opening hours, starting in Madinah with more cities coming",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html",

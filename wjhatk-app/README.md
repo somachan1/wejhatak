@@ -1,6 +1,6 @@
 # وجهتك — Wjhatk app
 
-A phone-first web app for planning a visit to Al-Madinah: one question per screen, a one-day plan around calculated prayer times, and simple editing.
+A phone-first web app for planning a day in a city: one question per screen, a one-day plan around calculated prayer times, and simple editing. It starts with Al-Madinah (all places, bus routes and prayer times are for Madinah now); more cities are planned.
 
 ## Pages
 

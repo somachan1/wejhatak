@@ -12,12 +12,12 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/app.css">
 <title>وجهتك</title>
-<meta name="claude:search" content="A phone-first day planner app for visitors to Al-Madinah, in Arabic and English. Visitors answer seven short questions one screen at a time (weekday or Friday and from-to hours, stay direction with bus or car, interests, budget, meals and cuisines, an optional tour guide) and get an editable plan for that day, built around calculated prayer times, opening hours and real bus routes. Also includes a visitor survey and a student entrepreneurship project file. Like a travel itinerary app.">
+<meta name="claude:search" content="A phone-first day planner app for visitors, in Arabic and English, starting with Al-Madinah and planned to add more cities. Visitors answer seven short questions one screen at a time (weekday or Friday and from-to hours, stay direction with bus or car, interests, budget, meals and cuisines, an optional tour guide) and get an editable plan for that day, built around calculated prayer times, opening hours and real bus routes. Also includes a visitor survey and a student entrepreneurship project file. Like a travel itinerary app.">
 </head>
 <body>
 <div class="app">
   <header class="top">
-    <div class="brandmark" style="flex:1">وجهتك<small>WJHATK · MADINAH</small></div>
+    <div class="brandmark" style="flex:1">وجهتك<small>WJHATK · DAY PLANNER</small></div>
     <button class="icon" id="langBtn" onclick="toggleLang()" aria-label="Language">EN</button>
   </header>
   <main class="screen">
@@ -26,6 +26,7 @@
       <div class="eyebrow" data-t="tagline"></div>
       <h1 data-t="hi"></h1>
       <p data-t="homeSub"></p>
+      <div class="citychip" data-t="cityNow"></div>
     </div>
     <nav class="tiles">
       <a class="tile main" href="plan.html#s0" onclick="resetFlow()"><span class="ico">✦</span><span class="txt"><b data-t="newTrip"></b><small data-t="newTripH"></small></span></a>
