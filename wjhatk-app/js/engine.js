@@ -161,6 +161,9 @@ const PL = [
 /* more near Uhud and the south, second pass (Google Maps, 22 Dec 2026) */
 ['ainiyah','shop','سوق العينية التراثي','Al-Ainiyah Heritage Market',24.4180,39.6104,45,'e',18,24,-1,1,'l',0,'سوق تراثي مسائي بجوار حديقة الملك فهد','Evening heritage market by King Fahd Park'],
 ['ibnfarm','parks','مزرعة ابن المدينة للمنتجات العضوية','Ibn Al-Madinah Organic Farm',24.4286,39.5578,40,'m',6.5,20.5,-1,1,'m',0,'مزرعة منتجات عضوية','Organic produce farm'],
+/* more in Quba and the central area, second pass (Google Maps, 22 Dec 2026) */
+['qubawsouq','shop','سوق بركة المدينة (ممشى قباء)','Quba Walkway Souq',24.4411,39.6161,40,'e',8,24,-1,1,'l',0,'سوق هدايا وتمور على ممشى قباء','Souvenirs and dates on the Quba walkway'],
+['hayy','heritage','مشروع الحي','Al-Hayy Project',24.4579,39.6015,30,'m',6,22,0,0,'l',0,'حي مدني قديم مُرمَّم','Restored old Madinah neighbourhood'],
 ];
 const P = {};
 PL.forEach(r => { const [id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq] = r; P[id] = {id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq} });
@@ -314,7 +317,7 @@ function busTrip(c,a,b,t){
 const stay = c => AREA[c.area] || AREA.central;
 const dur = (a,c) => Math.round(a.dur*(c.elderly?1.2:1)*(c.kids>0?1.1:1)/5)*5;
 /* outdoor places (parks, nature, farms, open historic sites) are visited only before 12 pm or after 4 pm, out of the midday heat */
-const OUT_IDS = new Set(['urwawell','khandaq','oyouncastle','haras','ihab','qubacastle','qurayza','waqif','uhudcave','uhud','rumat','baqi','ghars','rumah','banihara','saqifa','khatam','ihn','faqir','mustazil']), HEAT = [720, 960];
+const OUT_IDS = new Set(['hayy','urwawell','khandaq','oyouncastle','haras','ihab','qubacastle','qurayza','waqif','uhudcave','uhud','rumat','baqi','ghars','rumah','banihara','saqifa','khatam','ihn','faqir','mustazil']), HEAT = [720, 960];
 const isOutdoor = p => p.cat === 'parks' || OUT_IDS.has(p.id);
 const inHeat = (s,e) => s < HEAT[1] && e > HEAT[0];
 // open on the chosen day, and open for at least the visit length inside the chosen from–to window (outside the midday heat if outdoors)
@@ -519,7 +522,7 @@ const rideCost = L => L.items.filter(x => x.type === 'travel' && (x.mode === 'ca
 const KINDS = {
   museum:'manuscripts seerah archexh darmadinah hejaz quranc safiyyah creation khair qisat sirah callig madmuseum amoudi artscenter',
   mount:'maharis uhud rumat uhudcave qurayza uhudview sela ayr banihara', well:'urwawell haras ihab ghars rumah khatam ihn faqir mustazil', cemetery:'baqi',
-  landmark:'khandaq oyouncastle qubacastle saqifa urwa waqif', farm:'ibnfarm awffarm khawaja datefarm salman aliya ajwafarm marbad', market:'ainiyah qubasouq hakaya datemkt souq castle basmat milaf',
+  landmark:'hayy khandaq oyouncastle qubacastle saqifa urwa waqif', farm:'ibnfarm awffarm khawaja datefarm salman aliya ajwafarm marbad', market:'qubawsouq ainiyah qubasouq hakaya datemkt souq castle basmat milaf',
   mall:'oberoi citymall mazaya qubablvd mall majidi alnoor alqarrat manar aliat mac anwar familymall sultana',
   walk:'qubawalk qanat hijrahwalk aqiqwalk halimawalk muqrin shuran qubafront maqsid qubasq',
   park:'jabalpark kfpark qwpark princepark khalidiyah qaswa baydaa reefbustan volcanic kfdpark medpark', wadi:'aqiq wadijinn', view:'overlook frame',
