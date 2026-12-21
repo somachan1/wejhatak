@@ -396,6 +396,14 @@ function histMosques(){
     if (!HMOSQ.some(m => km(m, g) < 0.4)) HMOSQ.push({lat:g.lat, lng:g.lng, ar:g[2], en:g[1]}) }
   return HMOSQ;
 }
+// every prayer is at a mosque with a name: when no historic mosque fits, the nearest neighbourhood mosque (MOSQ in places.js, from
+// OpenStreetMap) to the given point that is not used yet today
+let LMOSQ = null;
+function localMosque(pt, used){
+  if (!LMOSQ) LMOSQ = (typeof MOSQ !== 'undefined' ? MOSQ : []).map(m => ({lat:m[0], lng:m[1], ar:m[2], en:m[3], local:true}));
+  let best = null, bk = 1e9;
+  for (const m of LMOSQ){ const k = km(pt,m); if (k < bk && !(used && used.has(m.en))){ bk = k; best = m } }
+  return best }
 // f: a prayer block; from: where the visitor is just before it; t (optional): when they leave from there.
 // With t, a place they cannot reach in time is skipped for the next one: the Haram, then a historic mosque, then the nearest mosque.
 // used (optional): the mosques already prayed at today ('haram' for Masjid an-Nabawi), so each prayer is at a different one
@@ -417,9 +425,13 @@ function prayPlan(f,from,c,t,used,hint){
   if (hint){
     let hm = null, hk = 1;
     for (const m of histMosques()){ const k = km(hint,m); if (k <= hk && !(used && used.has(m.en))){ hk = k; hm = m } }
+    const lm = !hm && localMosque(hint, used);
     opts.push(hm ? {at:hm, loc:hm, start:f.adhan-(j?20:10), by:f.adhan+iq, dur:j?60:35}
-                 : {at:null, loc:{lat:hint.lat, lng:hint.lng}, near:hint.name, start:f.adhan-(j?20:5), by:f.adhan+iq, dur:j?60:30}) }
-  opts.push({at:null, loc:null, start:f.adhan-(j?20:5), dur:j?60:30});
+           : lm && km(hint,lm) <= 1.5 ? {at:lm, loc:lm, start:f.adhan-(j?20:5), by:f.adhan+iq, dur:j?60:30}
+           : {at:null, loc:{lat:hint.lat, lng:hint.lng}, near:hint.name, start:f.adhan-(j?20:5), by:f.adhan+iq, dur:j?60:30}) }
+  // last: the neighbourhood mosque nearest to where the visitor is; a nameless nearby one only when no named mosque is within 1.5 km
+  const lm = localMosque(from, used);
+  opts.push(lm && km(from,lm) <= 1.5 ? {at:lm, loc:lm, start:f.adhan-(j?20:5), by:f.adhan+iq, dur:j?60:30} : {at:null, loc:null, start:f.adhan-(j?20:5), dur:j?60:30});
   return t == null ? opts[0] : opts.find(o => t+(o.loc ? travel(c,from,o.loc,t).min : 0) <= (o.by ?? o.start)) || opts[opts.length-1];
 }
 function fixedBlocks(d,c){
@@ -510,9 +522,9 @@ function layoutPass(d,ids,c,hints){
     // nothing else fits before this prayer and at least 45 minutes would be left empty since the last prayer: a coffee break at a café close by
     if (isP && !wantH && !after && items.some(x => x.type === 'prayer') && typeof mealPlace === 'function'){
       const pp0 = prayPlan(f,loc,c,cur,prayed,hints && hints[f.k]), slack = pp0.start-(cur+(pp0.loc ? travel(c,loc,pp0.loc,cur).min : 0));
-      // up to three cafés: the best-rated one may be too far to fit before the prayer (those tried and dropped stay out of the list for now)
+      // up to six cafés: the best-rated one may be too far to fit before the prayer (those tried and dropped stay out of the list for now)
       const skip = [];
-      for (let k = 0; slack >= 45 && k < 3; k++){ const g = mealPlace(loc, eat, c, 'coffee', cur); if (!g) break;
+      for (let k = 0; slack >= 45 && k < 6; k++){ const g = mealPlace(loc, eat, c, 'coffee', cur); if (!g) break;
         const gl = {lat:g.lat, lng:g.lng}, tr = travel(c,loc,gl,cur), s = cur+tr.min, pp = prayPlan(f,gl,c,s+30,prayed,hints && hints[f.k]), e = Math.min(s+60, pp.start-(pp.loc ? travel(c,gl,pp.loc,s+30).min : 0));
         if (e-s >= 30){ go(gl, s, tr); items.push({type:'meal',k:'coffee',rest:true,loc:gl,g,s,e}); cur = e; loc = gl; break }
         skip.push(mealChain(g)) }
@@ -578,6 +590,11 @@ function loneActs(L,c){ const its = L.items, home = stay(c), out = [];
     const p = P[x.id]; if (km(home,p) <= 1.5) continue;
     if (!its.some((y,j) => j !== i && ((y.type === 'act' && y.id !== x.id && km(P[y.id],p) <= 1.5) || (y.type === 'meal' && y.g && km(y.loc,p) <= 1.5)))) out.push(x.id) }
   return out }
+// the places reached by car or taxi straight after another place that was also reached by car or taxi (two rides in a row between places)
+function chainActs(L){ const its = L.items, stops = its.filter(x => x.type !== 'travel' && x.type !== 'end'), out = [];
+  const rode = x => { const t = its[its.indexOf(x)-1]; return t && t.type === 'travel' && (t.mode === 'car' || t.mode === 'taxi') };
+  for (let i = 1; i < stops.length; i++) if (stops[i].type === 'act' && stops[i-1].type === 'act' && !stops[i].haramPrayer && rode(stops[i]) && rode(stops[i-1])) out.push({id:stops[i].id, prev:stops[i-1].id});
+  return out }
 function build(c){
   const days = dayList(c), pool = poolOf(c).map(id => P[id]), home = stay(c);
   const extraPool = PLACES.filter(p => !c.cats.includes(p.cat) && CATS.includes(p.cat) && allowed(p,c));
@@ -599,11 +616,15 @@ function build(c){
         const b = cands.sort((x,y) => x.v-y.v)[0]; plan[i] = b.t; used.add(b.p.id); loc = b.p }
       // a gap of 45 minutes or more left between two prayers (say only parks were chosen, and it is the midday heat): it takes the best
       // open place from outside the chosen interests that fits there and shortens the gap by at least 20 minutes
-      for (let tries = 0; tries < 4; tries++){ const g0 = prayerGaps(layoutPass(d,plan[i],c)); if (g0 < 45) break;
+      // (first a place that adds no two car rides in a row, then any)
+      for (let tries = 0; tries < 4; tries++){ const L1 = layoutPass(d,plan[i],c), g0 = prayerGaps(L1), ch1 = chainActs(L1).length; if (g0 < 45) break;
         let got = null;
-        for (const p of extraPool.filter(p => !used.has(p.id)).sort((a,b) => score(a,loc,d,i)-score(b,loc,d,i)).slice(0,12)){
-          for (const t of [order([...plan[i],p.id]), [...plan[i],p.id]]){ const L = layoutPass(d,t,c);
-            if (!L.overflow.length && prayerGaps(L) <= g0-20){ got = {p,t}; break } }
+        const cand = [...pool, ...extraPool].filter(p => !used.has(p.id)).sort((a,b) => score(a,loc,d,i)-score(b,loc,d,i)).slice(0,40);
+        for (const strict of [true, false]){
+          for (const p of cand){
+            for (const t of [order([...plan[i],p.id]), [...plan[i],p.id]]){ const L = layoutPass(d,t,c);
+              if (!L.overflow.length && prayerGaps(L) <= g0-20 && (!strict || chainActs(L).length <= ch1)){ got = {p,t}; break } }
+            if (got) break }
           if (got) break }
         if (!got) break; plan[i] = got.t; used.add(got.p.id) }
       // a ride of 2 km or more to one place on its own is not worth it: a place reached that way needs another stop in the plan
@@ -622,10 +643,31 @@ function build(c){
           const u = plan[i].map(x => x === id ? q.id : x);
           if (fits(u, [q.id])){ t = u; used.add(q.id); break } }
         if (!t && fits(rest, [])) t = rest;
-        if (t){ plan[i] = t; used.delete(id) } else keep.add(id) } });
+        if (t){ plan[i] = t; used.delete(id) } else keep.add(id) }
+      // never two car or taxi rides in a row between places: after riding to a place, the next place is one the visitor walks to.
+      // A place B ridden to straight after place A (also ridden to): a place walkable from A goes between them, or B is swapped for one
+      // walkable from A, or A for one walkable from B, or B or A is dropped, as long as no long empty time opens between prayers and no
+      // lone ride is added
+      const keep2 = new Set();
+      for (let tries = 0; tries < 10; tries++){ const L0 = layoutPass(d,plan[i],c), ch = chainActs(L0).filter(x => !keep2.has(x.id)); if (!ch.length) break;
+        const {id, prev} = ch[0], A = P[prev], g0 = Math.max(prayerGaps(L0), 44), lone0 = loneActs(L0,c).length, ai = plan[i].indexOf(prev);
+        const ch0 = chainActs(L0).length, fits = (t, ids) => { const L = layoutPass(d,t,c), ch = chainActs(L); return !L.overflow.length && prayerGaps(L) <= g0 && loneActs(L,c).length <= lone0 && ch.length < ch0 && !ch.some(x => ids.includes(x.id)) };
+        const free = [...pool, ...extraPool].filter(q => !used.has(q.id)), near = free.filter(q => km(A,q) <= walkKm(c)).sort((a,b) => km(A,a)-km(A,b)).slice(0,10);
+        let t = null;
+        for (const q of near){ const u = plan[i].slice(); u.splice(ai+1, 0, q.id);
+          for (const v of [u, order(u)]) if (fits(v, [id, q.id])){ t = v; used.add(q.id); break }
+          if (t) break }
+        // B at another time of the day
+        if (!t){ const rest = plan[i].filter(x => x !== id); for (let k = 0; k <= rest.length && !t; k++){ const u = rest.slice(); u.splice(k, 0, id); if (u.join() !== plan[i].join() && fits(u, [id])) t = u } }
+        if (!t) for (const q of near){ const u = plan[i].map(x => x === id ? q.id : x); if (fits(u, [q.id])){ t = u; used.add(q.id); used.delete(id); break } }
+        if (!t) for (const q of free.filter(q => km(P[id],q) <= walkKm(c)).sort((a,b) => km(P[id],a)-km(P[id],b)).slice(0,10)){
+          const u = plan[i].map(x => x === prev ? q.id : x); if (fits(u, [id, q.id])){ t = u; used.add(q.id); used.delete(prev); break } }
+        for (const x of [id, prev]) if (!t){ const u = plan[i].filter(y => y !== x); if (fits(u, [])){ t = u; used.delete(x) } }
+        if (t) plan[i] = t; else keep2.add(id) } });
     const L = layout(days[0], plan[0], c);
-    return {plan, acts:L.items.filter(x => x.type === 'act').length, rides:rideCost(L)} };
-  const a = make(5), b = make(1), best = a.acts > b.acts || (a.acts === b.acts && a.rides <= b.rides) ? a : b;
+    return {plan, acts:L.items.filter(x => x.type === 'act').length, rides:rideCost(L), chain:chainActs(L).length, gap:prayerGaps(L) >= 45 ? 1 : 0} };
+  // of the two, the one with no long empty time between prayers and fewer car rides in a row, then more places, then fewer rides
+  const a = make(5), b = make(1), best = a.gap !== b.gap ? (a.gap < b.gap ? a : b) : a.chain !== b.chain ? (a.chain < b.chain ? a : b) : a.acts > b.acts || (a.acts === b.acts && a.rides <= b.rides) ? a : b;
   return {s:JSON.parse(JSON.stringify(c)), days:best.plan};
 }
 
