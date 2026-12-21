@@ -890,12 +890,19 @@ function mealList(at, cuisines, kind, drinks){
   return list }
 /* the one place for a meal: among the matches, a good rating close by, walkable first (each km counts like 0.1 of a star,
    and a place farther than the visitor walks at that time, walkKm in engine.js, loses half a star),
-   one branch per chain and nothing already chosen today. Used by layout() in engine.js; t is the meal time. */
-function mealPlace(at, used, c, kind, t){
+   one branch per chain and nothing already chosen today. Used by layout() in engine.js; t is the meal time.
+   to: where the visitor goes after the meal (set by the meal swap): then places near either stop are looked at, and the distance
+   that counts is the detour between the two (plus half the distance to the nearer one), so one on the way comes first. */
+function mealPlace(at, used, c, kind, t, to){
   // a restaurant that is not one of the chosen cuisines (a mixed menu, the fallback) loses a whole star, so it is a last resort
   const tags = new Set((c.cuisines || []).flatMap(k => CUIS[k] || [])), off = x => kind !== 'coffee' && kind !== 'late' && !tags.has(x[0][8]);
-  const wk = typeof walkKm === 'function' ? walkKm(c, t) : 1.1, v = x => gscore(x[0])-0.1*x[1]-(x[1] > wk ? 0.5 : 0)-(off(x) ? 1 : 0);
-  const l = mealList(at, c.cuisines, kind, c.drinks).sort((a,b) => v(b) - v(a));
+  const wk = typeof walkKm === 'function' ? walkKm(c, t) : 1.1;
+  let l = mealList(at, c.cuisines, kind, c.drinks), v = x => gscore(x[0])-0.1*x[1]-(x[1] > wk ? 0.5 : 0)-(off(x) ? 1 : 0);
+  if (to && km(at, to) > 0.2){ const seen = new Set(l.map(x => x[0])), ab = km(at, to);
+    l = l.concat(mealList(to, c.cuisines, kind, c.drinks).filter(x => !seen.has(x[0])).map(x => [x[0], km(at, x[0])]));
+    const dk = g => { const a = km(at, g), b = km(g, to); return a+b-ab+0.5*Math.min(a, b) };
+    v = x => gscore(x[0])-0.25*dk(x[0])-(dk(x[0]) > wk ? 0.5 : 0)-(off(x) ? 1 : 0) }
+  l = l.sort((a,b) => v(b) - v(a));
   const x = l.find(x => !used.has(mealChain(x[0]))); if (!x) return null;
   used.add(mealChain(x[0])); return x[0] }
 function mealPick(at, used, cuisines, kind, drinks){ used = used || new Set();

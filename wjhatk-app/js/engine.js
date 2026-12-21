@@ -524,7 +524,7 @@ function layoutPass(d,ids,c,hints){
       continue }
     // a meal goes to one restaurant or café near where the visitor is (mealPlace in places.js); the travel there is counted,
     // and the meal ends on time if it can (it keeps at least 60% of its length)
-    let fm = f; if (f.type === 'meal' && typeof mealPlace === 'function'){ const g = mealPlace(loc, eat, c, f.k, Math.max(f.start, cur)); if (g) fm = {...f, loc:{lat:g.lat, lng:g.lng}, g} }
+    let fm = f; if (f.type === 'meal' && typeof mealPlace === 'function'){ const g = mealPlace(loc, eat, c, f.k, Math.max(f.start, cur), c.mealTo && c.mealTo[f.k]); if (g) fm = {...f, loc:{lat:g.lat, lng:g.lng}, g} }
     const tr = fm.loc ? travel(c,loc,fm.loc,cur) : {min:0}, s = Math.max(fm.start,cur+tr.min);
     let e = fm.type === 'meal' ? Math.max(fm.start+fm.dur, s+Math.ceil(fm.dur*0.6/5)*5) : s+fm.dur;
     // a meal never pushes the next prayer late: it ends before it, and is dropped if under 20 minutes would be left

@@ -183,9 +183,12 @@ function swapAct(id){
     const t = ids.slice(); t[ii] = p.id; const L = dayLayout(day, t);
     if (L.overflow.length <= lost && !L.overflow.includes(p.id)){ PLAN.days[day] = t; save(); return } }
   toast(T('noSwap')) }
-// ⇄ on a meal: the next best restaurant or café near there that still lets every visit fit (the one shown is left out from now on)
+// ⇄ on a meal: the next best restaurant or café between the stops before and after the meal (on the way first) that still lets every visit
+// fit; the one shown is left out from now on. Where the visitor goes after the meal is kept for it (c.mealTo), for mealPlace in places.js.
 function swapMeal(n){
   const c = C(), L0 = dayLayout(day), it = L0.items[n]; if (!it || !it.g) return;
+  const nx = L0.items.slice(n+1).find(x => x.type !== 'travel' && x.type !== 'end' && where(x)), mt = c.mealTo = c.mealTo || {}, mt0 = mt[it.k];
+  if (nx) mt[it.k] = {lat:where(nx).lat, lng:where(nx).lng};
   const skip = c.mealSkip = c.mealSkip || [], had = skip.length; let g = it.g;
   for (let k = 0; k < 6; k++){
     skip.push(mealChain(g));
@@ -193,7 +196,7 @@ function swapMeal(n){
     if (!nw || !nw.g) break;
     if (L.overflow.length <= L0.overflow.length){ save(); return }
     g = nw.g }
-  skip.length = had; toast(T('noSwap')) }
+  skip.length = had; if (mt0) mt[it.k] = mt0; else delete mt[it.k]; toast(T('noSwap')) }
 // ⇄ on a prayer: another mosque the visitor reaches before the iqama (the one shown is left out from now on);
 // when no named mosque is left, a mosque near the place before or after
 function swapPray(n){
@@ -204,7 +207,7 @@ function swapPray(n){
   skip.push(was);
   const L = dayLayout(day), nw = L.items.find(x => x.type === 'prayer' && x.k === it.k);
   if (nw && where(nw) !== was && L.overflow.length <= L0.overflow.length){ save(); return }
-  skip.length = had; toast(T('noSwap')) }
+  skip.length = had; if (mt0) mt[it.k] = mt0; else delete mt[it.k]; toast(T('noSwap')) }
 /* ---------- يومي الآن | the live day ----------
    "Start my day" turns it on: the top of the plan shows what is on now, what is next (when to leave, and directions) and the time
    to the next prayer, updated every 30 seconds. With the phone's location, staying at a place 10 minutes or more past its planned
