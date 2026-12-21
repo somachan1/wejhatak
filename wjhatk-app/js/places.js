@@ -366,7 +366,8 @@ const gmapUrl = g => g[5] ? 'https://maps.google.com/?cid='+gdec(g) : 'https://w
 const nbName = k => (NB.find(n => n[0] === k) || NB[8])[lang === 'ar' ? 1 : 2];
 
 /* the exact Google Maps place for each planner stop */
-const PCID = {nabawi:'4164084360606748207',quba:'7550015683493755470',qiblatain:'15727014482807593534',uhud:'5498450492024269087',rumat:'9926883612078003154',sab3:'16434854115162004954',ghamama:'9906442453783030358',jumuah:'1054591198533393633',saqifa:'7295829937512191148',
+const PCID = {empire:'6117437795056528283',pinz:'10766515569159266512',bowlwood:'14631881498471831797',bowlplanet:'13833881032853439277',trend:'2601862881861517409',marsa:'369674837449279943',billibar:'18036909649065555056',sparkys:'921985599192624490',sparkys2:'7861752000532760890',hokair:'7020244108418304747',gamesclub:'3152359475011524510',
+  nabawi:'4164084360606748207',quba:'7550015683493755470',qiblatain:'15727014482807593534',uhud:'5498450492024269087',rumat:'9926883612078003154',sab3:'16434854115162004954',ghamama:'9906442453783030358',jumuah:'1054591198533393633',saqifa:'7295829937512191148',
   seerah:'16987222150058120948',darmadinah:'10144107613328840979',hejaz:'18002810918518369525',quranc:'8473997865014230579',datemkt:'7372467700484152022',qubawalk:'3506170333292675420',kfpark:'4337791356463799228',aqiq:'9634829646053658592',mall:'17930843216312576989'};
 const placeMap = p => PCID[p.id] ? 'https://maps.google.com/?cid='+PCID[p.id] : 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.mq || p.en+' Madinah');
 const placeNb = p => { let best = 'out', bd = 6; NB.forEach(n => { if (n[0] === 'out') return; const x = dkm(p.lat, p.lng, n[3], n[4]); if (x < bd){ bd = x; best = n[0] } }); return best };

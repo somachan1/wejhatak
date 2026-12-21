@@ -57,9 +57,22 @@ const PL = [
 ['qwpark','parks','حديقة ممشى قباء','Quba Walkway Park',24.4612,39.6077,30,'e',16,24,0,0,'l',0,'',''],
 ['frame','parks','برواز المدينة','Madinah Photo Frame',24.4722,39.6113,15,'x',0,24,0,0,'l',0,'',''],
 ['princepark','parks','حديقة الأمير محمد بن عبدالعزيز','Prince Mohammed bin Abdulaziz Park',24.5348,39.5953,60,'e',16,24,0,0,'m',0,'',''],
-['funday','parks','فن داي (ألعاب أطفال)','Funday (kids\' amusement centre)',24.4243,39.5217,90,'a',16,24,-1,2,'l',0,'',''],
+['funday','fun','فن داي (ألعاب أطفال)','Funday (kids\' amusement centre)',24.4243,39.5217,90,'a',16,24,-1,2,'l',0,'',''],
 ['majidi','shop','مركز المجيدي التجاري','Al Majidi Commercial Center',24.4713,39.6095,45,'e',9,24,-1,1,'l',0,'',''],
-['alnoor','shop','النور مول','Al Noor Mall',24.4961,39.5956,90,'e',10,24,-1,2,'l',0,'','']];
+['alnoor','shop','النور مول','Al Noor Mall',24.4961,39.5956,90,'e',10,24,-1,2,'l',0,'',''],
+/* ترفيه وألعاب | entertainment. Locations, names and ratings from Google Maps (21 Dec 2026); opening hours are approximate, verify them */
+['empire','fun','إمباير سينما (الراشد ميغا مول)','Empire Cinemas (Al Rashid Mega Mall)',24.4885,39.6495,150,'e',14,24,-1,2,'l',1,'السينما الوحيدة في المدينة، 10 صالات. احجز الفيلم والموعد مسبقاً','Madinah\'s only cinema, 10 screens. Book the film and time in advance'],
+['pinz','fun','بنز بولينج','Pinz Bowling',24.4938,39.5958,75,'e',14,24,-1,2,'l',1,'بولينج وألعاب إلكترونية','Bowling and arcade games'],
+['bowlwood','fun','بولينج وود','BowlingWood',24.5075,39.6557,75,'e',14,24,-1,2,'l',0,'',''],
+['bowlplanet','fun','مركز كوكب البولينج','Bowling Planet Center',24.4881,39.6464,75,'e',14,24,-1,2,'l',0,'',''],
+['trend','fun','ترند للبلياردو','TREND pool hall',24.4155,39.5895,60,'e',14,24,-1,1,'l',1,'بلياردو','Billiards'],
+['marsa','fun','نادي المرسى للبلياردو','Al-Marsa Billiards Club',24.4490,39.6262,60,'e',14,24,-1,1,'l',0,'',''],
+['billibar','fun','بيلي بار','BilliBar',24.4404,39.6746,60,'e',14,24,-1,1,'l',0,'بلياردو','Billiards'],
+['sparkys','fun','سباركيز (الراشد ميغا مول)','Sparky\'s (Al Rashid Mega Mall)',24.4877,39.6497,90,'e',10,24,-1,2,'l',1,'ألعاب وملاهي داخلية للعائلة','Indoor rides and games for the family'],
+['sparkys2','fun','سباركيز (غرب العزيزية)','Sparky\'s (south-west)',24.4274,39.5849,90,'e',10,24,-1,2,'l',0,'ألعاب وملاهي داخلية للعائلة','Indoor rides and games for the family'],
+['hokair','fun','الحكير تايم','Al Hokair Time',24.4276,39.5851,90,'e',10,24,-1,2,'l',0,'ألعاب وملاهي','Rides and games'],
+['gamesclub','fun','قيمز كلوب','Games Club',24.4899,39.5832,60,'e',14,24,-1,1,'l',0,'',''],
+];
 const P = {};
 PL.forEach(r => { const [id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq] = r; P[id] = {id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq} });
 const PLACES = PL.map(r => P[r[0]]);
@@ -67,13 +80,14 @@ const PLACES = PL.map(r => P[r[0]]);
    day: 5 = Friday. [opens, closes] or null = closed that day. Most museums, markets and malls open after Jumu'ah. */
 const DAY_HOURS = {
   5: {seerah:[16,22], archexh:[16,21], darmadinah:[16,21], hejaz:[16,22], quranc:null, datemkt:[16,22], datefarm:[16,18],
-      souq:[16,24], mall:[16,24], safiyyah:[16,23], creation:[16,23], khair:[16,23], sirah:[16,23], qisat:[16,24], majidi:[16,24], alnoor:[16,24], qubafront:[16,24], funday:[16,24]}
+      souq:[16,24], mall:[16,24], safiyyah:[16,23], creation:[16,23], khair:[16,23], sirah:[16,23], qisat:[16,24], majidi:[16,24], alnoor:[16,24], qubafront:[16,24], funday:[16,24],
+      empire:[16,24], pinz:[16,24], bowlwood:[16,24], bowlplanet:[16,24], trend:[16,24], marsa:[16,24], billibar:[16,24], sparkys:[16,24], sparkys2:[16,24], hokair:[16,24], gamesclub:[16,24]}
 };
 const dow = c => toD(c.start).getUTCDay();
 function hoursOn(p, wd){ const h = DAY_HOURS[wd]; return h && p.id in h ? h[p.id] : [p.open, p.close] }
 /* mosques are not an interest: the visitor meets them at prayer times (prayPlan), so rows with cat 'mosques' are never picked as visits */
-const CATS = ['haram','battle','museums','food','shop','parks'], ICON = {haram:'🕌',mosques:'🧭',battle:'⛰',museums:'🏛',food:'🍯',shop:'🛍',parks:'🌳'};
-const KIDS = ['qubawalk','kfpark','mall','datefarm','hejaz','seerah','aqiq','datemkt','funday','qisat','safiyyah','creation','princepark','qubafront','alnoor','qwpark'];
+const CATS = ['haram','battle','museums','food','shop','parks','fun'], ICON = {fun:'🎳',haram:'🕌',mosques:'🧭',battle:'⛰',museums:'🏛',food:'🍯',shop:'🛍',parks:'🌳'};
+const KIDS = ['qubawalk','kfpark','mall','datefarm','hejaz','seerah','aqiq','datemkt','funday','qisat','safiyyah','creation','princepark','qubafront','alnoor','qwpark','empire','pinz','bowlwood','bowlplanet','sparkys','sparkys2','hokair'];
 const AREA = {central:{lat:24.4680,lng:39.6110},north:{lat:24.4950,lng:39.6100},east:{lat:24.4700,lng:39.6450},south:{lat:24.4420,lng:39.6170},west:{lat:24.4820,lng:39.5800}};
 const AREA_ICON = {central:'🕌',north:'⬆',east:'➡',south:'⬇',west:'⬅'};
 const HARAM = P.nabawi;
