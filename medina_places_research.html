@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medina tourist places guide</title>
+<meta name="claude:search" content="A research guide to tourist places in Madinah, Saudi Arabia, grouped by type: holy mosques, Islamic history sites, museums, landmarks, nature, date farms, family fun, shopping, cafes, day trips and restaurants grouped by cuisine (Pakistani, Saudi, Yemeni, Turkish, seafood, burgers, desserts and more). Each place shows its Google Maps rating, review count, a short note and a Google Maps link. Filter by category, search and sort the list; the top pick in each category is shown first.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f1,#0e1512);--card:light-dark(#fff,#16201b);--ink:light-dark(#1b211e,#ece8dd);--mute:light-dark(#5d645f,#a3aaa4);--green:#0d5c3f;--green2:light-dark(#0d5c3f,#5cc79a);--gold:light-dark(#9a6b12,#e0b35a);--line:light-dark(#e6dfcf,#26322c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Readex Pro",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--green2)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--green);color:#f6f1e4;position:relative;overflow:hidden}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:40px 32px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 14px;font-weight:700}
+header p{margin:0 0 18px;max-width:60ch;color:#dfe9e2}
+.figs{display:flex;flex-wrap:wrap;gap:28px}
+.figs b{display:block;font-size:30px;line-height:1.1;color:#f0c76a}
+.figs span{font-size:14px;color:#cfe0d6}
+header svg{width:100%;max-height:300px}
+.tops{background:var(--card);border-bottom:1px solid var(--line)}
+.tops .wrap{padding-block:28px}
+h2{font-size:24px;line-height:1.2;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tp{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.tp:hover,.tp:focus-visible{border-color:var(--gold)}
+.tp small{display:block;color:var(--gold);font-size:13px;font-weight:500}
+.tp strong{display:block;font-size:16px;line-height:1.3;margin:2px 0}
+.tp em{font-style:normal;font-size:14px;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;flex:1 1 100%;padding-bottom:2px}
+.chips button{flex:none;font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#q{flex:1 1 220px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+main .wrap{padding-block:24px 40px}
+section.cat{margin-bottom:34px}
+.cat h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cat h2 span{font-size:14px;font-weight:400;color:var(--mute)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
+.pl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.pl.top{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.pl h3{margin:0;font-size:17px;line-height:1.3}
+.ar{font-size:15px;color:var(--mute);direction:rtl;text-align:start}
+.rt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.rt b{font-size:18px}
+.st{position:relative;display:inline-block;font-size:15px;letter-spacing:1px;color:var(--line)}
+.st i{position:absolute;inset:0 auto 0 0;overflow:hidden;color:var(--gold);font-style:normal;white-space:nowrap}
+.tag{font-size:13px;color:var(--mute)}
+.badge{font-size:12px;font-weight:500;color:#fff;background:var(--gold);border-radius:4px;padding:1px 7px}
+.pl p{margin:0;font-size:15px}
+.go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:8px;background:var(--green);color:#fff;text-decoration:none;font-size:14px;font-weight:500}
+.go:hover{filter:brightness(1.15)}
+.empty{color:var(--mute)}
+.h2b{margin-top:30px}
+html{scroll-padding-top:130px}
+.cu{font-size:18px;margin:22px 0 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.cu span{font-size:14px;font-weight:400;color:var(--mute)}
+.cuis{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cuis a{font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink);background:var(--card)}
+.cuis a:hover{border-color:var(--gold)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{padding-block:22px}
+@media(max-width:760px){header .wrap{grid-template-columns:minmax(0,1fr)}header svg{max-height:170px;order:-1}}
+@media(min-width:900px){.chips{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div>
+   <h1>Medina: the best places to visit, by type</h1>
+   <p>The Prophet's Mosque and Quba lead everything on Google Maps, with ratings of 4.9 from more than 600,000 reviews between them. Below them are <span id="more"></span> more places, including restaurants for <span id="ncu"></span> cuisines, each checked on Google Maps, with its rating and a link.</p>
+   <div class="figs" id="figs"></div>
+  </div>
+  <svg viewBox="0 0 400 260" role="img" aria-label="Drawing of the Green Dome and minarets of the Prophet's Mosque">
+   <rect x="0" y="200" width="400" height="60" fill="#0a4a33"/>
+   <rect x="40" y="150" width="320" height="56" fill="#efe6d2"/>
+   <g fill="#efe6d2"><rect x="30" y="40" width="22" height="166"/><rect x="348" y="40" width="22" height="166"/><rect x="26" y="96" width="30" height="8"/><rect x="344" y="96" width="30" height="8"/><path d="M30 40 L41 8 L52 40Z"/><path d="M348 40 L359 8 L370 40Z"/></g>
+   <rect x="160" y="118" width="80" height="34" fill="#efe6d2"/>
+   <path d="M150 122 Q150 54 200 46 Q250 54 250 122Z" fill="#2e9a63"/>
+   <rect x="198" y="22" width="4" height="26" fill="#f0c76a"/><circle cx="200" cy="20" r="6" fill="#f0c76a"/>
+   <g fill="#c9b994"><rect x="70" y="170" width="16" height="26" rx="8"/><rect x="110" y="170" width="16" height="26" rx="8"/><rect x="274" y="170" width="16" height="26" rx="8"/><rect x="314" y="170" width="16" height="26" rx="8"/><rect x="186" y="164" width="28" height="42" rx="14"/></g>
+   <g fill="#f0c76a"><circle cx="90" cy="60" r="2"/><circle cx="300" cy="44" r="2"/><circle cx="140" cy="30" r="1.5"/><circle cx="260" cy="24" r="1.5"/></g>
+  </svg>
+ </div>
+</header>
+
+<div class="tops"><div class="wrap">
+ <h2>Top pick in each category</h2>
+ <p class="sub">The highest-rated place in each group once review count is taken into account (see the method note at the bottom).</p>
+ <div class="tgrid" id="tops"></div>
+ <h2 class="h2b">Best restaurant for each cuisine</h2>
+ <p class="sub">Ranked the same way; places with fewer than 100 reviews were left out of the restaurant lists.</p>
+ <div class="tgrid" id="ctops"></div>
+</div></div>
+
+<div class="bar"><div class="wrap">
+ <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+ <input id="q" type="search" placeholder="Search places" aria-label="Search places">
+ <select id="sort" aria-label="Sort places">
+  <option value="score">Sort: best overall</option>
+  <option value="rating">Sort: highest rating</option>
+  <option value="reviews">Sort: most reviews</option>
+ </select>
+</div></div>
+
+<main><div class="wrap" id="out"></div></main>
+
+<footer><div class="wrap">
+ <p><b>Method.</b> Ratings and review counts were read from Google Maps on 21 December 2026 and will drift over time. Within each category places are ranked by a weighted score, so a 4.9 from 200 reviews does not beat a 4.8 from 40,000: score = (rating × reviews + 4.3 × 500) ÷ (reviews + 500). Every link opens that exact place in Google Maps. Distances for day trips are approximate.</p>
+ <p>Restaurants and cafés with several branches: the rating shown is for the branch linked. Zaitoon's As Safiyyah branch is rated 4.9 from 22,002 reviews. Cuisine groups follow the restaurant's Google Maps type and the search it ranked in; "Popular mixed menus" holds well-loved places whose cuisine Google does not state.</p>
+</div></footer>
+
+<script>
+{
+const C=[
+ ["holy","Holy mosques & sacred sites"],
+ ["history","Islamic history sites"],
+ ["museum","Museums & culture"],
+ ["walk","Landmarks & walkways"],
+ ["nature","Nature & outdoors"],
+ ["farm","Date farms"],
+ ["family","Parks & family fun"],
+ ["shop","Shopping & markets"],
+ ["food","Restaurants by cuisine"],
+ ["cafe","Cafés & specialty coffee"],
+ ["trip","Day trips"]
+];
+// [cat, name, arabic, rating, reviews, type, cid, note]
+const P=[
+ ["holy","Al-Masjid an-Nabawi","المسجد النبوي",4.9,410279,"Mosque","4164084360606748207","The Prophet's Mosque and the Green Dome. Open 24 hours; a visit to the Rawdah needs a permit booked in the Nusuk app."],
+ ["holy","Masjid Quba","مسجد قباء",4.9,201691,"Mosque","7550015683493755470","The first mosque built in Islam. Many visitors walk here along Quba Avenue from the Haram."],
+ ["holy","Masjid al-Qiblatayn","مسجد القبلتين",4.9,22798,"Mosque","15727014482807593534","The mosque where the qibla was changed from Jerusalem to Makkah."],
+ ["holy","Mosque of Al-Ghamama","مسجد الغمامة",4.9,7648,"Mosque","9906442453783030358","Where the Prophet led the Eid and rain prayers, a few minutes' walk south-west of the Haram."],
+ ["holy","Masjid Sayyid al-Shuhada","مسجد سيد الشهداء",4.9,4782,"Mosque","13143286140117924360","Large mosque at Uhud, next to the martyrs' cemetery and Archers' Hill."],
+ ["holy","Masjid Al-Jumu'ah","مسجد الجمعة",4.9,2748,"Mosque","1054591198533393633","Where the first Friday prayer was held, on the road between Quba and the city centre."],
+ ["holy","Dhul Hulaifah Miqat Mosque","مسجد ذي الحليفة (أبيار علي)",4.8,72095,"Mosque","9719415699979863635","The miqat for pilgrims going on to Makkah from Madinah, with large facilities for changing into ihram."],
+ ["holy","The Seven Mosques","المساجد السبعة",4.8,15051,"Mosque","16434854115162004954","Small mosques on the site of the Battle of the Trench, including Masjid al-Fath."],
+ ["holy","Al-Baqi Cemetery","بقيع الغرقد",4.8,1939,"Cemetery","3189697597700625474","East of the Haram; many Companions and members of the Prophet's family are buried here. Open for visits at set times, usually after Fajr and Asr."],
+ ["holy","Masjid Abu Bakr as-Siddiq","مسجد أبي بكر الصديق",4.9,2011,"Mosque","0x92b897c785c56268","Small historic mosque beside Al-Ghamama, named after Abu Bakr."],
+ ["holy","Masjid Ali ibn Abi Talib","مسجد علي بن أبي طالب",4.8,604,"Mosque","0xc393df9da1d9f1c6","Small historic mosque near Al-Ghamama, named after Ali."],
+ ["holy","Masjid al-Mustarah","مسجد المستراح",4.8,375,"Mosque","0x420473f6a9d826ff","On Al-Shuhada Street, where by tradition the Prophet rested on the way back from Uhud."],
+ ["holy","Masjid al-Ijabah","مسجد الإجابة",4.7,630,"Mosque","0x12cb041cb805f90c","North-east of the Haram, where by tradition the Prophet's supplications were answered."],
+ ["history","Ghars Well","بئر غرس",4.7,12673,"Historical place","0xdfed1dd10f44ce20","Well the Prophet drank from and asked to be washed with; now a visitor site south-east of the Haram."],
+ ["history","Al-Anbariya Mosque","مسجد العنبرية",4.8,2083,"Mosque","0x392cbcd691acf324","Ottoman-era mosque beside the old Hejaz Railway station."],
+ ["history","Jabal al-Rumah (Archers' Hill)","جبل الرماة",4.9,32021,"Historical place","9926883612078003154","The hill where the archers were posted in the Battle of Uhud, facing the martyrs' cemetery."],
+ ["history","Uhud Mountain","جبل أحد",4.8,7772,"Mountain","5498450492024269087","Site of the Battle of Uhud (3 AH), on the north side of the city."],
+ ["history","Shuhada Uhud Cemetery","مقبرة شهداء أحد",4.8,1926,"Cemetery","16059550309803919578","Resting place of Hamza ibn Abdul-Muttalib and the martyrs of Uhud."],
+ ["history","Cave of Bani Haram","كهف بني حرام",4.7,990,"Historical landmark","18140456046586671421","Small cave on Mount Sal', linked to the Battle of the Trench."],
+ ["history","Saqifah Bani Sa'idah","سقيفة بني ساعدة",4.6,1056,"Historical landmark","7295829937512191148","Garden just west of the Haram where Abu Bakr was chosen as the first caliph."],
+ ["history","Qasr Urwa ibn al-Zubayr","قصر عروة بن الزبير",4.5,757,"Historical landmark","17931601487524715945","Ruins of the first-century AH palace of Urwa ibn al-Zubayr in Wadi al-Aqiq."],
+ ["history","Well of Uthman (Bir Rumah)","بئر رومة - مزرعة عثمان بن عفان",4.4,2924,"Historical landmark","13557296999734285270","The well Uthman bought and gave to the people of Madinah, inside a date farm."],
+ ["museum","King Fahd Glorious Quran Printing Complex","مجمع الملك فهد لطباعة المصحف الشريف",4.8,4883,"Publisher","8473997865014230579","Prints most of the Mushafs given out worldwide; visitors can tour the printing halls. Check visiting times first."],
+ ["museum","AL SIRAH","السِيرَة",4.8,2400,"Historical landmark","9992742233621557953","Seerah attraction on Hijrah Road near Quba Mosque, with a gift shop."],
+ ["museum","Creation Story Museum","متحف قصة الخلق",4.7,2465,"Museum","7550895240201196974","Immersive museum inside As Safiyyah Museum & Park, next to the Haram."],
+ ["museum","Khair Al-Khalq Museum","متحف خير الخلق",4.7,409,"Museum","349710422241469712","Smaller museum about the Prophet's life; fewer reviews than the others."],
+ ["museum","As Safiyyah Museum & Park","حديقة ومتحف الصافية",4.6,7321,"Museum","6344167218659000155","Museum, garden and restaurants a short walk from the Haram."],
+ ["museum","International Fair & Museum of the Prophet's Biography","المعرض والمتحف الدولي للسيرة النبوية والحضارة الإسلامية",4.6,6829,"Museum","16987222150058120948","Interactive exhibits on the Seerah and Islamic civilisation, near the Haram."],
+ ["museum","Dar Al Madinah Museum","متحف دار المدينة",4.6,6556,"History museum","10144107613328840979","Models, photographs and artefacts on the history and architecture of Madinah."],
+ ["museum","Hejaz Railway Museum","متحف سكة حديد الحجاز",4.4,8236,"Museum","18002810918518369525","The old Ottoman Hejaz Railway station, with locomotives and a museum."],
+ ["walk","Quba Front","واجهة قباء",4.7,8250,"Tourist attraction","445775517029381083","Pedestrian dining and shopping strip at the Haram end of Quba Road."],
+ ["walk","Quba Avenue","ممشى قباء",4.7,4066,"Tourist attraction","3506170333292675420","Shaded walkway of about 3 km from the Haram area to Quba Mosque."],
+ ["walk","Qubaa Square","ساحة قباء",4.8,188,"Tourist attraction","0xfd53927319f04c95","Open square in front of Quba Mosque at the end of the walkway."],
+ ["walk","Quba Walkway Park","حديقة ممشى قباء",4.7,800,"Garden","0xb9be3cfbd334e386","Green stretch along the Quba walkway with seating."],
+ ["walk","Al Markaziah (Madinah Central)","المركزية",4.7,469,"Tourist attraction","0xf20f5884512e0f3b","The central area around the Haram, with hotels, shops and plazas."],
+ ["walk","Madinah Photo Frame","برواز المدينة",4.7,173,"Tourist attraction","14957868576259764903","Giant frame for photos over the city; few reviews so far."],
+ ["nature","Wadi al-Jinn (Al-Baydaa)","وادي الجن - البيضاء",4.5,2724,"Historical landmark","282433822745633551","Valley north-west of the city known for its 'magnetic hill', where cars seem to roll uphill."],
+ ["nature","Albaidha Public Park","منتزه البيضاء",4.3,11306,"National park","8697821913608094895","Large park among the volcanic hills of the same valley; popular for picnics."],
+ ["nature","Wadi al-Aqiq","وادي العقيق",4.2,1092,"Valley","9634829646053658592","The 'blessed valley' on the west side of the city; water flows after rain."],
+ ["nature","Al Fiqra Viewpoint","إطلالة الفقرة",4.2,30,"Viewpoint","357012766932563627","Mountain viewpoint west of the city with cooler air; few reviews, so check access before driving out."],
+ ["farm","Castle Farms","مزارع القلعة",4.8,255,"Dates shop","12766727145174012598","Dates shop near the Haram where visitors can taste and buy Ajwa and other varieties."],
+ ["farm","Salman al-Farsi Farm","مزرعة سلمان الفارسي",4.5,728,"Date farm","14790943225045825915","Date farm linked by tradition to the palms Salman al-Farsi planted with the Prophet's help."],
+ ["family","Funday","فن داي",4.8,963,"Children's amusement centre","18277309753568885072","Indoor play and amusement centre for children."],
+ ["family","Qisat Al-Makan VR","قصة المكان VR",4.9,233,"VR experience","8507937899561926818","Virtual reality show about Madinah's history (Sofitel branch; the Al-Safiyah branch is rated 4.9 from 346 reviews)."],
+ ["family","King Fahad Central Park","حديقة الملك فهد المركزية",4.2,25895,"Park","4337791356463799228","The city's biggest park, south of Quba, with a walking track and play areas."],
+ ["family","Prince Mohammed bin Abdulaziz Park","حديقة الأمير محمد بن عبدالعزيز",4.2,6585,"Park","12332052506923830559","Family park in the north of the city."],
+ ["shop","Madinah Dates Market","سوق التمور",4.4,1072,"Market","7372467700484152022","Ajwa, Safawi, Sukkari and many more; sellers usually let you taste before you buy."],
+ ["shop","Al-Rashid Mega Mall","الراشد ميجا مول",4.3,31431,"Shopping mall","17930843216312576989","The city's largest mall, with international brands and a food court."],
+ ["shop","Al Noor Mall","النور مول",4.3,29362,"Shopping mall","3804413286064079198","Large mall with shops, cinema and food court."],
+ ["shop","Al Majidi Commercial Center","مركز المجيدي التجاري",4.3,694,"Shopping centre","6302325392619374527","Steps from the Haram: abayas, perfume, prayer items and gifts."],
+ ["food","Jamil's Restaurant","مطعم الجميل",4.8,14103,"Restaurant","623829690826892116","On Al-Shuhada Street opposite Masjid Mustarah, handy on the way to Uhud.","mixed"],
+ ["food","Memaz Restaurant & Cafe","مطعم ومقهى ميماز",4.7,11310,"Restaurant","7126595252858059149","Restaurant and café on King Abdullah Branch Road.","mixed"],
+ ["food","Al Rawi Restaurant","مطعم الراوي",4.9,419,"Restaurant","8048031603341615991","Small, highly rated restaurant on Musab ibn Umair Street; came up in searches for traditional food.","mixed"],
+ ["food","Zaitoon Restaurant","مطعم زيتون",4.8,39875,"Pakistani restaurant","3600364059637964385","The most-reviewed restaurant in Madinah, in Taiba Commercial Center by the Haram.","pak"],
+ ["food","Desi Hut","مطعم ديسي هت",4.8,5908,"Asian restaurant","0x8bfc200fe1d0da1","On Abdul Muhsin ibn Abdulaziz Road in Al-Jumuah district.","pak"],
+ ["food","Al Khan Restaurant","",4.7,1346,"Pakistani restaurant","0xd9f0f915bfa1e11d","","pak"],
+ ["food","Rukn Rihab Multani Restaurant","",4.8,613,"Pakistani restaurant","0x6dcb91d849c0ad0d","Multani (Punjabi) cooking.","pak"],
+ ["food","Maqat Al Hijaz","مقعد الحجاز",4.8,216,"Restaurant","0xe96414244052be6e","Hijazi home-style dishes.","saudi"],
+ ["food","Ala Keifak","مطعم على كيفك",4.4,108,"Restaurant","0xb4794d15ddeba4f2","","saudi"],
+ ["food","Hijazi Rice Restaurant","",4.1,180,"Restaurant","0x239abd6282e7f830","","saudi"],
+ ["food","Kadi Al Hijaz","مطعم كادي الحجاز",4.2,159,"Restaurant","0xbc55da52841746bd","","saudi"],
+ ["food","Marina Bukhari Restaurant","",4.4,1291,"Restaurant","0xc2b46e39fd09c2bb","Bukhari rice with chicken or lamb.","rice"],
+ ["food","Al Kabsa Al Nathriya","مطعم الكبسة النثرية",4.5,262,"Restaurant","0xe2d8e61da39bbf1b","","rice"],
+ ["food","Bakran Restaurant","",4.3,2129,"Arab restaurant","0x61b23aaa292f0e81","","rice"],
+ ["food","Kabsat Al Arab","كبسات العرب",4.3,392,"Rice restaurant","0xf4f86c91d91f03f9","","rice"],
+ ["food","Marasim Yemeni Restaurant","مطاعم مراسيم المدينة للأكلات الشعبية اليمنية",4.8,3490,"Yemeni restaurant","6617437969596507250","Popular Yemeni dishes such as mandi.","yemeni"],
+ ["food","Dar Al Yemeni","",4.7,3221,"Restaurant","0x4cb6b936c687c72d","","yemeni"],
+ ["food","Saba Restaurant","",4.5,454,"Restaurant","0x5229c119da08a260","","yemeni"],
+ ["food","Al Bawaba Al Yamaniya","مطعم البوابة اليمنية للأكلات الشعبية",4.4,5026,"Restaurant","0x57a41563d0569344","","yemeni"],
+ ["food","Ulus Turkish Restaurant","مطعم أولوس التركي",4.8,12714,"Turkish restaurant","0x9670eb28853dc1e9","","turkish"],
+ ["food","Chef Burak Gurme","",4.7,4051,"Turkish restaurant","0xb7552109a51ed167","","turkish"],
+ ["food","Grape Leaves","",4.7,2509,"Turkish restaurant","0xdd78ff54334a7ed1","Eastern and Turkish dishes.","turkish"],
+ ["food","Khayal Al Diwan","مطاعم خيال الديوان",4.6,897,"Turkish restaurant","0x798fd9090606ec62","","turkish"],
+ ["food","Zaytouna Terrace","زيتونة تراس",4.6,7547,"Lebanese restaurant","0x77a7941718eb5951","","levant"],
+ ["food","Beiruti Express","",4.4,735,"Lebanese restaurant","0x9d57851b8c56f047","","levant"],
+ ["food","Kabab & Kubba","كباب وكبة",4.2,928,"Middle Eastern restaurant","0xdd1b1dd07a80c7f7","","levant"],
+ ["food","Kababreel","كبابريل",4.6,639,"Restaurant","0xbf4f065bc6297fb3","Grilled meats.","grill"],
+ ["food","Mashwi Beatnah","",4.3,1033,"Barbecue restaurant","0xd3dc9d2526fa8d19","","grill"],
+ ["food","Lebanese Grill, Khalidiya","",4.1,728,"Barbecue restaurant","0xc71bcc681d87b60e","","grill"],
+ ["food","Qasr Al Rayhan","مطعم قصر الريحان",4.6,4456,"Restaurant","0x601c89ea20895bf9","Ranked first in searches for Egyptian food.","egypt"],
+ ["food","Hadutat Al Kababgi","حدوتة الكبابجي",4.6,1699,"Egyptian restaurant","0xb7e67e9f50980aa9","","egypt"],
+ ["food","Seikh & Tajen","سيخ و طاجن",4.5,246,"Egyptian restaurant","0xc817f1f40dd8e020","","egypt"],
+ ["food","Tallah Masriya","مطعم طلة مصرية",4.4,613,"Egyptian restaurant","0x4157b0dd582a162a","","egypt"],
+ ["food","Shuaib (Sultana)","شعيب - سلطانة",4.6,10956,"Restaurant","0x253ab2ddd47f6380","Well-known local chain for foul, tamees bread and breakfast dishes.","bfast"],
+ ["food","Shuaib (Al-Mughaisila)","شعيب المغيسلة",4.7,2002,"Restaurant","0x86219b881c1cef50","Another branch of the same chain.","bfast"],
+ ["food","Saj w Tabaq","صاج و طبق",4.2,1149,"Restaurant","0x840ceb96feb7df11","","bfast"],
+ ["food","Mukalla Pastries & Mutabbaq","",4.2,928,"Murtabak restaurant","0x3d5658d405840cf8","Mutabbaq and pastries.","bfast"],
+ ["food","Habbar Seafood","",4.8,1985,"Seafood restaurant","0x83ab19625a8bcd35","","sea"],
+ ["food","Sea Spice Restaurant","",4.6,2262,"Restaurant","0xff5235a418924658","In Taiba shopping centre by the Haram.","sea"],
+ ["food","Bangla Fish Restaurant","",4.6,1823,"Fish & chips restaurant","0x1b300d76edd4441a","","sea"],
+ ["food","Bahriyat Seafood","مطعم بحريات للمأكولات البحرية",4.6,622,"Seafood restaurant","0x93b7513f7a93eea","","sea"],
+ ["food","Cow Ribs","",4.8,7406,"Restaurant","0xa3bd980b6def804d","Ribs and grilled meat.","steak"],
+ ["food","Redston","",4.7,3734,"Steak house","0xf88804238e6d31bd","","steak"],
+ ["food","Swiss Butter (Al Oroba Mall)","",4.7,3236,"Steak house","0xa003b1e9d39ee1a","","steak"],
+ ["food","Toro's Steakhouse","تورو ستيك هاوس",4.9,379,"Steak house","17951902196358640855","Newer, with fewer reviews.","steak"],
+ ["food","Sky Bite Burger","سكاي بايت برجر",4.6,1990,"Hamburger restaurant","0x8c533b416d1fba85","","burger"],
+ ["food","Bunzos Burgers","بونزوس بيرجرز",4.7,290,"Hamburger restaurant","0xcde7e1b8d4169d4f","","burger"],
+ ["food","Bun n' Out","بن ان اوت",4.4,719,"Hamburger restaurant","0x11a0f44057f5e3e0","","burger"],
+ ["food","Offset","أوفست",4.7,112,"Hamburger restaurant","0xc322f928112f12cc","","burger"],
+ ["food","Shawarma Ayed","شاورما عايض",4.3,5390,"Shawarma restaurant","0x798f160cdfe73d8d","","shawarma"],
+ ["food","Shawarma Grills","",4.1,825,"Shawarma restaurant","0x7a5c72586e2758e5","","shawarma"],
+ ["food","Dawany Shawarma","",4.0,1432,"Shawarma restaurant","0x830a83765e2bbe91","","shawarma"],
+ ["food","Pino","بينو",4.7,7959,"Italian restaurant","17790009385814179436","On King Abdullah Branch Road.","italian"],
+ ["food","Ramo","رامو",5.0,175,"Italian restaurant","0xd6ed10db6c62a09d","","italian"],
+ ["food","Maestro Pizza","",4.6,447,"Pizza restaurant","0x29f76542cbe1ab9e","","italian"],
+ ["food","Luna Piena","",4.3,1454,"Pizza restaurant","0x6e1ad08657d130fe","","italian"],
+ ["food","WokTime","",4.8,4978,"Chinese restaurant","0xdfd9c2f056d10265","","chinese"],
+ ["food","Shing Yang Chinese Restaurant","",4.5,1605,"Chinese restaurant","0x558c12c1f042dfba","Has a second branch rated 4.2.","chinese"],
+ ["food","Chinese Dragon","",4.3,4436,"Chinese restaurant","0xf028fde88195d42d","","chinese"],
+ ["food","Sunda Restaurant Al Ansar","",4.7,1829,"Restaurant","0xfcae0fd8279c140c","Indonesian food.","indo"],
+ ["food","Tuuu... Dia Pak Tam","",4.5,289,"Malaysian restaurant","0x7db3a5e847a34c5a","","indo"],
+ ["food","Denden Indonesian Food","دندن للمأكولات الاندونيسية",4.4,561,"Asian restaurant","0x23614f1839e006df","","indo"],
+ ["food","Maki House","ماكي هاوس",4.8,772,"Japanese restaurant","0x3c803fe32957b17f","Another branch is rated 4.5 from 1,105 reviews.","japan"],
+ ["food","Into Sushi","",4.5,1006,"Japanese restaurant","0xb62b9f2fa324bd84","","japan"],
+ ["food","Yaki Ya! (Aliat Mall)","",4.6,184,"Food court","0x4c025376ab8b7baf","","japan"],
+ ["food","Kunafa Al-Mohammadiyah","",4.8,1495,"Dessert shop","0x372a4fb46fb9165e","","dessert"],
+ ["food","Taarak","",4.6,1410,"Dessert shop","0x59fcb11c4d06f8c3","","dessert"],
+ ["food","Kunafa Faris Al Sham","كنافة فارس الشام",4.7,271,"Confectionery","0x20670b3460bb44e9","","dessert"],
+ ["food","Kunafa Taiba Al Nabulsiya","كنافة طيبة النابلسيه",4.7,207,"Dessert shop","0xb9e4237a304cc812","","dessert"],
+ ["cafe","Qissat Hijaz","قصة حجاز",4.8,411,"Specialty coffee & tea","17546265389996716056","Specialty coffee and tea."],
+ ["cafe","Dabiat Alban","ضبية البان",4.8,403,"Specialty café","7719616967980151959","Specialty café."],
+ ["cafe","Noon Specialty Coffee","مقهى نوون",4.5,3314,"Specialty café","2322022515324311525","Specialty coffee with a large following."],
+ ["cafe","44x Coffee","44x كوفي",4.4,1612,"Café","17602225913252390359","Specialty coffee near King Fahad Central Park."],
+ ["trip","Battle of Badr site","موقع غزوة بدر",4.9,1791,"Historical place","11046553732180094308","Battlefield and martyrs' cemetery of Badr (2 AH), about 150 km south-west of Madinah."],
+ ["trip","Khaybar Fort","قلعة خيبر",4.4,925,"Historical place","10411120328873516816","Fortress ruins and old town of Khaybar, about 170 km north of Madinah."]
+];
+const score=p=>(p[3]*p[4]+4.3*500)/(p[4]+500);
+const fmt=n=>n.toLocaleString("en-US");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CU=[
+ ["mixed","Popular mixed menus"],["pak","Pakistani & Indian"],["saudi","Saudi & Hijazi"],["rice","Mandi, kabsa & bukhari"],
+ ["yemeni","Yemeni"],["turkish","Turkish"],["levant","Lebanese & Levantine"],["grill","Arabic grills"],["egypt","Egyptian"],
+ ["bfast","Breakfast: foul & mutabbaq"],["sea","Seafood"],["steak","Steak & American grill"],["burger","Burgers"],["shawarma","Shawarma"],
+ ["italian","Italian & pizza"],["chinese","Chinese"],["indo","Indonesian & Malaysian"],["japan","Japanese & sushi"],["dessert","Desserts & kunafa"]
+];
+const cid=p=>p[6].startsWith("0x")?BigInt(p[6]).toString():p[6];
+const link=p=>"https://maps.google.com/?cid="+cid(p);
+const stars=r=>`<span class="st" aria-hidden="true">★★★★★<i style="width:${r/5*100}%">★★★★★</i></span>`;
+const top1=arr=>arr.slice().sort((a,b)=>score(b)-score(a))[0];
+const best={},cbest={};
+for(const [k] of C)best[k]=top1(P.filter(p=>p[0]===k));
+for(const [k] of CU)cbest[k]=top1(P.filter(p=>p[8]===k));
+const name=k=>C.find(c=>c[0]===k)[1];
+const cname=k=>(CU.find(c=>c[0]===k)||["",""])[1];
+const tile=(l,p)=>`<a class="tp" href="${link(p)}" target="_blank" rel="noopener"><small>${esc(l)}</small><strong>${esc(p[1])}</strong><em>★ ${p[3]} · ${fmt(p[4])} reviews</em></a>`;
+
+document.getElementById("more").textContent=P.length-2;
+document.getElementById("ncu").textContent=CU.length-1;
+document.getElementById("figs").innerHTML=[[P.length,"places checked"],[P.filter(p=>p[0]==="food").length,"restaurants"],[fmt(P.reduce((s,p)=>s+p[4],0)),"Google reviews behind them"]].map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join("");
+document.getElementById("tops").innerHTML=C.map(([k,l])=>tile(l,best[k])).join("");
+document.getElementById("ctops").innerHTML=CU.filter(([k])=>k!=="mixed").map(([k,l])=>tile(l,cbest[k])).join("");
+
+let cat="all";
+const chips=document.getElementById("chips");
+chips.innerHTML=[["all","All"],...C].map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k==="all"}">${esc(l)}</button>`).join("");
+const q=document.getElementById("q"),sortEl=document.getElementById("sort"),out=document.getElementById("out");
+function rows(){
+ const s=q.value.trim().toLowerCase(),by=sortEl.value;
+ const f=P.filter(p=>(cat==="all"||p[0]===cat)&&(!s||(p[1]+" "+p[2]+" "+p[5]+" "+p[7]+" "+cname(p[8])).toLowerCase().includes(s)));
+ const key={score,rating:p=>p[3]*1e7+p[4],reviews:p=>p[4]}[by];
+ return f.sort((a,b)=>key(b)-key(a));
+}
+function card(p,top,lab){
+ return `<article class="pl${top?" top":""}"><h3>${esc(p[1])}</h3>${p[2]?`<div class="ar" lang="ar">${esc(p[2])}</div>`:""}<div class="rt"><b>${p[3]}</b>${stars(p[3])}<span>${fmt(p[4])} reviews</span>${top?`<span class="badge">${lab}</span>`:""}</div><div class="tag">${esc(p[5])}</div>${p[7]?`<p>${esc(p[7])}</p>`:""}<a class="go" href="${link(p)}" target="_blank" rel="noopener">Open in Google Maps</a></article>`;
+}
+function draw(){
+ const f=rows();
+ const html=C.filter(([k])=>cat==="all"||k===cat).map(([k,l])=>{
+  const items=f.filter(p=>p[0]===k);if(!items.length)return "";
+  const head=`<h2>${esc(l)} <span>${items.length} place${items.length>1?"s":""}</span></h2>`;
+  if(k!=="food")return `<section class="cat" id="${k}">${head}<div class="list">${items.map(p=>card(p,best[k]===p,"Top pick")).join("")}</div></section>`;
+  const groups=CU.map(([ck,cl])=>[ck,cl,items.filter(p=>p[8]===ck)]).filter(g=>g[2].length);
+  return `<section class="cat" id="${k}">${head}<nav class="cuis" aria-label="Jump to a cuisine">${groups.map(([ck,cl])=>`<a href="#cu-${ck}">${esc(cl)}</a>`).join("")}</nav>${groups.map(([ck,cl,g])=>`<h3 class="cu" id="cu-${ck}">${esc(cl)} <span>${g.length}</span></h3><div class="list">${g.map(p=>card(p,ck!=="mixed"&&cbest[ck]===p,"Top in cuisine")).join("")}</div>`).join("")}</section>`}).join("");
+ out.innerHTML=html||'<p class="empty">No places match that search.</p>';
+}
+chips.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.k;for(const x of chips.children)x.setAttribute("aria-pressed",x===b);draw();});
+q.addEventListener("input",draw);
+sortEl.addEventListener("change",draw);
+addEventListener("claude:export",e=>e.detail.setRows("#out",P.slice().sort((a,b)=>C.findIndex(c=>c[0]===a[0])-C.findIndex(c=>c[0]===b[0])||score(b)-score(a)).map(p=>({"Category":name(p[0]),"Cuisine":cname(p[8]),"Place":p[1],"Arabic name":p[2],"Rating":p[3],"Reviews":p[4],"Type":p[5],"Top pick":best[p[0]]===p?"Yes":"","Note":p[7],"Google Maps":link(p)}))));
+draw();
+}
+</script>
+</body>
+</html>

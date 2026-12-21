@@ -1,0 +1,19 @@
+{
+  "name": "وجهتك — Wjhatk",
+  "short_name": "وجهتك",
+  "description": "خطة رحلتك في المدينة المنورة حول أوقات الصلاة | Your Madinah trip plan around prayer times",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8f6ef",
+  "theme_color": "#f8f6ef",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

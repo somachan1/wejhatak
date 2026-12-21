@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f6ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<title>وجهتك</title>
+<meta name="claude:search" content="A phone-first day planner app for visitors to Al-Madinah, in Arabic and English. Visitors answer seven short questions one screen at a time (weekday or Friday and from-to hours, stay direction with bus or car, interests, budget, meals and cuisines, an optional tour guide) and get an editable plan for that day, built around calculated prayer times, opening hours and real bus routes. Also includes a visitor survey and a student entrepreneurship project file. Like a travel itinerary app.">
+</head>
+<body data-title="survT">
+<div class="app">
+  <header class="top">
+    <button class="icon" id="backBtn" aria-label="Back"></button>
+    <div class="ttl"><span data-t="survT"></span><div class="stepno" id="stepno"></div></div>
+    <button class="icon" id="langBtn" onclick="toggleLang()" aria-label="Language">EN</button>
+  </header>
+  <div class="progress"><i id="bar"></i></div>
+  <main class="screen" id="screen"></main>
+  <footer class="bottom" id="bottom"></footer>
+</div>
+<script src="js/common.js"></script>
+<script src="js/survey.js"></script>
+</body>
+</html>

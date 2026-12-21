@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f6ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="وجهتك">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+<title>وجهتك</title>
+<meta name="claude:search" content="A phone-first day planner app for visitors to Al-Madinah, in Arabic and English. Visitors answer seven short questions one screen at a time (weekday or Friday and from-to hours, stay direction with bus or car, interests, budget, meals and cuisines, an optional tour guide) and get an editable plan for that day, built around calculated prayer times, opening hours and real bus routes. Also includes a visitor survey and a student entrepreneurship project file. Like a travel itinerary app.">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brandmark" style="flex:1">وجهتك<small>WJHATK · MADINAH</small></div>
+    <button class="icon" id="langBtn" onclick="toggleLang()" aria-label="Language">EN</button>
+  </header>
+  <main class="screen">
+    <div class="hero">
+      <svg viewBox="0 0 500 300" aria-hidden="true"><g fill="#e8cb8b"><path d="M0 270H500V300H0zM65 270V150H85V270M60 150L75 115L90 150M410 270V110H430V270M405 110L420 65L435 110M125 270V205H375V270M170 205Q250 65 330 205Z"/></g><circle cx="355" cy="60" r="30" fill="#e8cb8b"/></svg>
+      <div class="eyebrow" data-t="tagline"></div>
+      <h1 data-t="hi"></h1>
+      <p data-t="homeSub"></p>
+    </div>
+    <nav class="tiles">
+      <a class="tile main" href="plan.html#s0" onclick="resetFlow()"><span class="ico">✦</span><span class="txt"><b data-t="newTrip"></b><small data-t="newTripH"></small></span></a>
+      <a class="tile" href="trip.html"><span class="ico">🗓</span><span class="txt"><b data-t="myTrip"></b><small id="tripSub"></small></span><span class="go">›</span></a>
+      <a class="tile" href="guide.html"><span class="ico">📍</span><span class="txt"><b><span class="l-ar">دليل الأماكن</span><span class="l-en">Places guide</span></b><small><span class="l-ar">مطاعم ومقاهٍ ومعالم في كل حي</span><span class="l-en">Restaurants, cafés and sights in every area</span></small></span><span class="go">›</span></a>
+      <a class="tile" href="survey.html"><span class="ico">💬</span><span class="txt"><b data-t="surveyT"></b><small data-t="surveyH"></small></span><span class="go">›</span></a>
+      <a class="tile" href="project.html"><span class="ico">📘</span><span class="txt"><b data-t="projectT"></b><small data-t="projectH"></small></span><span class="go">›</span></a>
+    </nav>
+  </main>
+</div>
+<script src="js/common.js"></script>
+<script src="js/buses.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/places.js"></script>
+<script>
+function resetFlow(){ ls.del('wjhatkStep') }
+function render(){
+  $('#tripSub').textContent = PLAN && PLAN.s
+    ? T('dayTypes')[PLAN.s.dayType || 'wd']+' · '+spanTxt(PLAN.s)
+    : T('myTripNone');
+  $$('.go').forEach(g => g.textContent = lang === 'ar' ? '‹' : '›');
+}
+boot();
+</script>
+</body>
+</html>

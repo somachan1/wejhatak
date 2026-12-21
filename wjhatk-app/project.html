@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f6ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<title>وجهتك</title>
+<meta name="claude:search" content="A phone-first day planner app for visitors to Al-Madinah, in Arabic and English. Visitors answer seven short questions one screen at a time (weekday or Friday and from-to hours, stay direction with bus or car, interests, budget, meals and cuisines, an optional tour guide) and get an editable plan for that day, built around calculated prayer times, opening hours and real bus routes. Also includes a visitor survey and a student entrepreneurship project file. Like a travel itinerary app.">
+</head>
+<body data-title="projT">
+<div class="app">
+  <header class="top">
+    <button class="icon" id="backBtn" aria-label="Back"></button>
+    <div class="ttl"><span data-t="projT"></span><div class="stepno" id="stepno"></div></div>
+    <button class="icon" id="langBtn" onclick="toggleLang()" aria-label="Language">EN</button>
+  </header>
+  <main class="screen" id="screen">
+    <div id="menu"></div>
+    <div id="doc" class="doc">
+
+<section>
+  <h2><span class="l-ar">الفكرة والمشكلة والحل</span><span class="l-en">Idea, problem and solution</span></h2>
+  <p class="l-ar">يواجه بعض زوار المدينة صعوبة في ترتيب يومهم وفق اهتماماتهم وأوقات الصلاة وساعات عمل الأماكن والتنقل. وجهتك تطبيق ويب للجوال يسأل الزائر سبعة أسئلة قصيرة، سؤالاً في كل شاشة:</p>
+  <p class="l-en">Some visitors to Madinah find it hard to organise their day around their interests, prayer times, opening hours and transport. Wjhatk is a mobile web app that asks seven short questions, one per screen:</p>
+  <ol class="l-ar"><li>يوم عادي أم يوم جمعة، ومن أي ساعة إلى أي ساعة.</li><li>جهة السكن (الوسط، شمال، شرق، جنوب، غرب)، وهل يستخدم حافلات المدينة أم سيارة.</li><li>الاهتمامات من سبعة أنواع: المسجد النبوي والروضة، المساجد والمعالم النبوية، الغزوات والسيرة، المتاحف والتراث، الأكل والتمور، التسوق، الحدائق.</li><li>الميزانية.</li><li>الوجبات التي يريدها والمطابخ التي يحبها، ومنها الأكل المحلي.</li><li>هل يريد مرشداً سياحياً، ويقترح عليه مرشدين.</li><li>مراجعة الاختيارات.</li></ol>
+  <ol class="l-en"><li>A weekday or a Friday, and from what hour to what hour.</li><li>Where they stay (Centre, North, East, South, West), and whether they use city buses or a car.</li><li>Their interests, from seven types: Masjid an-Nabawi and the Rawdah, mosques and Prophet's sites, battles and seerah, museums and heritage, food and dates, shopping, parks.</li><li>Budget.</li><li>Which meals to include and the cuisines they like, including local food.</li><li>Whether they want a tour guide; the app suggests guides.</li><li>A review of the choices.</li></ol>
+  <p class="l-ar">ثم يختار التطبيق الأماكن بنفسه بتوازن بين الاهتمامات، ويبني خطة اليوم بالساعة حول أوقات الصلاة المحسوبة (في المسجد النبوي إن كان قريباً منه، وإلا في أقرب مسجد تاريخي) وساعات عمل كل مكان، مع خطوط الحافلات الحقيقية أو مدة السيارة والتكلفة للشخص. ويعدّلها الزائر بلمسة: بديل، حذف، إضافة، ويحفظها كصورة.</p>
+  <p class="l-en">The app then picks the places itself, balanced across the interests, and builds an hour-by-hour plan around calculated prayer times (at Masjid an-Nabawi when nearby, otherwise the nearest historic mosque) and each place's opening hours, with real bus routes or driving time and a cost per person. The visitor edits it with a tap (swap, remove, add) and can save it as an image.</p>
+  <div class="cards">
+    <div class="card"><h3><span class="l-ar">المستفيد</span><span class="l-en">Beneficiary</span></h3><span class="l-ar">المعتمرون والزوار والعائلات، خصوصاً من يزور المدينة لأول مرة.</span><span class="l-en">Pilgrims, visitors and families, especially first-time visitors.</span></div>
+    <div class="card"><h3><span class="l-ar">الحاجة المحلية</span><span class="l-en">Local need</span></h3><span class="l-ar">ترتيب الزيارات حول الصلوات والحر والمسافات في وقت إقامة قصير.</span><span class="l-en">Fitting visits around prayers, heat and distances during a short stay.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="l-ar">كيف تطورت الفكرة</span><span class="l-en">How the idea evolved</span></h2>
+  <table>
+    <tr><th><span class="l-ar">الجانب</span><span class="l-en">Aspect</span></th><th><span class="l-ar">الفكرة الأولية</span><span class="l-en">Initial proposal</span></th><th><span class="l-ar">النموذج الحالي</span><span class="l-en">Current prototype</span></th></tr>
+    <tr><td><span class="l-ar">الشكل</span><span class="l-en">Form</span></td><td><span class="l-ar">موقع إلكتروني</span><span class="l-en">Website</span></td><td><span class="l-ar">تطبيق ويب للجوال قابل للتثبيت ويعمل دون إنترنت</span><span class="l-en">Installable mobile web app that works offline</span></td></tr>
+    <tr><td><span class="l-ar">المدخلات</span><span class="l-en">Input</span></td><td><span class="l-ar">جو الزيارة وعدد الأيام</span><span class="l-en">Trip mood and number of days</span></td><td><span class="l-ar">يوم واحد: عادي أو جمعة، من–إلى، جهة السكن، الاهتمامات، الميزانية والوجبات، مرشد اختياري</span><span class="l-en">One day: weekday or Friday, from–to hours, stay direction, interests, budget and meals, optional guide</span></td></tr>
+    <tr><td><span class="l-ar">اختيار الأماكن</span><span class="l-en">Choosing places</span></td><td><span class="l-ar">قائمة ثابتة</span><span class="l-en">Fixed list</span></td><td><span class="l-ar">يختارها التطبيق بتوازن بين الاهتمامات، مع «أفكار أخرى» لما لم يتسع له اليوم</span><span class="l-en">The app picks them, balanced across interests, with "more ideas" for what did not fit</span></td></tr>
+    <tr><td><span class="l-ar">أوقات الصلاة والعمل</span><span class="l-en">Prayer & opening times</span></td><td><span class="l-ar">هدف مذكور</span><span class="l-en">Stated goal</span></td><td><span class="l-ar">صلوات محسوبة (أم القرى) مع الجمعة، وساعات عمل خاصة بيوم الجمعة</span><span class="l-en">Calculated prayers (Umm al-Qura) incl. Jumu'ah, and separate Friday opening hours</span></td></tr>
+    <tr><td><span class="l-ar">التنقل</span><span class="l-en">Getting around</span></td><td><span class="l-ar">هدف مذكور</span><span class="l-en">Stated goal</span></td><td><span class="l-ar">خطوط حافلات المدينة الحقيقية وأقرب محطة، أو سيارة، أو تاكسي، مع المشي للأماكن القريبة</span><span class="l-en">Real Madinah bus routes and nearest stop, or car, or taxi, with walking for nearby places</span></td></tr>
+    <tr><td><span class="l-ar">المرشد السياحي</span><span class="l-en">Tour guide</span></td><td><span class="l-ar">منافس</span><span class="l-en">A competitor</span></td><td><span class="l-ar">خيار داخل التطبيق: يقترح مرشدين بلغاتهم وتخصصهم وسعرهم (أسماء تجريبية حالياً)</span><span class="l-en">An option in the app: suggests guides with languages, specialty and price (sample names for now)</span></td></tr>
+    <tr><td><span class="l-ar">التعديل</span><span class="l-en">Editing</span></td><td><span class="l-ar">محادثة مع الذكاء الاصطناعي</span><span class="l-en">Chat with AI</span></td><td><span class="l-ar">لمسات: بديل، حذف، إضافة</span><span class="l-en">Taps: swap, remove, add</span></td></tr>
+    <tr><td><span class="l-ar">الزحام والذكاء الاصطناعي</span><span class="l-en">Crowds & AI</span></td><td><span class="l-ar">جزء أساسي</span><span class="l-en">Core</span></td><td><span class="l-ar">لم يُنفذ بعد؛ المحرك قواعد محلية</span><span class="l-en">Not built yet; rule-based engine</span></td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="l-ar">السوق والمنافسة</span><span class="l-en">Market and competition</span></h2>
+  <table>
+    <tr><th><span class="l-ar">البديل</span><span class="l-en">Alternative</span></th><th><span class="l-ar">قوته</span><span class="l-en">Strength</span></th><th><span class="l-ar">الفجوة</span><span class="l-en">Gap we fill</span></th></tr>
+    <tr><td>Google Maps</td><td><span class="l-ar">البحث والملاحة</span><span class="l-en">Search, navigation</span></td><td><span class="l-ar">لا يبني يوماً كاملاً حول الصلاة</span><span class="l-en">No full day plan around prayers</span></td></tr>
+    <tr><td><span class="l-ar">الذكاء الاصطناعي العام</span><span class="l-en">General AI chatbots</span></td><td><span class="l-ar">مرن ومحادثة</span><span class="l-en">Flexible, conversational</span></td><td><span class="l-ar">بلا قاعدة بيانات محلية موثقة</span><span class="l-en">No verified local data</span></td></tr>
+    <tr><td><span class="l-ar">المرشدون</span><span class="l-en">Tour guides</span></td><td><span class="l-ar">خبرة محلية</span><span class="l-en">Local expertise</span></td><td><span class="l-ar">يصعب إيجادهم ومقارنتهم؛ نحن نعرضهم داخل الخطة فيصبحون شركاء لا منافسين</span><span class="l-en">Hard to find and compare; we list them inside the plan, so they become partners, not rivals</span></td></tr>
+  </table>
+  <p style="margin-top:12px" class="l-ar">تقديرات أولية من دراسة الجدوى: TAM أكثر من 18 مليون زائر سنوياً، SAM نحو 6.5 مليون زائر مستقل، SOM في السنة الأولى نحو 33,600 مستخدم. تقديرات تحتاج تحققاً، ولا توجد نتائج ميدانية بعد.</p>
+  <p style="margin-top:12px" class="l-en">Preliminary estimates from the feasibility study: TAM 18M+ visitors a year, SAM about 6.5M independent visitors, SOM in year one about 33,600 users. They still need validation; there are no field results yet.</p>
+</section>
+
+<section>
+  <h2><span class="l-ar">نموذج العمل التجاري</span><span class="l-en">Business Model Canvas</span></h2>
+  <table>
+    <tr><td><b class="l-ar">القيمة المقترحة</b><b class="l-en">Value proposition</b></td><td><span class="l-ar">خطة يوم فورية مخصصة حول أوقات الصلاة وساعات العمل، بالحافلة أو السيارة، مع مرشد اختياري</span><span class="l-en">An instant personal day plan around prayer and opening times, by bus or car, with an optional guide</span></td></tr>
+    <tr><td><b class="l-ar">شرائح العملاء</b><b class="l-en">Customers</b></td><td><span class="l-ar">الزوار والمعتمرون والعائلات والفنادق وشركات العمرة</span><span class="l-en">Visitors, pilgrims, families, hotels, Umrah firms</span></td></tr>
+    <tr><td><b class="l-ar">القنوات</b><b class="l-en">Channels</b></td><td><span class="l-ar">التطبيق، سناب شات، تيك توك، رموز QR في الفنادق</span><span class="l-en">The app, Snapchat, TikTok, hotel QR codes</span></td></tr>
+    <tr><td><b class="l-ar">العلاقات</b><b class="l-en">Relationships</b></td><td><span class="l-ar">خدمة ذاتية وتقييمات ومحادثة مستقبلاً</span><span class="l-en">Self-service, ratings, chat later</span></td></tr>
+    <tr><td><b class="l-ar">الإيرادات</b><b class="l-en">Revenue</b></td><td><span class="l-ar">اشتراكات الشركاء، عقود الفنادق، عمولة على حجز المرشدين، باقة اختيارية للأفراد</span><span class="l-en">Partner listings, hotel contracts, a commission on guide bookings, optional premium</span></td></tr>
+    <tr><td><b class="l-ar">الموارد</b><b class="l-en">Resources</b></td><td><span class="l-ar">قاعدة بيانات الأماكن وساعات عملها، خطوط الحافلات، شبكة المرشدين، منصة تقنية</span><span class="l-en">Places and opening-hours database, bus routes, guide network, tech platform</span></td></tr>
+    <tr><td><b class="l-ar">الأنشطة</b><b class="l-en">Activities</b></td><td><span class="l-ar">جمع البيانات والتحقق منها والتطوير والتسويق</span><span class="l-en">Collect and verify data, develop, market</span></td></tr>
+    <tr><td><b class="l-ar">الشركاء</b><b class="l-en">Partners</b></td><td><span class="l-ar">فنادق، مرشدون سياحيون مرخّصون، مطاعم ومقاهٍ، حافلات المدينة</span><span class="l-en">Hotels, licensed tour guides, restaurants and cafés, Madinah Bus</span></td></tr>
+    <tr><td><b class="l-ar">التكاليف</b><b class="l-en">Costs</b></td><td><span class="l-ar">استضافة وذكاء اصطناعي وتسويق وتحديث بيانات</span><span class="l-en">Hosting, AI, marketing, data updates</span></td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="l-ar">خطة التحقق بالاستبيان</span><span class="l-en">Survey validation plan</span></h2>
+  <p class="l-ar">عينة استكشافية من 30–50 زائراً، دون أسماء أو بيانات حساسة، مع 2–3 مقابلات قصيرة. معيار النجاح المقترح: 60% على الأقل يرغبون في التجربة؛ وهذا لا يثبت الطلب التجاري.</p>
+  <p class="l-en">An exploratory sample of 30–50 visitors, collecting no names or sensitive data, plus 2–3 short interviews. Proposed success criterion: at least 60% would try it. This does not prove commercial demand.</p>
+  <a class="primary" href="survey.html"><span class="l-ar">افتح الاستبيان</span><span class="l-en">Open the survey</span></a>
+</section>
+
+<section>
+  <h2><span class="l-ar">التنفيذ والتكاليف</span><span class="l-en">Implementation and costs</span></h2>
+  <table>
+    <tr><th><span class="l-ar">المرحلة</span><span class="l-en">Phase</span></th><th><span class="l-ar">المدة</span><span class="l-en">Timing</span></th></tr>
+    <tr><td><span class="l-ar">استبيان ومقابلات وتوثيق 80 مكاناً</span><span class="l-en">Survey, interviews, verify 80 places</span></td><td><span class="l-ar">أسبوع 1–2</span><span class="l-en">Weeks 1–2</span></td></tr>
+    <tr><td><span class="l-ar">تطوير النموذج وربط الذكاء الاصطناعي</span><span class="l-en">Develop prototype, connect AI</span></td><td><span class="l-ar">أسبوع 3–4</span><span class="l-en">Weeks 3–4</span></td></tr>
+    <tr><td><span class="l-ar">اختبار ميداني وإطلاق محدود</span><span class="l-en">Field test, limited launch</span></td><td><span class="l-ar">أسبوع 5–6</span><span class="l-en">Weeks 5–6</span></td></tr>
+  </table>
+  <p style="margin-top:12px" class="l-ar">رأس مال تأسيسي تقديري 9,500 ريال (سجل 500، برمجة 4,500، بيانات 1,500، هوية 1,000، نطاق ودفع 500، احتياطي 1,500)، ومصاريف تشغيلية نحو 4,000 ريال شهرياً.</p>
+  <p style="margin-top:12px" class="l-en">Estimated startup capital SAR 9,500 (registration 500, development 4,500, data 1,500, branding 1,000, domain and payments 500, reserve 1,500); operating costs about SAR 4,000 a month.</p>
+</section>
+
+<section>
+  <h2><span class="l-ar">المخاطر</span><span class="l-en">Risks</span></h2>
+  <div class="cards">
+    <div class="card"><h3><span class="l-ar">الطلب</span><span class="l-en">Demand</span></h3><span class="l-ar">قد يكتفي الزوار بالبحث العشوائي. نختبر بالاستبيان قبل الاستثمار.</span><span class="l-en">Visitors may stick to random searching. We test with the survey before investing.</span></div>
+    <div class="card"><h3><span class="l-ar">الدفع</span><span class="l-en">Paying</span></h3><span class="l-ar">قد لا يدفع الأفراد. نعتمد على اشتراكات الشركاء والفنادق.</span><span class="l-en">Individuals may not pay. We rely on partner and hotel subscriptions.</span></div>
+    <div class="card"><h3><span class="l-ar">دقة البيانات</span><span class="l-en">Data accuracy</span></h3><span class="l-ar">تتغير أوقات العمل. مشرف محتوى يحدّث البيانات شهرياً.</span><span class="l-en">Opening hours change. A content lead updates data monthly.</span></div>
+    <div class="card"><h3><span class="l-ar">جودة المرشدين</span><span class="l-en">Guide quality</span></h3><span class="l-ar">مرشد سيئ يضر بسمعة التطبيق. نقبل المرشدين المرخّصين فقط، مع تقييمات الزوار.</span><span class="l-en">A bad guide hurts the app's name. We list licensed guides only, with visitor ratings.</span></div>
+    <div class="card"><h3><span class="l-ar">المواسم</span><span class="l-en">Seasonality</span></h3><span class="l-ar">يتغير عدد الزوار بين المواسم. نوجّه التسويق للسياح المحليين خارج المواسم.</span><span class="l-en">Visitor numbers vary by season. Off-season marketing targets local tourists.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="l-ar">تحليل SWOT</span><span class="l-en">SWOT analysis</span></h2>
+  <div class="cards">
+    <div class="card"><h3><span class="l-ar">القوة</span><span class="l-en">Strengths</span></h3><span class="l-ar">تخصص محلي، جدول حول الصلاة وساعات العمل، خطوط حافلات حقيقية، سبعة أسئلة فقط على الجوال.</span><span class="l-en">Local focus, plans around prayers and opening hours, real bus routes, only seven questions on a phone.</span></div>
+    <div class="card"><h3><span class="l-ar">الضعف</span><span class="l-en">Weaknesses</span></h3><span class="l-ar">بيانات تقريبية تحتاج تحديثاً، المرشدون تجريبيون بعد، ولا ذكاء اصطناعي.</span><span class="l-en">Approximate data needs updating; guides are samples so far; no AI yet.</span></div>
+    <div class="card"><h3><span class="l-ar">الفرص</span><span class="l-en">Opportunities</span></h3><span class="l-ar">شراكات الفنادق وشركات العمرة والمرشدين، ونمو الزوار ضمن رؤية 2030.</span><span class="l-en">Hotel, Umrah firm and guide partnerships; visitor growth under Vision 2030.</span></div>
+    <div class="card"><h3><span class="l-ar">التهديدات</span><span class="l-en">Threats</span></h3><span class="l-ar">البدائل المجانية وضعف الاستعداد للدفع.</span><span class="l-en">Free alternatives, low willingness to pay.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="l-ar">السيناريو المالي</span><span class="l-en">Financial scenario</span></h2>
+  <p class="hint l-ar">سيناريو شهري افتراضي لتوضيح نقطة التعادل، وليس توقعاً مثبتاً.</p><p class="hint l-en">A hypothetical monthly scenario to show break-even, not a proven forecast.</p>
+  <div class="row2">
+    <label class="field"><span><span class="l-ar">التكاليف الشهرية</span><span class="l-en">Monthly costs</span></span><input id="cost" type="number" inputmode="numeric" min="0" value="4000" oninput="calc()"></label>
+    <label class="field"><span><span class="l-ar">دخل الشراكات</span><span class="l-en">Partner income</span></span><input id="partners" type="number" inputmode="numeric" min="0" value="5700" oninput="calc()"></label>
+    <label class="field"><span><span class="l-ar">سعر الباقة</span><span class="l-en">Package price</span></span><input id="price" type="number" inputmode="numeric" min="0" value="15" oninput="calc()"></label>
+    <label class="field"><span><span class="l-ar">الباقات شهرياً</span><span class="l-en">Packages / month</span></span><input id="sales" type="number" inputmode="numeric" min="0" value="140" oninput="calc()"></label>
+  </div>
+  <div class="card finout" id="finance"></div>
+  <p class="hint l-ar" style="margin-top:8px">الافتراضي من دراسة الجدوى: 12 منشأة × 350 + فندقان × 750 ريال. جرّب سيناريو متحفظاً: 3 منشآت = 1,050.</p>
+  <p class="hint l-en" style="margin-top:8px">Defaults from the feasibility study: 12 venues × 350 + 2 hotels × 750 SAR. Try a cautious case: 3 venues = 1,050.</p>
+</section>
+
+<section>
+  <h2><span class="l-ar">اختبار الجدوى الريادية</span><span class="l-en">Desirability, feasibility, viability</span></h2>
+  <div class="cards">
+    <div class="card"><h3>Desirability</h3><span class="l-ar">هل يحتاج الزائر الخدمة؟ نختبر بالاستبيان والمقابلات.</span><span class="l-en">Do visitors need it? Tested with the survey and interviews.</span></div>
+    <div class="card"><h3>Feasibility</h3><span class="l-ar">النموذج يثبت بناء يوم كامل حول الصلاة وساعات العمل وخطوط الحافلات على الجوال؛ البيانات الحية والمرشدون الحقيقيون لم يُختبروا.</span><span class="l-en">The prototype shows a full day can be built around prayers, opening hours and bus routes on a phone; live data and real guides are untested.</span></div>
+    <div class="card"><h3>Viability</h3><span class="l-ar">هل تحقق دخلاً؟ نختبر الاستعداد للدفع والشراكات.</span><span class="l-en">Can it earn money? We test willingness to pay and partnerships.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="l-ar">التقدم والخطوات القادمة</span><span class="l-en">Progress and next steps</span></h2>
+  <div class="cards">
+    <div class="card"><h3><span class="l-ar">تم ✓</span><span class="l-en">Done ✓</span></h3><span class="l-ar">الفكرة، نموذج العمل، المخاطر، دراسة الجدوى، تطبيق جوال يبني خطة اليوم ويعدّلها، ساعات الجمعة، خطوط الحافلات، خطوة المرشد، استبيان.</span><span class="l-en">Idea, business model, risks, feasibility study, a phone app that builds and edits a day plan, Friday hours, bus routes, a guide step, survey.</span></div>
+    <div class="card"><h3><span class="l-ar">قيد التحقق</span><span class="l-en">Being validated</span></h3><span class="l-ar">الاستبيان الميداني، المقابلات، دقة مواقع وأوقات الأماكن، هل يريد الزوار مرشداً وبأي سعر.</span><span class="l-en">Field survey, interviews, accuracy of place locations and hours, whether visitors want a guide and at what price.</span></div>
+    <div class="card"><h3><span class="l-ar">لاحقاً</span><span class="l-en">Later</span></h3><span class="l-ar">مرشدون حقيقيون وحجزهم، الذكاء الاصطناعي، بيانات الزحام، الشراكات، الإطلاق.</span><span class="l-en">Real guides and booking, AI, crowd data, partnerships, launch.</span></div>
+  </div>
+  <p class="notice l-ar">الأساس: دراسة مشروع ريادة الأعمال ودراسة الجدوى المقدمتان من الفريق. لا توجد نتائج ميدانية مثبتة حتى الآن.</p>
+  <p class="notice l-en">Based on the team's entrepreneurship project study and feasibility study. No validated field results yet.</p>
+</section>
+
+    </div>
+  </main>
+  <footer class="bottom" id="bottom"></footer>
+</div>
+<div id="printall"></div>
+<script src="js/common.js"></script>
+<script src="js/project.js"></script>
+</body>
+</html>

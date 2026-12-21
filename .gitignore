@@ -1,0 +1,7 @@
+# Claude Code settings for this computer
+.claude/
+
+# system files
+Thumbs.db
+desktop.ini
+.DS_Store

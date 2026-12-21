@@ -1,0 +1,335 @@
+/* وجهتك — بيانات الأماكن وأوقات الصلاة ومحرك الجدولة | Wjhatk — places, prayer times, scheduler */
+
+/* ---------- الأماكن | places ----------
+   الإحداثيات وأوقات العمل تقريبية؛ يجب على الفريق التحقق منها.
+   Coordinates and opening hours are approximate; the team must verify them.
+   id, category, Arabic name, English name, lat, lng, minutes, best slot (m morning / a afternoon / e evening / x any),
+   opens, closes (hour), cost per person SAR (-1 = check fees), price level 0-3, walking (l/m/h), priority, note ar, note en, map query */
+const PL = [
+['nabawi','haram','المسجد النبوي والروضة الشريفة','Masjid an-Nabawi & the Rawdah',24.4672,39.6112,90,'x',0,24,0,0,'l',4,'زيارة الروضة تحتاج حجز موعد عبر تطبيق نسك','A Rawdah visit needs a booking in the Nusuk app'],
+['quba','mosques','مسجد قباء','Quba Mosque',24.4393,39.6173,45,'m',5,23,0,0,'l',3,'أول مسجد في الإسلام','The first mosque in Islam'],
+['qiblatain','mosques','مسجد القبلتين','Masjid al-Qiblatain',24.4844,39.5788,30,'x',5,23,0,0,'l',2,'',''],
+['uhud','battle','جبل أحد ومقبرة شهداء أحد','Mount Uhud & the Uhud Martyrs\' Cemetery',24.5025,39.6131,60,'m',6,18,0,0,'m',3,'الأفضل صباحاً لتجنب الحر','Best in the morning to avoid the heat'],
+['rumat','battle','جبل الرماة','Jabal al-Rumat (Archers\' Hill)',24.5007,39.6119,30,'m',6,17,0,0,'h',0,'صعود تل قصير','Short hill climb'],
+['sab3','mosques','المساجد السبعة (غزوة الخندق)','The Seven Mosques (Battle of the Trench)',24.4767,39.5962,40,'x',6,22,0,0,'m',1,'',''],
+['ghamama','mosques','مسجد الغمامة','Masjid al-Ghamama',24.4654,39.6084,20,'x',6,22,0,0,'l',0,'',''],
+['jumuah','mosques','مسجد الجمعة','Masjid al-Jumu\'ah',24.4545,39.6121,20,'x',5,23,0,0,'l',0,'',''],
+['saqifa','mosques','سقيفة بني ساعدة','Saqifat Bani Sa\'ida',24.4695,39.6098,20,'x',7,22,0,0,'l',0,'',''],
+['seerah','battle','المتحف الدولي للسيرة النبوية','International Museum of the Prophet\'s Biography',24.4658,39.6094,75,'x',9,22,-1,1,'l',2,'',''],
+['archexh','museums','معرض عمارة المسجد النبوي','Prophet\'s Mosque Architecture Exhibition',24.4683,39.6087,45,'x',9,21,-1,0,'l',0,'',''],
+['darmadinah','museums','متحف دار المدينة','Dar Al Madinah Museum',24.4772,39.6879,60,'x',9,21,-1,1,'l',0,'',''],
+['hejaz','museums','محطة سكة حديد الحجاز التاريخية','Historic Hejaz Railway Station',24.4619,39.6009,45,'a',9,22,-1,0,'l',0,'',''],
+['quranc','museums','مجمع الملك فهد لطباعة المصحف','King Fahd Qur\'an Printing Complex',24.5149,39.5405,60,'m',8,12,-1,0,'l',1,'تحقق من مواعيد الزيارة مسبقاً','Check visiting hours in advance'],
+['datemkt','food','سوق التمور المركزي وتذوق العجوة','Central Dates Market & Ajwa tasting',24.4632,39.5825,45,'x',8,22,-1,1,'l',1,'',''],
+['datefarm','food','جولة في مزرعة تمور بالعوالي','Date farm visit in Al-Awali',24.4330,39.6330,75,'m',8,17,-1,2,'m',0,'',''],
+['sweets','food','حلويات ومشروبات مدينية (سوبيا)','Madinah sweets & drinks (sobia)',24.4685,39.6130,30,'e',17,24,15,1,'l',0,'','','sobia Madinah'],
+['qubawalk','parks','ممشى قباء','Quba Walkway',24.4450,39.6147,60,'e',16,24,0,0,'m',1,'',''],
+['kfpark','parks','حديقة الملك فهد المركزية','King Fahd Central Park',24.4200,39.6062,75,'e',16,24,0,0,'m',0,'',''],
+['aqiq','parks','وادي العقيق','Wadi al-Aqiq',24.4950,39.5750,60,'a',15,22,0,0,'m',0,'',''],
+['souq','shop','أسواق المنطقة المركزية (هدايا وعطور)','Central-area markets (gifts & perfume)',24.4660,39.6125,60,'e',9,24,-1,1,'l',0,'',''],
+['mall','shop','الراشد ميغا مول','Al Rashid Mega Mall',24.4875,39.6492,90,'e',10,24,-1,2,'l',0,'',''],
+/* more places (Google Maps locations, 21 Dec 2026) */
+['baqi','mosques','مقبرة البقيع','Al-Baqi Cemetery',24.4672,39.6135,30,'m',6,9,0,0,'l',2,'زيارة الرجال في أوقات محددة، غالباً بعد الفجر والعصر','Men may visit at set times, usually after Fajr and Asr'],
+['miqat','mosques','مسجد ذي الحليفة (ميقات أبيار علي)','Dhul Hulaifah Miqat Mosque',24.4137,39.5430,30,'x',0,24,0,0,'l',1,'ميقات من يتجه من المدينة إلى مكة','The miqat for pilgrims heading to Makkah'],
+['abubakr','mosques','مسجد أبي بكر الصديق','Masjid Abu Bakr as-Siddiq',24.4662,39.6064,15,'x',6,22,0,0,'l',0,'',''],
+['alimosque','mosques','مسجد علي بن أبي طالب','Masjid Ali ibn Abi Talib',24.4670,39.6064,15,'x',6,22,0,0,'l',0,'',''],
+['mustarah','mosques','مسجد المستراح','Masjid al-Mustarah',24.4918,39.6097,15,'x',6,22,0,0,'l',0,'',''],
+['ijabah','mosques','مسجد الإجابة','Masjid al-Ijabah',24.4719,39.6184,15,'x',6,22,0,0,'l',0,'',''],
+['anbariya','mosques','مسجد العنبرية','Al-Anbariya Mosque',24.4616,39.6017,15,'x',6,22,0,0,'l',0,'مسجد عثماني بجوار محطة سكة الحجاز','Ottoman-era mosque beside the Hejaz Railway station'],
+['ghars','mosques','بئر غرس','Ghars Well',24.4450,39.6272,30,'x',8,22,-1,0,'l',1,'',''],
+['rumah','mosques','بئر رومة (بئر عثمان)','Well of Uthman (Bir Rumah)',24.4945,39.5786,30,'m',8,17,-1,0,'m',0,'',''],
+['shuhada','battle','مسجد سيد الشهداء','Masjid Sayyid al-Shuhada',24.5033,39.6127,20,'m',5,23,0,0,'l',1,'',''],
+['banihara','battle','كهف بني حرام','Cave of Bani Haram',24.4742,39.5988,20,'m',6,18,0,0,'h',0,'يتطلب صعوداً قصيراً','Needs a short climb'],
+['sirah','battle','السيرة (قرب مسجد قباء)','AL SIRAH (near Quba Mosque)',24.4394,39.6158,60,'x',9,23,-1,1,'l',1,'',''],
+['urwa','museums','قصر عروة بن الزبير','Qasr Urwa ibn al-Zubayr',24.4504,39.5817,30,'a',8,18,0,0,'m',0,'',''],
+['safiyyah','museums','حديقة ومتحف الصافية','As Safiyyah Museum & Park',24.4636,39.6110,60,'e',9,23,-1,1,'l',2,'',''],
+['creation','museums','متحف قصة الخلق','Creation Story Museum',24.4637,39.6109,60,'x',9,23,-1,1,'l',1,'داخل حديقة الصافية','Inside As Safiyyah Museum & Park'],
+['khair','museums','متحف خير الخلق','Khair Al-Khalq Museum',24.4636,39.6110,45,'x',9,23,-1,1,'l',0,'',''],
+['qisat','museums','قصة المكان (واقع افتراضي)','Qisat Al-Makan VR experience',24.4721,39.6117,45,'x',10,24,-1,2,'l',0,'',''],
+['salman','food','مزرعة سلمان الفارسي','Salman al-Farsi Farm',24.4442,39.6316,45,'m',8,18,-1,0,'m',0,'',''],
+['castle','food','متجر تمور مزارع القلعة','Castle Farms dates shop',24.4660,39.6104,30,'x',9,23,-1,1,'l',0,'',''],
+['qissat','food','مقهى قصة حجاز','Qissat Hijaz café',24.4514,39.5816,45,'a',14,24,30,2,'l',0,'',''],
+['dabiat','food','مقهى ضبية البان','Dabiat Alban café',24.4233,39.6373,45,'a',14,24,30,2,'l',0,'',''],
+['noon','food','مقهى نوون','Noon Specialty Coffee',24.4349,39.6572,45,'a',14,24,30,2,'l',0,'',''],
+['x44','food','مقهى 44x','44x Coffee',24.4216,39.6142,45,'a',14,24,30,2,'l',0,'',''],
+['qubafront','parks','واجهة قباء','Quba Front',24.4619,39.6074,60,'e',16,24,-1,1,'l',1,'',''],
+['qubasq','parks','ساحة قباء','Qubaa Square',24.4402,39.6166,20,'e',0,24,0,0,'l',0,'',''],
+['qwpark','parks','حديقة ممشى قباء','Quba Walkway Park',24.4612,39.6077,30,'e',16,24,0,0,'l',0,'',''],
+['frame','parks','برواز المدينة','Madinah Photo Frame',24.4722,39.6113,15,'x',0,24,0,0,'l',0,'',''],
+['princepark','parks','حديقة الأمير محمد بن عبدالعزيز','Prince Mohammed bin Abdulaziz Park',24.5348,39.5953,60,'e',16,24,0,0,'m',0,'',''],
+['funday','parks','فن داي (ألعاب أطفال)','Funday (kids\' amusement centre)',24.4243,39.5217,90,'a',16,24,-1,2,'l',0,'',''],
+['majidi','shop','مركز المجيدي التجاري','Al Majidi Commercial Center',24.4713,39.6095,45,'e',9,24,-1,1,'l',0,'',''],
+['alnoor','shop','النور مول','Al Noor Mall',24.4961,39.5956,90,'e',10,24,-1,2,'l',0,'','']];
+const P = {};
+PL.forEach(r => { const [id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq] = r; P[id] = {id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq} });
+const PLACES = PL.map(r => P[r[0]]);
+/* ساعات خاصة بأيام معينة (تقريبية، يجب التحقق منها) | day-specific hours (approximate, verify)
+   day: 5 = Friday. [opens, closes] or null = closed that day. Most museums, markets and malls open after Jumu'ah. */
+const DAY_HOURS = {
+  5: {seerah:[16,22], archexh:[16,21], darmadinah:[16,21], hejaz:[16,22], quranc:null, datemkt:[16,22], datefarm:[16,18],
+      souq:[16,24], mall:[16,24], safiyyah:[16,23], creation:[16,23], khair:[16,23], sirah:[16,23], qisat:[16,24], majidi:[16,24], alnoor:[16,24], qubafront:[16,24], funday:[16,24]}
+};
+const dow = c => toD(c.start).getUTCDay();
+function hoursOn(p, wd){ const h = DAY_HOURS[wd]; return h && p.id in h ? h[p.id] : [p.open, p.close] }
+const CATS = ['haram','mosques','battle','museums','food','shop','parks'], ICON = {haram:'🕌',mosques:'🧭',battle:'⛰',museums:'🏛',food:'🍯',shop:'🛍',parks:'🌳'};
+const KIDS = ['qubawalk','kfpark','mall','datefarm','hejaz','seerah','aqiq','datemkt','funday','qisat','safiyyah','creation','princepark','qubafront','alnoor','qwpark'];
+const AREA = {central:{lat:24.4680,lng:39.6110},north:{lat:24.4950,lng:39.6100},east:{lat:24.4700,lng:39.6450},south:{lat:24.4420,lng:39.6170},west:{lat:24.4820,lng:39.5800}};
+const AREA_ICON = {central:'🕌',north:'⬆',east:'➡',south:'⬇',west:'⬅'};
+const HARAM = P.nabawi;
+const MEAL = {breakfast:{low:15,mid:35,high:80}, lunch:{low:30,mid:60,high:150}, dinner:{low:25,mid:60,high:150}, coffee:{low:10,mid:25,high:45}};
+const nm = p => lang === 'ar' ? p.ar : p.en;
+const note = p => lang === 'ar' ? p.nar : p.nen;
+
+/* ---------- أوقات الصلاة | prayer times ----------
+   Umm al-Qura: Fajr 18.5°, Isha = Maghrib + 90 min (120 in Ramadan), Asr standard. Madinah, UTC+3. */
+const RAD = Math.PI/180;
+const dsin=d=>Math.sin(d*RAD), dcos=d=>Math.cos(d*RAD), dtan=d=>Math.tan(d*RAD);
+const dasin=x=>Math.asin(x)/RAD, dacos=x=>Math.acos(Math.max(-1,Math.min(1,x)))/RAD, datan2=(y,x)=>Math.atan2(y,x)/RAD, dacot=x=>Math.atan(1/x)/RAD;
+const fixA = (a,b) => { a -= b*Math.floor(a/b); return a < 0 ? a+b : a };
+function julian(y,m,d){ if (m <= 2){ y--; m += 12 } const A = Math.floor(y/100), B = 2-A+Math.floor(A/4); return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5 }
+function sunPos(jd){
+  const D = jd-2451545, g = fixA(357.529+0.98560028*D,360), q = fixA(280.459+0.98564736*D,360);
+  const Lg = fixA(q+1.915*dsin(g)+0.020*dsin(2*g),360), e = 23.439-0.00000036*D, RA = datan2(dcos(e)*dsin(Lg),dcos(Lg))/15;
+  return { decl: dasin(dsin(e)*dsin(Lg)), eqt: q/15-fixA(RA,24) };
+}
+function prayerTimes(y,m,d,ram){
+  const LAT = 24.4672, LNG = 39.6112, TZ = 3, jd = julian(y,m,d)-LNG/(15*24);
+  const mid = t => fixA(12-sunPos(jd+t).eqt,24);
+  const ang = (a,t,ccw) => { const {decl} = sunPos(jd+t), T = dacos((-dsin(a)-dsin(decl)*dsin(LAT))/(dcos(decl)*dcos(LAT)))/15; return mid(t)+(ccw?-T:T) };
+  const asr = t => { const {decl} = sunPos(jd+t); return ang(-dacot(1+dtan(Math.abs(LAT-decl))),t) };
+  let t = {fajr:5,sunrise:6,dhuhr:12,asr:13,maghrib:18};
+  for (let i = 0; i < 2; i++){ const p = {}; for (const k in t) p[k] = t[k]/24;
+    t = {fajr:ang(18.5,p.fajr,1),sunrise:ang(0.833,p.sunrise,1),dhuhr:mid(p.dhuhr),asr:asr(p.asr),maghrib:ang(0.833,p.maghrib)} }
+  const o = {}; for (const k in t) o[k] = Math.round((t[k]+TZ-LNG/15)*60);
+  o.isha = o.maghrib+(ram?120:90); return o;
+}
+function hijriMonth(dt){ try { return +new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{month:'numeric',timeZone:'UTC'}).format(dt) } catch(e){ return 0 } }
+function fmtHijri(dt){ try { return new Intl.DateTimeFormat((lang==='ar'?'ar-SA':'en')+'-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(dt) } catch(e){ return '' } }
+function fmtDate(dt,short){ return dt.toLocaleDateString(lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB', short?{weekday:'short',day:'numeric',timeZone:'UTC'}:{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}) }
+function tf(m){ m = Math.round(m); const h = Math.floor(m/60)%24, mi = ((m%60)+60)%60, pm = h >= 12; return (h%12||12)+':'+pad(mi)+' '+(lang==='ar'?(pm?'م':'ص'):(pm?'pm':'am')) }
+
+/* ---------- التنقل | travel ---------- */
+function km(a,b){ const dLat=(b.lat-a.lat)*RAD, dLng=(b.lng-a.lng)*RAD, x=Math.sin(dLat/2)**2+Math.cos(a.lat*RAD)*Math.cos(b.lat*RAD)*Math.sin(dLng/2)**2; return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))*1.3 }
+// t: the minute of the day the trip starts (used to skip bus routes that are not running then)
+function travel(c,a,b,t){ const k = km(a,b); if (k < 0.15) return {min:0,k};
+  const walkMin = k/(c.elderly?3:4.5)*60;
+  if (k <= (c.elderly?0.6:1.1)) return {min:ceil5(walkMin),mode:'walk',k};
+  // own car: drive + parking; otherwise a taxi or ride app
+  if (c.transport === 'car') return {min:ceil5(10+k/25*60),mode:'car',k};
+  // bus: a real Madinah Bus route (walk to the stop, wait, ride, walk on); walk if that is quicker; taxi if no route fits
+  if (c.transport === 'bus'){ const bt = busTrip(c,a,b,t);
+    if (bt && bt.min < walkMin) return {min:ceil5(bt.min),mode:'bus',k,bus:bt};
+    if (walkMin <= 25) return {min:ceil5(walkMin),mode:'walk',k};
+    return {min:ceil5(10+k/25*60),mode:'taxi',k,noBus:true} }
+  return {min:ceil5(10+k/25*60),mode:'taxi',k} }
+
+/* ---------- حافلات المدينة | Madinah Bus trips ----------
+   Uses BUS_STOPS and BUS_ROUTES from buses.js (official map). Times are estimates: walking to the stop, half the time between
+   buses as the wait, about 20 km/h on board plus half a minute a stop, and 4 minutes to change buses.
+   The official map gives each route's hours a day but not its start time: routes not running 24 hours are taken to start at 6:00 am. */
+const BS = {}; BUS_STOPS.forEach(([id,ar,en,lat,lng,routes]) => BS[id] = {id,ar,en,lat,lng,routes});
+const BR = BUS_ROUTES.filter(r => r[6].length > 1).map(([no,from,to,every,hours,color,seq]) => {
+  if (seq[0] !== seq[seq.length-1]) seq = [...seq, ...seq.slice(0,-1).reverse()];   // one-way list (route 400): the bus comes back the same way
+  const L = seq.length-1, cum = [0], pos = {};
+  for (let i = 1; i <= L; i++) cum.push(cum[i-1]+km(BS[seq[i-1]],BS[seq[i]]));
+  for (let i = 0; i < L; i++) (pos[seq[i]] = pos[seq[i]] || []).push(i);
+  let turn = 0; for (let i = 0; i < L; i++) if (km(BS[seq[0]],BS[seq[i]]) > km(BS[seq[0]],BS[seq[turn]])) turn = i;
+  return {no,every,hours,color,seq,L,cum,pos,turn};
+});
+const BRN = {}; BR.forEach(r => BRN[r.no] = r);
+function busRuns(r,t){ if (r.hours >= 24 || t == null) return true; const m = ((t%1440)+1440)%1440, e = 360+r.hours*60; return (m >= 360 && m < e) || m+1440 < e }
+// ride from position i, k stops on (the routes are loops: out and back)
+function busRide(r,i,k){ const j = (i+k)%r.L, d = j > i ? r.cum[j]-r.cum[i] : r.cum[r.L]-r.cum[i]+r.cum[j]; return d/20*60+k*0.5 }
+const busToward = (r,i) => BS[i < r.turn ? r.seq[r.turn] : r.seq[0]];
+function nearStops(p,c,maxKm){ const sp = c.elderly?3:4.5;
+  return BUS_STOPS.map(s => ({s:BS[s[0]], k:km(p,BS[s[0]])})).filter(x => x.k <= maxKm).sort((x,y) => x.k-y.k).map(x => ({...x, w:x.k/sp*60})) }
+const BT = {};
+function busTrip(c,a,b,t){
+  const runs = BR.filter(r => busRuns(r,t)), key = [a.lat,a.lng,b.lat,b.lng,c.elderly?1:0,runs.map(r => r.no).join('.')].join();
+  if (key in BT) return BT[key];
+  const R = c.elderly?0.8:1.3, A = nearStops(a,c,R), B = {}; nearStops(b,c,R).forEach(x => B[x.s.id] = x);
+  // best ride from each position of each route to a stop near b
+  const toB = {}; for (const r of runs){ toB[r.no] = r.seq.slice(0,r.L).map((_,i) => { let o = null;
+    for (let k = 1; k < r.L; k++){ const j = (i+k)%r.L, end = B[r.seq[j]]; if (!end) continue;
+      const m = busRide(r,i,k)+end.w; if (!o || m < o.m) o = {m,j,k,end} } return o }) }
+  let best = null;
+  const leg = (r,i,j,k) => ({no:r.no,color:r.color,every:r.every,on:BS[r.seq[i]],off:BS[r.seq[j]],n:k,dir:busToward(r,i)});
+  for (const r of runs) for (const o of A) for (const i of r.pos[o.s.id] || []){
+    const start = o.w+r.every/2, d = toB[r.no][i];
+    if (d && (!best || start+d.m < best.min)) best = {min:start+d.m, walk1:o.w, walk2:d.end.w, legs:[leg(r,i,d.j,d.k)]};
+    // one change of bus
+    for (let k = 1; k < r.L; k++){ const j = (i+k)%r.L, s = r.seq[j], t1 = start+busRide(r,i,k)+4;
+      if (best && t1 >= best.min) continue;
+      for (const no2 of BS[s].routes){ const r2 = BRN[no2]; if (!r2 || r2 === r || !toB[no2]) continue;
+        for (const i2 of r2.pos[s] || []){ const d2 = toB[no2][i2]; if (!d2) continue; const m = t1+r2.every/2+d2.m;
+          if (!best || m < best.min) best = {min:m, walk1:o.w, walk2:d2.end.w, legs:[leg(r,i,j,k), leg(r2,i2,d2.j,d2.k)]} } } } }
+  return BT[key] = best;
+}
+const stay = c => AREA[c.area] || AREA.central;
+const dur = (a,c) => Math.round(a.dur*(c.elderly?1.2:1)*(c.kids>0?1.1:1)/5)*5;
+// open on the chosen day, and open for at least the visit length inside the chosen from–to window
+function openInWindow(p,c){ const h = hoursOn(p,dow(c)); if (!h) return false;
+  return Math.min(h[1]*60,toM(c.endTime))-Math.max(h[0]*60,toM(c.startTime)) >= dur(p,c) }
+function allowed(p,c){ return !blockedWhy(p,c) }
+function blockedWhy(p,c){
+  if (c.elderly && p.walk === 'h') return T('noElderly');
+  if (p.price > {low:1,mid:2,high:3}[c.budget]) return T('overBudget');
+  if (!hoursOn(p,dow(c))) return T('closedDay');
+  if (!openInWindow(p,c)) return T('closedTime');
+  return '';
+}
+function hoursTxt(p,c){ const h = hoursOn(p,dow(c)); return !h ? T('closedDay') : h[0] === 0 && h[1] >= 24 ? T('open24') : tf(h[0]*60)+' – '+tf(h[1]*60) }
+
+/* ---------- الأيام والأوقات الثابتة | days and fixed blocks ---------- */
+function tripDays(c){ return 1 }
+function nDaysTxt(n){ return n === 1 ? T('d1') : n === 2 ? T('d2') : n+' '+T('days') }
+function spanTxt(c){ return tf(toM(c.startTime))+' – '+tf(toM(c.endTime)) }
+// the plan covers one day, from the chosen start time to the chosen end time
+function dayList(c){
+  const dt = toD(c.start), wd = dt.getUTCDay();
+  return [{i:0, dt, wd, fri:wd===5, start:toM(c.startTime), end:toM(c.endTime),
+           pt:prayerTimes(dt.getUTCFullYear(),dt.getUTCMonth()+1,dt.getUTCDate(),hijriMonth(dt)===9)}];
+}
+/* ---------- أين يصلي الزائر | where the visitor prays ----------
+   At Masjid an-Nabawi only when they are near it; otherwise the nearest historic mosque (from the places guide) if it is
+   close, otherwise simply the nearest mosque, with no travel. */
+const NEAR_HARAM = 1.5, HIST_KM = 2.5, HIST_MIN = 20;
+let HMOSQ = null;
+function histMosques(){
+  if (!HMOSQ) HMOSQ = typeof G === 'undefined' ? [] : G.filter(g => g.lat && (g[0] === 'holy' || (g[0] === 'history' && /Mosque|Masjid/.test(g[1])))
+    && !/Nabawi|Baqi|Dhul Hulaifah/.test(g[1])).map(g => ({lat:g.lat, lng:g.lng, ar:g[2], en:g[1]}));
+  return HMOSQ;
+}
+// f: a prayer block; from: where the visitor is just before it
+function prayPlan(f,from,c){
+  const j = f.k === 'jumuah';
+  if (km(from,HARAM) <= NEAR_HARAM) return {at:'haram', loc:HARAM, start:f.adhan-(j?45:15), dur:j?90:40};
+  let best = null, bk = HIST_KM;
+  for (const m of histMosques()){ const k = km(from,m); if (k <= bk){ bk = k; best = m } }
+  if (best && travel(c,from,best,f.adhan-30).min <= HIST_MIN) return {at:best, loc:best, start:f.adhan-(j?20:10), dur:j?60:35};
+  return {at:null, loc:null, start:f.adhan-(j?20:5), dur:j?60:30};
+}
+function fixedBlocks(d,c){
+  const f = [], pt = d.pt, meals = c.meals || ['lunch','dinner'], fits = b => b.start >= d.start && b.start+b.dur <= d.end;
+  for (const k of ['fajr','dhuhr','asr','maghrib','isha']){
+    const j = k === 'dhuhr' && d.fri;
+    // start and length here are for a nearby mosque; layout() moves it once it knows where the visitor will be
+    const b = {type:'prayer',k:j?'jumuah':k,adhan:pt[k],start:pt[k]-(j?20:5),dur:j?60:30,loc:null};
+    const ok = fits(b); if (ok) f.push(b);
+    // a meal follows its prayer; if the prayer is outside the hours, it goes at the usual time
+    const meal = {dhuhr:['lunch',60,30], asr:['coffee',30,40], isha:['dinner',60,40]}[k];
+    if (meal && meals.includes(meal[0])){ const m = {type:'meal',k:meal[0],start:ok ? b.start+b.dur : Math.max(d.start,pt[k]+meal[2]),dur:meal[1],loc:null}; if (fits(m)) f.push(m) }
+  }
+  if (meals.includes('breakfast')){ const m = {type:'meal',k:'breakfast',start:d.start,dur:45,loc:null}; if (m.start <= 660 && fits(m) && !f.some(x => x.start < m.start+m.dur && x.start+x.dur > m.start)) f.push(m) }
+  f.sort((a,b) => a.start-b.start);
+  // drop a meal that would run into a prayer (with 20 minutes to get there), so prayers keep their time
+  for (let i = f.length-1; i >= 0; i--){ const m = f[i];
+    if (m.type === 'meal' && f.some(b => b.type === 'prayer' && b.adhan-(b.k === 'jumuah'?45:15) < m.start+m.dur+20 && b.start+b.dur > m.start)) f.splice(i,1) }
+  f.push({type:'end',start:d.end,dur:0,loc:null});
+  return f;
+}
+
+/* ---------- ترتيب الأنشطة في اليوم | lay activities into a day ---------- */
+function layout(d,ids,c){
+  const items = [], q = ids.filter(id => P[id]).map(id => P[id]), H = q.find(a => a.id === 'nabawi'); let cur = d.start, loc = stay(c);
+  const go = (to, s, tr) => { if (tr.min) items.push({type:'travel',s:s-tr.min,e:s,...tr}) };
+  const fb = fixedBlocks(d,c);
+  for (let fi = 0; fi < fb.length; fi++){
+    const f = fb[fi], isP = f.type === 'prayer';
+    // the Haram visit is planned around a prayer there, at the first prayer the visitor can reach it for:
+    // the whole visit just before the prayer if it fits (wantH), otherwise pray there first and visit after (after)
+    const hd = H && q.includes(H) ? dur(H,c) : 0, hs = isP ? f.adhan-(f.k === 'jumuah'?45:15) : 0;
+    const reach = isP && hd > 0 && cur+travel(c,loc,HARAM,cur).min <= hs;
+    const wantH = reach && cur+travel(c,loc,HARAM,cur).min+hd <= hs, after = reach && !wantH;
+    for (;;){
+      let pick = -1, pl;
+      for (let i = 0; i < q.length; i++){
+        const a = q[i], h = hoursOn(a,d.wd); if (!h || (a === H && f.type !== 'end')) continue;
+        const tr = travel(c,loc,a,cur), s = Math.max(cur+tr.min,h[0]*60), e = s+dur(a,c);
+        let ok;
+        if (wantH || after) ok = e+travel(c,a,HARAM,e).min+(wantH ? hd : 0) <= hs;
+        else if (isP){ const pp = prayPlan(f,a,c); ok = e+(pp.loc ? travel(c,a,pp.loc,e).min : 0) <= pp.start }
+        else ok = e+(f.loc ? travel(c,a,f.loc,e).min : 0) <= f.start;
+        if (ok && e <= h[1]*60){ pick = i; pl = {a,tr,s,e}; break }
+      }
+      if (pick < 0) break;
+      go(pl.a, pl.s, pl.tr);
+      items.push({type:'act',id:pl.a.id,s:pl.s,e:pl.e}); cur = pl.e; loc = pl.a; q.splice(pick,1);
+    }
+    if (wantH){ const tr = travel(c,loc,HARAM,cur), s = Math.max(cur+tr.min, hs-hd);
+      go(HARAM, s, tr); items.push({type:'act',id:H.id,s,e:s+hd,haramPrayer:true}); cur = s+hd; loc = HARAM; q.splice(q.indexOf(H),1) }
+    if (f.type === 'end') break;
+    if (isP){ const pp = after ? {at:'haram', loc:HARAM, start:hs, dur:f.k === 'jumuah'?90:40} : prayPlan(f,loc,c), tr = pp.loc ? travel(c,loc,pp.loc,cur) : {min:0}, s = Math.max(pp.start,cur+tr.min);
+      go(pp.loc, s, tr); items.push({...f,at:pp.at,loc:pp.loc,s,e:s+pp.dur}); cur = s+pp.dur; if (pp.loc) loc = pp.loc;
+      if (after){ // visit after the prayer, shortened (to at least 30 minutes) so it does not run into the next prayer or the end of the day
+        const np = fb.slice(fi+1).find(b => b.type === 'prayer'), lim = Math.min(d.end, np ? np.adhan-(np.k === 'jumuah'?45:15) : d.end);
+        let e = cur+hd; if (e > lim && lim-cur >= 30) e = lim;
+        items.push({type:'act',id:H.id,s:cur,e,haramPrayer:true}); cur = e; q.splice(q.indexOf(H),1) }
+      continue }
+    const tr = f.loc ? travel(c,loc,f.loc,cur) : {min:0}, s = Math.max(f.start,cur+tr.min);
+    go(f.loc, s, tr);
+    items.push({...f,s,e:s+f.dur}); cur = s+f.dur; if (f.loc) loc = f.loc;
+    if (f.type === 'depart') break;
+  }
+  return {items, overflow:q.map(a => a.id)};
+}
+const SLOT = {m:0,x:1,a:2,e:3};
+const order = ids => ids.map((id,i) => [id,i]).sort((a,b) => SLOT[P[a[0]].slot]-SLOT[P[b[0]].slot] || a[1]-b[1]).map(x => x[0]);
+// the visitor picks interests only; every open, affordable place in them is a candidate
+function poolOf(c){ return PLACES.filter(p => c.cats.includes(p.cat) && allowed(p,c)).map(p => p.id) }
+
+/* ---------- بناء الخطة | build the plan ---------- */
+function build(c){
+  const days = dayList(c), pool = poolOf(c).map(id => P[id]), plan = days.map(() => []), used = new Set();
+  // balanced mix: each place already taken from the same interest counts like 6 km of extra travel
+  const same = (p,i) => plan[i].filter(id => P[id].cat === p.cat).length;
+  const score = (p,loc,d,i) => km(loc,p)-p.pri*2.5+same(p,i)*6-(p.id==='quba'&&d.dt.getUTCDay()===6?2:0);
+  const fill = () => days.forEach((d,i) => {
+    let loc = plan[i].length ? P[plan[i][plan[i].length-1]] : stay(c);
+    while (plan[i].length < 12){
+      let ok = false;
+      for (const p of pool.filter(p => !used.has(p.id)).sort((a,b) => score(a,loc,d,i)-score(b,loc,d,i))){
+        const t = order([...plan[i],p.id]);
+        if (!layout(d,t,c).overflow.length){ plan[i] = t; used.add(p.id); loc = p; ok = true; break }
+      }
+      if (!ok) break;
+    }
+  });
+  fill();
+  return {s:JSON.parse(JSON.stringify(c)), days:plan};
+}
+
+/* ---------- الحالة المحفوظة | saved state ---------- */
+function defaults(){
+  const t = new Date(); t.setDate(t.getDate()+1);
+  return {v:3,meals:['lunch','dinner'],start:isoLocal(t),startTime:'09:00',end:isoLocal(t),endTime:'21:00',leave:'any',group:'family',adults:2,kids:1,elderly:false,
+          area:'central',cats:[...CATS],picked:PLACES.map(p => p.id),pace:'balanced',budget:'mid',cuisines:['local']};
+}
+/* ---------- المطابخ | cuisines: the visitor's choices → the cuisine tags of the restaurants in places.js ---------- */
+const CUIS = {local:['saudi','rice','yemeni','bfast'], arabic:['levant','grill','shawarma','egypt'], pak:['pak'], turkish:['turkish'],
+  asian:['chinese','japan','indo'], western:['steak','burger','italian'], sea:['sea']};
+const CUIS_ICON = {local:'🍛',arabic:'🥙',pak:'🍲',turkish:'🥘',asian:'🍜',western:'🍔',sea:'🐟'};
+let S = defaults(); try { const s = JSON.parse(ls.get('wjhatkTrip')||'null');
+  // older saves were multi-day trips with an arrival and a departure time: keep the choices, reset the times
+  if (s && s.start) S = s.v >= 2 ? {...S,...s} : {...S,...s,v:0,startTime:'09:00',endTime:'21:00'} } catch(e){}
+// v3: seven interests instead of four, and meals are chosen
+if (S.v !== 3){ const m = {rel:['haram','mosques','battle'],cul:['museums'],food:['food'],nat:['shop','parks']};
+  S.cats = [...new Set((S.cats||[]).flatMap(k => m[k] || (CATS.includes(k) ? [k] : [])))]; if (!S.cats.length) S.cats = [...CATS];
+  S.meals = ['lunch','dinner']; S.v = 3 }
+// the visitor only says "weekday" or "Friday"; prayer times use the next such day from today
+function dateFor(type){ const d = new Date(); for (let i = 0; i < 7; i++){ if ((d.getDay() === 5) === (type === 'fri')) return isoLocal(d); d.setDate(d.getDate()+1) } return isoLocal(d) }
+if (S.dayType !== 'fri' && S.dayType !== 'wd') S.dayType = toD(S.start).getUTCDay() === 5 ? 'fri' : 'wd';
+S.start = S.end = dateFor(S.dayType); S.leave = 'any';
+// the travellers question was removed: plan for one adult (costs are per person)
+Object.assign(S, {group:'solo', adults:1, kids:0, elderly:false});
+// older saves used other area names
+S.area = {quba:'south', other:'central'}[S.area] || (S.area in AREA ? S.area : 'central');
+if (!['car','bus','taxi'].includes(S.transport)) S.transport = 'taxi';
+if (!Array.isArray(S.cuisines)) S.cuisines = ['local']; delete S.haram;
+function setDayType(t){ S.dayType = t; S.start = S.end = dateFor(t) }
+let PLAN = null; try { PLAN = JSON.parse(ls.get('wjhatkPlan')||'null') } catch(e){}
+if (PLAN && (!PLAN.s || PLAN.s.v !== 3)) PLAN = null;   // a plan saved by an older version is dropped; the visitor plans their day again
+if (PLAN){ PLAN.s.dayType = PLAN.s.dayType || (toD(PLAN.s.start).getUTCDay() === 5 ? 'fri' : 'wd'); PLAN.s.start = PLAN.s.end = dateFor(PLAN.s.dayType); Object.assign(PLAN.s, {group:'solo', adults:1, kids:0, elderly:false});
+  PLAN.s.area = {quba:'south', other:'central'}[PLAN.s.area] || (PLAN.s.area in AREA ? PLAN.s.area : 'central'); PLAN.s.transport = PLAN.s.transport || 'taxi'; PLAN.s.cuisines = PLAN.s.cuisines || ['local'] }
+const saveS = () => ls.set('wjhatkTrip',JSON.stringify(S));
+const saveP = () => PLAN ? ls.set('wjhatkPlan',JSON.stringify(PLAN)) : ls.del('wjhatkPlan');
