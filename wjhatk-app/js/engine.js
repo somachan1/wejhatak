@@ -566,6 +566,13 @@ function prayerGaps(L){ const it = L.items, pr = it.filter(x => x.type === 'pray
   return n }
 // a second place of the same type counts like 30 km of extra travel: in tests a bigger number removed no more repeats (the ones left are when nothing else fits the time)
 const KPEN = 30;
+// the places in a laid-out day reached by a ride (car, taxi or bus) of 2 km or more with no other stop (place or restaurant) within 1.5 km,
+// nor where the visitor stays
+function loneActs(L,c){ const its = L.items, home = stay(c), out = [];
+  for (let i = 1; i < its.length; i++){ const x = its[i], tr = its[i-1]; if (x.type !== 'act' || x.haramPrayer || tr.type !== 'travel' || tr.mode === 'walk' || tr.k < 2) continue;
+    const p = P[x.id]; if (km(home,p) <= 1.5) continue;
+    if (!its.some((y,j) => j !== i && ((y.type === 'act' && y.id !== x.id && km(P[y.id],p) <= 1.5) || (y.type === 'meal' && y.g && km(y.loc,p) <= 1.5)))) out.push(x.id) }
+  return out }
 function build(c){
   const days = dayList(c), pool = poolOf(c).map(id => P[id]), home = stay(c);
   const extraPool = PLACES.filter(p => !c.cats.includes(p.cat) && CATS.includes(p.cat) && allowed(p,c));
@@ -593,7 +600,24 @@ function build(c){
           for (const t of [order([...plan[i],p.id]), [...plan[i],p.id]]){ const L = layoutPass(d,t,c);
             if (!L.overflow.length && prayerGaps(L) <= g0-20){ got = {p,t}; break } }
           if (got) break }
-        if (!got) break; plan[i] = got.t; used.add(got.p.id) } });
+        if (!got) break; plan[i] = got.t; used.add(got.p.id) }
+      // a ride of 2 km or more to one place on its own is not worth it: a place reached that way needs another stop in the plan
+      // (a place or a restaurant) within 1.5 km, or where the visitor stays. Such a place gets a second place near it if one fits;
+      // otherwise it is swapped for one that is not alone, otherwise dropped, as long as no long empty time is left between prayers
+      const keep = new Set();
+      for (let tries = 0; tries < 8; tries++){ const L0 = layoutPass(d,plan[i],c), lo = loneActs(L0,c).filter(id => !keep.has(id)); if (!lo.length) break;
+        const id = lo[0], p = P[id], g0 = Math.max(prayerGaps(L0), 44), n0 = L0.items.filter(x => x.type === 'act').length, rest = plan[i].filter(x => x !== id);
+        const fits = (t, need) => { const L = layoutPass(d,t,c); return !L.overflow.length && prayerGaps(L) <= g0 && !loneActs(L,c).some(x => need.includes(x)) };
+        const free = [...pool, ...extraPool].filter(q => !used.has(q.id));
+        let t = null;
+        for (const q of free.filter(q => km(p,q) <= 1.5).sort((a,b) => km(p,a)-km(p,b)).slice(0,8)){
+          for (const u of [order([...plan[i],q.id]), [...plan[i],q.id]]) if (fits(u, [id, q.id])){ t = u; used.add(q.id); break }
+          if (t) break }
+        if (!t) for (const q of free.sort((a,b) => score(a,home,d,i)-score(b,home,d,i)).slice(0,15)){
+          const u = plan[i].map(x => x === id ? q.id : x);
+          if (fits(u, [q.id])){ t = u; used.add(q.id); break } }
+        if (!t && fits(rest, [])) t = rest;
+        if (t){ plan[i] = t; used.delete(id) } else keep.add(id) } });
     const L = layout(days[0], plan[0], c);
     return {plan, acts:L.items.filter(x => x.type === 'act').length, rides:rideCost(L)} };
   const a = make(5), b = make(1), best = a.acts > b.acts || (a.acts === b.acts && a.rides <= b.rides) ? a : b;

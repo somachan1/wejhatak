@@ -4,10 +4,12 @@
 const GT = {
   ar:{title:'دليل الأماكن', sub:n => n+' مكاناً من خرائط جوجل', search:'ابحث عن مكان أو مطبخ', allNb:'كل الأحياء', allCat:'كل الأنواع', allCu:'كل المطابخ',
       count:n => 'النتائج: '+n, none:'لا توجد نتائج. جرّب حياً أو نوعاً آخر.', reviews:'تقييم', top:'الأفضل', open:'افتح في خرائط جوجل ↗', nb:'الحي', cu:'المطبخ',
-      near:'قريب من هنا', asOf:'التقييمات من خرائط جوجل بتاريخ 21 ديسمبر 2026 وقد تتغير.', places:'أماكن', allDr:'كل المشروبات', tagsH:'ما يذكره الزوار في مراجعات خرائط جوجل، وليست قائمة كاملة.'},
+      near:'قريب من هنا', asOf:'التقييمات من خرائط جوجل بتاريخ 21 ديسمبر 2026 وقد تتغير.', places:'أماكن', allDr:'كل المشروبات', tagsH:'ما يذكره الزوار في مراجعات خرائط جوجل، وليست قائمة كاملة.',
+      mapOff:'الخريطة تحتاج إلى اتصال بالإنترنت. القائمة تعمل دونه.', mapHint:'اضغط على أي دبوس لتفاصيل المكان. الإطار الذهبي = الأفضل في نوعه.'},
   en:{title:'Places guide', sub:n => n+' places from Google Maps', search:'Search a place or cuisine', allNb:'All areas', allCat:'All types', allCu:'All cuisines',
       count:n => n+(n === 1 ? ' result' : ' results'), none:'No matches. Try another area or type.', reviews:'reviews', top:'Top pick', open:'Open in Google Maps ↗', nb:'Neighbourhood', cu:'Cuisine',
-      near:'Nearby', asOf:'Ratings are from Google Maps on 21 December 2026 and may change.', places:'places', allDr:'All drinks', tagsH:'What visitors mention in Google Maps reviews, not a full menu.'}
+      near:'Nearby', asOf:'Ratings are from Google Maps on 21 December 2026 and may change.', places:'places', allDr:'All drinks', tagsH:'What visitors mention in Google Maps reviews, not a full menu.',
+      mapOff:'The map needs an internet connection. The list works without one.', mapHint:'Tap any pin for the place. A gold ring marks the top pick of its type.'}
 };
 const t = k => GT[lang][k];
 const GICON = {holy:'🕌', history:'⛰', museum:'🏛', walk:'🚶', nature:'🌄', farm:'🌴', family:'🎡', shop:'🛍', food:'🍽', cafe:'☕', trip:'🚗'};
@@ -50,6 +52,8 @@ function renderList(){
 
   const list = sorted.filter(g => inNb(g) && inCat(g) && (fCu === 'all' || (g[0] === 'cafe' ? ctags(g).includes(fCu) : g[8] === fCu)) && match(g));
   $('#gcount').textContent = t('count')(list.length)+' · '+t('asOf');
+  viewBar(); LIST = list;
+  if (fView === 'map'){ $('#glist').innerHTML = ''; drawGuideMap(); return }
   if (!list.length){ $('#glist').innerHTML = `<p class="hint" style="margin-top:12px">${t('none')}</p>`; return }
   /* grouped by type (and by cuisine for restaurants) so the list reads like a guide */
   const groups = [];
@@ -80,6 +84,91 @@ function openPlace(i){
     ${note ? `<p style="margin:8px 0 0">${esc(note)}</p>` : ''}
     ${near.length ? `<div class="label" style="margin-top:14px">${t('near')}</div><ul style="margin:4px 0;padding-inline-start:20px;line-height:1.8">${near.map(([x,k]) => `<li>${GICON[x[0]]} <a href="#" onclick="openPlace(${G.indexOf(x)});return false">${esc(gname(x))}</a> <small style="display:inline">${x[4] ? `★ ${x[3]} · ` : ''}${fmtKm(k)}</small></li>`).join('')}</ul>` : ''}
     <div class="acts"><a class="full main" target="_blank" rel="noopener" href="${gmapUrl(g)}">${t('open')}</a></div>`);
+}
+
+/* ---------- الأماكن على الخريطة | the places on a map ----------
+   The places the filters show, as pins on a street map you can zoom and move (Leaflet, loaded only when the map is opened):
+   OpenStreetMap pictures on the app's own website; inside the Claude link, which blocks map pictures, Madinah's streets from js/roads.js.
+   The loaders follow the day map in js/trip.js. */
+let fView = ls.get('wjhatkGuideView') === 'map' ? 'map' : 'list', LIST = [], gmap = null, gpins = null, gLL = null, gRL = null;
+const GCOLOR = {holy:'#195744', history:'#8a5a2b', museum:'#6b4c9a', walk:'#2f7d5b', nature:'#5d7a2e', farm:'#3f7d3a', family:'#c2410c', shop:'#b45309', food:'#b91c1c', cafe:'#7c4a2d', trip:'#2563a8'};
+document.head.insertAdjacentHTML('beforeend', `<style>
+.gview{display:flex;gap:6px;margin:6px 0 0}
+.gview .tab{flex:1;justify-content:center}
+#gmap{height:max(320px,calc(100dvh - 300px));margin-top:10px}
+.gpin{display:grid;place-items:center;box-sizing:border-box;width:26px;height:26px;border-radius:50%;background:#fff;border:2.5px solid var(--c);font-size:14px;line-height:1;box-shadow:0 1px 3px #0004}
+.gpin.best{box-shadow:0 0 0 2.5px var(--gold,#d4a72c),0 1px 3px #0004}
+.zlo .gpin:not(.best){width:11px;height:11px;margin:7.5px;font-size:0;border-width:2px;background:var(--c)}
+.pop .gsm{display:block;color:#5b6660;font-weight:600;font-size:12px}
+</style>`);
+function viewBar(){
+  let bar = $('#gview');
+  if (!bar){ $('#gcount').insertAdjacentHTML('afterend', `<div class="gview" id="gview"></div><div class="map" id="gmap" dir="ltr" hidden></div><p class="hint" id="gmapNote" style="margin:6px 2px 0;font-size:12px" hidden></p>`); bar = $('#gview') }
+  bar.innerHTML = tab(fView === 'list', "setView('list')", T('listV')) + tab(fView === 'map', "setView('map')", T('mapV'));
+  $('#gmap').hidden = $('#gmapNote').hidden = fView !== 'map';
+}
+function setView(v){ fView = v; ls.set('wjhatkGuideView', v); renderList() }
+function gLoadLeaflet(){
+  if (window.L) return Promise.resolve(); if (gLL) return gLL;
+  return gLL = new Promise((ok, no) => {
+    const base = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/', css = document.createElement('link'), s = document.createElement('script');
+    css.rel = 'stylesheet'; css.href = base+'leaflet.min.css'; document.head.appendChild(css);
+    const fail = () => { gLL = null; no() };
+    s.src = base+'leaflet.min.js'; s.onload = () => window.L ? ok() : fail(); s.onerror = fail; document.head.appendChild(s);
+    setTimeout(() => { if (!window.L) fail() }, 8000) }) }
+function gLoadRoads(){
+  if (window.ROADS) return Promise.resolve(); if (gRL) return gRL;
+  return gRL = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/roads.js'; s.onload = () => window.ROADS ? ok() : no(); s.onerror = () => { gRL = null; no() }; document.head.appendChild(s) }) }
+// Madinah's streets drawn from js/roads.js: side streets only when zoomed in, every road a little wider as you zoom in
+const GRS = {1:['#e3a23c','#f8c967',5], 2:['#e2c36b','#fde293',4.5], 3:['#d3cfc5','#fff',4], 4:['#d3cfc5','#fff',3.4], 5:['#d9d5cb','#fff',2.2]};
+function gStreets(L){
+  const R = ROADS, by = {};
+  for (const w of R.w){ let x = 0, y = 0; const line = [];
+    for (let i = 1; i < w.length; i += 2){ x += w[i]; y += w[i+1]; line.push([R.o[0]+y/1e5, R.o[1]+x/1e5]) }
+    (by[w[0]] = by[w[0]] || []).push(line) }
+  const r = L.canvas({padding:.5}), g = L.layerGroup(), lines = [];
+  for (const pass of [0, 1]) for (const k of [5, 4, 3, 2, 1]) if (by[k]){
+    const pl = L.polyline(by[k], {renderer:r, color:GRS[k][pass], weight:GRS[k][2]+(pass ? 0 : 1.6), interactive:false, lineCap:'round', lineJoin:'round'});
+    pl.k = k; pl.edge = !pass; lines.push(pl); g.addLayer(pl) }
+  const fit = () => { const z = gmap.getZoom(), f = z >= 17 ? 2 : z >= 16 ? 1.5 : z >= 15 ? 1.15 : z >= 14 ? 1 : .7;
+    for (const pl of lines) pl.setStyle({weight:(GRS[pl.k][2]+(pl.edge ? 1.6 : 0))*f, opacity:pl.k === 5 && z < 13.5 ? 0 : 1}) };
+  gmap.on('zoomend', fit); setTimeout(fit);
+  g.addTo(gmap); gmap.getContainer().classList.add('vec'); gmap.attributionControl.addAttribution('© OpenStreetMap') }
+function placeCard(g){
+  const i = G.indexOf(g);
+  return `<div class="pop" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><div>${GICON[g[0]]} <b>${esc(gname(g))}</b></div>
+    <span class="gsm">${g[4] ? `★ ${g[3]} · ${g[4].toLocaleString('en-US')} ${t('reviews')} · ` : ''}📍 ${esc(nbName(g.nb))}</span>
+    <div class="pbtns"><button onclick="openPlace(${i})">${T('mapMore')}</button><a href="${gmapUrl(g)}" target="_blank" rel="noopener">${T('mapGo')}</a></div></div>` }
+function drawGuideMap(){
+  const el = $('#gmap'), note = $('#gmapNote');
+  note.textContent = t('mapHint');
+  gLoadLeaflet().then(() => EMBED ? gLoadRoads() : null).then(() => {
+    const L = window.L;   // Leaflet (the app's own L in common.js holds its texts)
+    if (!gmap){
+      el.innerHTML = '';
+      gmap = L.map(el, {zoomSnap:.5}); gmap.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+      if (EMBED && window.ROADS) gStreets(L);
+      else { const tl = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(gmap); let bad = 0;
+        tl.on('tileerror', () => { if (++bad === 3) gLoadRoads().then(() => { if (gmap){ gmap.removeLayer(tl); gStreets(L) } }).catch(() => {}) }) }
+      gpins = L.layerGroup().addTo(gmap);
+      // zoomed out, every place but the top pick of each type is a small dot, so the centre stays readable and tappable
+      const lo = () => el.classList.toggle('zlo', gmap.getZoom() < 14); gmap.on('zoomend', lo); gmap.whenReady(lo) }
+    gmap.invalidateSize(); gpins.clearLayers();
+    const pts = LIST.filter(g => g.lat);
+    // the best rated on top, so they are not hidden under the others
+    pts.slice().reverse().forEach(g => L.marker([g.lat, g.lng], {title:gname(g), riseOnHover:true,
+      icon:L.divIcon({className:'', html:`<span class="gpin${TOP.has(g) ? ' best' : ''}" style="--c:${GCOLOR[g[0]] || '#195744'}">${GICON[g[0]]}</span>`, iconSize:[26,26], iconAnchor:[13,13], popupAnchor:[0,-12]})})
+      .bindPopup(() => placeCard(g), {maxWidth:250}).addTo(gpins));
+    // the first view fits the closest 80% of the places around their middle; the ones farther out stay on the map, outside it
+    const med = k => { const v = pts.map(g => g[k]).sort((a,b) => a-b); return v[v.length >> 1] };
+    const mid = {lat:med('lat'), lng:med('lng')};
+    const fitTo = pts.length <= 5 ? pts : pts.slice().sort((a,b) => dkm(a.lat, a.lng, mid.lat, mid.lng) - dkm(b.lat, b.lng, mid.lat, mid.lng)).slice(0, Math.ceil(pts.length*.8));
+    if (pts.length){ gmap.fitBounds(fitTo.map(g => [g.lat, g.lng]), {padding:[24,24], maxZoom:16});
+      // spread over the whole city (all areas): start near the middle, close enough to read the streets
+      if (gmap.getZoom() < 13) gmap.setView([mid.lat, mid.lng], 13) }
+    else gmap.setView([24.4675, 39.611], 13);
+    note.textContent = pts.length ? t('mapHint') : t('none');
+  }).catch(() => { el.innerHTML = `<p class="hint" style="padding:16px;margin:0">${t('mapOff')}</p>`; gmap = null });
 }
 
 boot();
