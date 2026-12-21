@@ -346,6 +346,27 @@ G.push(
 ['cafe','Halim Cafe','حليم كافيه',4.3,2349,'0xd400dc155df33ca6','','','coffee,dessert',24.4841,39.6409],
 ['cafe','Leet (Sultanah)','ليت (سلطانة)',4.6,801,'0x39b07b19877edb72','','','coffee',24.486,39.5865],
 ['cafe','Natural Fruit Juices (west)','عصيرات الفاكهة الطبيعية (الغرب)',4.6,127,'0x2feec03818343453','','','juice',24.4734,39.5814]);
+/* cafés open late, from Google Maps (21 Dec 2026) */
+G.push(
+['cafe','24 Cafe (Sultanah)','24 كافيه (سلطانة)',4.4,209,'0x4897ee030079cfff','Open 24 hours.','مفتوح 24 ساعة.','coffee',24.4895,39.5705],
+['cafe','24 Cafe (Al-Salam)','24 كافيه (السلام)',4.3,671,'0x5e809165b694c930','Open 24 hours.','مفتوح 24 ساعة.','coffee',24.4721,39.5528],
+['cafe','24 Cafe (south)','24 كافيه (الجنوب)',4.4,157,'0xf8e9a4ce00c25fcb','Open 24 hours.','مفتوح 24 ساعة.','coffee',24.4063,39.6273],
+['cafe','Half Million (Haram)','هاف مليون (الحرم)',4.4,330,'0x3f97e27b95ad2a87','Open 24 hours, near the Haram.','مفتوح 24 ساعة، قرب الحرم.','coffee,dessert',24.4674,39.6056],
+['cafe','Kiffa (Assafya)','كِفّة (الصافية)',4.3,60,'0x7d1875a53e51fc12','Open 24 hours, near the Haram.','مفتوح 24 ساعة، قرب الحرم.','coffee',24.4639,39.6108],
+['cafe','Coffee Address (Hijrah)','عنوان القهوة (الهجرة)',4.5,605,'0x4564c9e7693dea74','Open 24 hours.','مفتوح 24 ساعة.','coffee',24.4116,39.5891],
+['cafe','Coffee Address (Quba Rd)','عنوان القهوة (طريق قباء)',4.4,589,'0x6b0b84cd2b26a3b','Open 24 hours.','مفتوح 24 ساعة.','coffee',24.4516,39.5818],
+['cafe','Rowwn Specialty Coffee','روون قهوة مختصة',4.8,116,'0x608465e4bfdc1a4b','Open 24 hours.','مفتوح 24 ساعة.','coffee',24.4203,39.5702],
+['cafe','Frame.B','فريم بي',4.8,299,'0x6bffacfcaf37498d','Open 24 hours.','مفتوح 24 ساعة.','coffee',24.4773,39.5820],
+['cafe','Cafe Fawah','كافيه فواح',4.8,198,'0x7c96f4bfa3fa27dc','Until 2:30 am.','حتى 2:30 فجراً.','coffee',24.4592,39.6630],
+['cafe','Mody Coffee','مودي كوفي',4.8,50,'0x52098d8b51e79720','Until 4 am.','حتى 4 فجراً.','coffee',24.4295,39.5847],
+['cafe','Kasrat Bun Cafe','كسرة بن كافيه',4.3,1210,'0xb74d23faa7fd028b','Until 2 am.','حتى 2 فجراً.','coffee',24.4336,39.5892],
+['cafe','Liam Specialty Coffee','ليام قهوة مختصة',4.9,35,'0xcab94398cfe820c8','Until 2 am.','حتى 2 فجراً.','coffee',24.4740,39.6564]);
+/* when each late café closes, in hours from the start of the day (48 = open 24 hours, 26 = 2:00 am), by Google Maps id */
+const LATE = {'24e7acd0acbd5683':48,'4897ee030079cfff':48,'5e809165b694c930':48,'f8e9a4ce00c25fcb':48,'3f97e27b95ad2a87':48,'7d1875a53e51fc12':48,
+  '4564c9e7693dea74':48,'6b0b84cd2b26a3b':48,'608465e4bfdc1a4b':48,'6bffacfcaf37498d':48,'613d99f126672409':48,'7c96f4bfa3fa27dc':26.5,
+  '52098d8b51e79720':28,'b74d23faa7fd028b':26,'cab94398cfe820c8':26,
+  'ac2d277b548c5f5b':48,'2f289bcd8ca5d4aa':48,'1ee0df63c3f30ac0':48,'a8a288732835aea6':48,'e41537e5c6e940d4':48,'7f197aff9e24f2ba':48,
+  'fafdfc8e8abef911':48,'f61922d190938567':48,'9ded4922319e6713':26};
 /* drink tags for the cafés listed earlier (by Google Maps id); any café without one is tagged coffee */
 const CTAG = {'f380db68797c3018':'coffee,tea','20397b2cd25d57e5':'coffee,dessert','2f289bcd8ca5d4aa':'coffee,matcha,dessert','ac2d277b548c5f5b':'coffee,matcha,dessert','a8a288732835aea6':'coffee,tea,dessert',
   '1ee0df63c3f30ac0':'coffee,matcha,tea,dessert','80272fa57ee17af3':'coffee,matcha','c4e66e2d0682153d':'coffee,dessert','2fc5bdb4f10d1452':'coffee,dessert','c913233e33977d76':'coffee,tea,dessert',
@@ -469,6 +490,100 @@ G.push(
 ['food','Mathaq Mandi Al-Markh','مطعم مذاق مندي المرخ',4.2,153,'0x86c42e1cff440a73','','','rice',24.5007,39.6452],
 ['food','The Soft Meat','ذا سوفت ميت',4.2,376,'0x7944e5ab54af9fef','','','burger',24.4776,39.6477]);
 
+/* ---------- more cafés in every neighbourhood (Google Maps, 21 Dec 2026) ----------
+   the best rated around each area; drink tags from the name and category, and for the busier ones the drinks their reviews mention most */
+G.push(
+/* central */
+['cafe','City Star Juice','عصائر سيتي ستار',4.5,1000,'0x15153ed56179ebf8','','','juice',24.4585,39.6125],
+['cafe','Saweeg (Prophetic talbinah)','سويق - التلبينة النبوية',4.9,96,'0x64a71e92c38de423','Talbinah, the barley drink of the Sunnah.','التلبينة النبوية.','coffee,dessert',24.4675,39.6033],
+['cafe','Old Madinah Rose','أولد مدينة روز',4.9,85,'0x8ab6d74336be73f','','','dessert',24.4738,39.6084],
+['cafe','Ghara\'ib Al-Aseer','غرائب العصير',4.8,95,'0x622f1fd988c338bf','','','juice',24.4576,39.6092],
+['cafe','Labinah Prophetic Talbinah','تلبينة نبوية - لَبِنة',4.8,78,'0x386d83837b62658','','','dessert',24.4719,39.6138],
+['cafe','Sierra Juices','سيرا جوس',4.7,73,'0xdb9debe31880b1b8','','','juice',24.4652,39.5982],
+['cafe','Ahla G Juices','عصائر أحلى جي',4.5,119,'0xb1d93b8222eb3493','','','juice',24.4702,39.5937],
+['cafe','Gelato Divino (As Safiyyah)','جيلاتو ديفينو (حديقة الصافية)',4.5,80,'0xd6504b06c370e5a4','Inside As Safiyyah Museum & Park.','داخل حديقة ومتحف الصافية.','dessert',24.4639,39.6109],
+['cafe','Rate Cafe (Al-Hayy)','ريت كافيه (الحي)',4.4,178,'0x246ed6244b81d5ca','','','coffee',24.4576,39.6022],
+['cafe','Nadim\'s Cafe','مقهى نديم',4.7,35,'0xb850c984d74747e4','','','coffee',24.4695,39.6042],
+['cafe','Al Asema Ice Cream','آيس كريم العاصمة',4.6,32,'0xb9837ef03dbb54c5','','','dessert',24.4724,39.6125],
+['cafe','Samdo Juice (Al-Bahr)','عصير صمدو (حي البحر)',4.4,50,'0x40ddbd20cd531a85','','','juice',24.455,39.6143],
+/* Quba */
+['cafe','Saweeg (Quba)','سويق (قباء)',4.9,329,'0x73064c94fed02c06','Talbinah, the barley drink of the Sunnah.','التلبينة النبوية.','coffee,dessert',24.4369,39.6159],
+['cafe','Leet (Quba)','ليت (قباء)',4.6,1009,'0x6fa6cf918266f3ca','','','coffee,matcha,dessert',24.436,39.618],
+['cafe','Golden Roof Specialty Coffee','قولدن روف قهوة مختصة',4.8,59,'0xaa2a6f0496059bdc','','','coffee',24.4515,39.6009],
+['cafe','Barshoumi Juices','عصائر برشومي',4.5,153,'0x400eb31004e3c41e','','','juice',24.4519,39.6],
+['cafe','Nuna Ice Cream','نونه آيس كريم',4.7,62,'0xbeb71235d96eb982','','','dessert',24.45,39.6124],
+['cafe','Kayan Juices (Quba)','عصائر كيان (قباء)',4.3,46,'0xcc8bdff03c8431d6','','','juice',24.4521,39.6116],
+['cafe','Khaltat Toot Juices','عصائر خلطة توت',4.2,98,'0x3c81faba4bdb836a','','','juice',24.4544,39.6146],
+/* Al-Awali & south-east */
+['cafe','ipo','إيبو',4.8,836,'0x8ea562ea6b2b4f61','Cheese mille-feuille and hot chocolate.','ميلفاي بالجبن وشوكولاتة ساخنة.','coffee,matcha,tea,dessert',24.4395,39.6639],
+['cafe','Shai Sab\'a Specialty Tea','شاي سبعة - شاي مختص',4.9,390,'0x38aa9631d722350','','','tea',24.3918,39.6516],
+['cafe','44x Coffee (Mahzur)','فورتي فور اكس (مهزور)',4.7,673,'0xd8a8977a8b9c716d','','','coffee,matcha',24.4399,39.6628],
+['cafe','Two Cups','مقهى تو كبز',4.8,397,'0x1274eb829bbf2601','Known for matcha and Madini rose matcha.','معروف بالماتشا وماتشا الورد المديني.','coffee,matcha,tea',24.4215,39.6435],
+['cafe','Thawani Cafe','ثواني كافيه',5,183,'0xfd533a7d3dcead9','','','coffee',24.4392,39.6704],
+['cafe','Paia','بايا',4.7,272,'0x91ea2449f3a04768','','','coffee',24.4461,39.6693],
+['cafe','Divan Coffee','دِفان كوفي',4.6,273,'0x237955a4cfd9b017','','','coffee',24.4426,39.6421],
+['cafe','Wahhaj','وهّاج',4.8,96,'0xc1104651f07cbefe','','','coffee',24.4391,39.671],
+['cafe','Ice Cream Bar','آيسكريم بار',4.3,158,'0xf4ce1eb122cdd919','','','dessert',24.4315,39.6534],
+['cafe','Clue Bakery','كلو بيكري',4.3,1482,'0xde43fb4f1e141976','','','coffee,matcha,dessert',24.4362,39.6537],
+/* Al-Aziziyah & south */
+['cafe','Waqqad Tea (Al-Hijrah walk)','شاي وقاد (ممشى الهجرة)',4.9,3582,'0xd9e764c8f76f24f8','','','tea,karak',24.4245,39.5979],
+['cafe','Arayesi Al-Mansouri','عرايسي المنصوري (ممشى الهجرة)',4.9,466,'0x251a2d787c5b7e11','','','juice',24.4267,39.5982],
+['cafe','B Laban','بلبن',4.6,11013,'0xb2c87da1ab179dc5','Egyptian milk desserts.','حلويات الحليب المصرية.','dessert',24.4265,39.5972],
+['cafe','Nomz','نومز',4.8,450,'0x6c8e76509c85b25f','Cookies and ice-cream cookies.','كوكيز وكوكيز بالآيس كريم.','coffee,matcha,dessert',24.4124,39.6289],
+['cafe','36ml Coffee','ستة وثلاثين مل كوفي',4.7,439,'0x9e838eb1e606def4','','','coffee,matcha,dessert',24.4304,39.5854],
+['cafe','Earth Art','إيرث آرت',4.6,515,'0xd86404e4ef1893df','Matcha specialists: over 300 reviews mention it.','متخصص في الماتشا.','matcha,coffee',24.4124,39.6288],
+['cafe','Signature Juices','سيجنتشر للعصائر',4.5,1083,'0x381800e9cab46149','','','juice',24.4263,39.6009],
+['cafe','Testina','تستينا',4.9,126,'0xa389cea22fa530c1','','','dessert',24.4076,39.5971],
+['cafe','Oxygen Juice','عصير أوكسجين',4.8,146,'0xe8460aa49a467520','','','juice',24.4293,39.584],
+['cafe','Sagh Cup','صاغ كب',4.8,143,'0x56a6a8bc362471ba','','','coffee',24.43,39.589],
+['cafe','Gram Specialty','جرام مختص',4.9,111,'0xd0b6960176a7be85','','','coffee',24.4154,39.6002],
+['cafe','24 Cafe','24 كافيه',4.5,434,'0x24e7acd0acbd5683','','','coffee',24.4106,39.588],
+/* Uhud */
+['cafe','Shahi Madna','شاهي مدنا',4.7,204,'0x3eb8a820fa08b3e9','','','tea',24.5141,39.6145],
+['cafe','Tsukino','تسوكينو',5,67,'0x62f0c38f89bd7e01','','','coffee,matcha',24.4909,39.6221],
+['cafe','Shai Al-Mazaj (Al-Kuwaitiyah)','شاي المزاج (الكويتية)',4.8,45,'0xdb0218468711fa4b','','','tea',24.4917,39.6253],
+['cafe','Alwan Al-Thalj','ألوان الثلج',4.5,42,'0x3e02a8c7cc252b59','','','dessert',24.5025,39.6125],
+['cafe','Faseel Cafe','مقهى فسيل',4.2,642,'0xa17c3acd9f67f1ec','Has a kids\' play area.','فيه منطقة ألعاب للأطفال.','coffee,tea,dessert',24.4965,39.6029],
+/* Qiblatayn & Sultanah */
+['cafe','MAZ','ماز',4.7,1462,'0x6d51a2c2d6fde589','Kunafa and cheesecake.','كنافة وتشيز كيك.','coffee,dessert',24.4825,39.5713],
+['cafe','Savva','سافا',4.7,823,'0x8c75251d63b13c1','','','coffee,dessert',24.4927,39.5824],
+['cafe','Xir Cafe','مقهى إكسير',4.7,787,'0xeb28a4cc4b29d8a3','','','coffee,dessert',24.4884,39.5723],
+['cafe','Everly Bakery','إيفرلي بيكري',4.6,828,'0x57f1b1b6c646a417','','','coffee,dessert',24.4865,39.5773],
+['cafe','Tim Hortons (Petromin Al-Salam)','تيم هورتنز (بترومين السلام)',4.8,292,'0x5653b4fbfc481378','','','coffee',24.4679,39.5716],
+['cafe','Coffematics (Sultanah)','كوفيماتكس (سلطانة)',4.5,2775,'0x54630f7d402348fe','','','coffee,matcha,dessert',24.4883,39.5698],
+['cafe','SO!','سو!',4.6,488,'0x429467810696b230','','','coffee,matcha,dessert',24.4851,39.5747],
+['cafe','Los Cafe','لوس كوفي',4.6,352,'0xa402be4c4d4880a0','','','coffee',24.4839,39.5732],
+['cafe','Coffematics (Al-Aqiq)','كوفيماتكس (العقيق)',4.6,336,'0x50a5b49d6f5b72ce','','','coffee',24.4867,39.5881],
+['cafe','Shahi Fakher','شاهي فاخر',4.8,118,'0x72b75ced810eec97','','','tea',24.4608,39.5446],
+['cafe','Mood Lab (Al-Aqiq)','مود لاب (العقيق)',4.4,1468,'0x3155b642bd7e6f6c','Waffles.','وافل.','coffee,dessert',24.4885,39.5699],
+['cafe','Altin Tuy','آلتن توي',4.6,149,'0x9b91d99fcf3ff3f0','','','coffee',24.4901,39.581],
+/* north-west (Al Noor Mall area) */
+['cafe','44x Coffee (Al-Orouba)','فورتي فور اكس (العروبة)',4.7,1881,'0x2a5e766d2777e6de','','','coffee,dessert',24.4938,39.5926],
+['cafe','Suhaib Cafe (Al-Orouba Boulevard)','صهيب كافيه (بوليفارد العروبة)',4.7,816,'0xe48a969f8aaa9cbe','','','coffee,matcha,tea,dessert',24.4939,39.596],
+['cafe','Assin (north)','آسن (الشمال)',4.8,380,'0xc44c3abc6acd77bd','','','coffee',24.5128,39.5854],
+['cafe','ROLT','رولت',4.7,485,'0x955591b8555a378e','Donuts.','دونات.','coffee,dessert',24.4939,39.5927],
+['cafe','Fren Bakery','فرين بيكري',4.6,671,'0x1fe9f1838feaf9c3','Pastries and pies.','معجنات وفطائر.','coffee,dessert',24.4931,39.5935],
+['cafe','Decaf Coffee','ديكاف كوفي',4.5,889,'0x962811fedee298fd','','','coffee',24.5122,39.5864],
+['cafe','Dave Cafe (north)','ديڤ كافيه (الشمال)',4.7,223,'0x1423725ba1efde35','','','coffee',24.516,39.5723],
+['cafe','Ecleel Cafe (north)','كافيه إكليل (الشمال)',4.5,778,'0x77d9aa9dd5684516','Croissants and cakes.','كرواسون وكيك.','coffee,dessert',24.4961,39.5934],
+['cafe','Anan Coffee','عنان كافيه',4.9,99,'0x613d99f126672409','','','coffee',24.4996,39.585],
+['cafe','Elf Coffee','إلف كوفي',4.6,198,'0x870bc885a3efbef6','','','coffee',24.5129,39.5778],
+['cafe','Khazaf Specialty Coffee','خزف - قهوة مختصة',4.8,96,'0x7545f05886d93a61','','','coffee',24.4954,39.5852],
+['cafe','Suits Cafe (Al-Azhari)','سوتس كافيه (الأزهري)',4.7,122,'0x96fd2de30f6d3a12','','','coffee,matcha',24.4989,39.5829],
+/* east (Al Rashid Mall area) */
+['cafe','Booza Afandi','حلويات بوظة أفندي',4.7,933,'0xbb39bf83d846b788','Ice cream and sweets.','بوظة وحلويات.','dessert',24.4851,39.6405],
+['cafe','Berwaz Specialty Coffee','برواز - قهوة مختصة',4.9,237,'0x3461e9077e0bcc13','','','coffee',24.4963,39.6524],
+['cafe','Faq Cafe & Tools','فاق كافيه',4.8,306,'0x2ee4a9a25d009547','','','coffee',24.4694,39.6637],
+['cafe','Sense','سنس',4.7,421,'0xcb0a3821bf6f51d4','','','coffee,matcha,dessert',24.4688,39.6644],
+['cafe','SAIV Specialty Coffee','سايف قهوة مختصة',4.8,184,'0x28d32ace13af353d','','','coffee',24.4795,39.6405],
+['cafe','ela Roastery (Ring Road)','إلى - محمصة وقهوة مختصة (الدائري)',4.6,381,'0xe87c9ee4224cc5a6','','','coffee,tea,dessert',24.4749,39.6599],
+['cafe','Mahkour Tea (Al-Rabwah)','شاي محكور (الربوة)',4.7,193,'0xaa382826ca8f0c03','','','tea',24.4814,39.6525],
+['cafe','Abareeq Tea','شاي أباريق',4.5,537,'0x928ca783cab014b4','','','tea',24.4865,39.6632],
+['cafe','Dave Cafe (east)','ديڤ كافيه (الشرق)',4.7,129,'0x438fa53e9f87d96d','','','coffee',24.4777,39.6451],
+['cafe','Sky WWK','سكاي',4.7,129,'0x66b03ba5fc20414b','','','coffee',24.4901,39.6367],
+['cafe','Basim G Juices','باسم جي للعصيرات',4.5,302,'0x3073a4064c4b901d','','','juice',24.4782,39.6412],
+['cafe','Veranda Cafe','فارندا كافيه',4.5,291,'0x59d0b467d1a802b2','','','coffee',24.4788,39.6523]);
+
 /* ---------- neighbourhoods ---------- */
 const NB = [['central','المنطقة المركزية (حول الحرم)','Central area (around the Haram)',24.4675,39.6110],['quba','قباء','Quba',24.4420,39.6170],['awali','العوالي والجنوب الشرقي','Al-Awali & south-east',24.4330,39.6480],['south','العزيزية وجنوب المدينة','Al-Aziziyah & south',24.4200,39.6100],['uhud','أحد وسيد الشهداء','Uhud & Sayyid al-Shuhada',24.5000,39.6120],['west','القبلتين وسلطانة','Qiblatayn & Sultanah',24.4830,39.5820],['north','شمال غرب المدينة (النور مول)','North-west (Al Noor Mall area)',24.5020,39.5920],['east','شرق المدينة (الراشد مول)','East (Al Rashid Mall area)',24.4850,39.6450],['out','أطراف المدينة وخارجها','Outskirts & beyond',0,0]];
 const dkm = (a,b,c,d) => { const r = Math.PI/180, x = Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2; return 12742*Math.asin(Math.sqrt(x)) };
@@ -510,12 +625,12 @@ function nearHtml(p){
 function mealPick(at, used, cuisines, kind, drinks){ used = used || new Set();
   const chain = g => g[1].split(' (')[0], l = [];   /* one branch per chain, and nothing already suggested today */
   let list;
-  if (kind === 'coffee') list = cafePick(at, drinks);
+  if (kind === 'coffee' || kind === 'late') list = cafePick(at, drinks, kind === 'late');
   else { const tags = new Set((cuisines || []).flatMap(k => CUIS[k] || [])), pick = f => nearby(at.lat, at.lng, ['food'], 3, 80).filter(x => f(x[0][8]));
     if (kind !== 'breakfast') tags.delete('bfast');
     list = pick(t => tags.has(t)); if (list.length < 2) list = list.concat(pick(t => t === 'mixed')); if (!list.length) list = nearby(at.lat, at.lng, ['food'], 2, 12) }
   for (const x of list){ if (l.length < 2 && !used.has(chain(x[0]))){ used.add(chain(x[0])); l.push(x) } }
-  const has = g => kind === 'coffee' && drinks && drinks.length ? drinks.filter(d => ctags(g).includes(d)).map(d => DRINK[d][0]).join('') : '';
+  const has = g => (kind === 'coffee' || kind === 'late') && drinks && drinks.length ? drinks.filter(d => ctags(g).includes(d)).map(d => DRINK[d][0]).join('') : '';
   return l.length ? (lang === 'ar' ? 'قريب: ' : 'Nearby: ')+l.map(([g,k]) => gname(g)+' ★'+g[3]+' ('+fmtKm(k)+')'+(has(g) ? ' '+has(g) : '')).join(lang === 'ar' ? '، ' : ', ') : '' }
 
 /* ---------- drinks: what each café serves ----------
@@ -526,7 +641,9 @@ const DRINK = {coffee:['☕','قهوة','Coffee'], tea:['🫖','شاي','Tea'], 
 const ctags = g => g[0] === 'cafe' && g[8] ? g[8].split(',') : [];
 const drinkName = d => DRINK[d][lang === 'ar' ? 1 : 2];
 /* the cafés near you that serve what you picked: more of your drinks first, then rating; any café if none match */
-function cafePick(at, drinks){
+/* late: only cafés open after midnight (LATE), looking further out if needed */
+function cafePick(at, drinks, late){
+  if (late){ for (const r of [3, 6, 15]){ const l = nearby(at.lat, at.lng, ['cafe'], r, 300).filter(x => LATE[ghex(x[0])]); if (l.length >= 2 || r === 15) return l.sort((a,b) => a[1]-b[1]) } }
   const want = drinks && drinks.length ? drinks : ['coffee'];
   const find = km => nearby(at.lat, at.lng, ['cafe'], km, 300).map(x => [x, want.filter(d => ctags(x[0]).includes(d)).length]).filter(y => y[1] > 0)
     .sort((a,b) => b[1] - a[1] || (gscore(b[0][0]) - b[0][1]*0.08) - (gscore(a[0][0]) - a[0][1]*0.08)).map(y => y[0]);

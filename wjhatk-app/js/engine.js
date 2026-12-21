@@ -60,14 +60,15 @@ const PL = [
 ['funday','fun','فن داي (ألعاب أطفال)','Funday (kids\' amusement centre)',24.4243,39.5217,90,'a',16,24,-1,2,'l',0,'',''],
 ['majidi','shop','مركز المجيدي التجاري','Al Majidi Commercial Center',24.4713,39.6095,45,'e',9,24,-1,1,'l',0,'',''],
 ['alnoor','shop','النور مول','Al Noor Mall',24.4961,39.5956,90,'e',10,24,-1,2,'l',0,'',''],
-/* ترفيه وألعاب | entertainment. Locations, names and ratings from Google Maps (21 Dec 2026); opening hours are approximate, verify them */
+/* ترفيه وألعاب | entertainment. Locations, names, ratings and hours from Google Maps (21 Dec 2026); hours past 24 are after midnight (29 = 5:00 am).
+   Weekday hours are the usual Saturday–Wednesday ones; the cinema's and the amusement centres' hours are approximate */
 ['empire','fun','إمباير سينما (الراشد ميغا مول)','Empire Cinemas (Al Rashid Mega Mall)',24.4885,39.6495,150,'e',14,24,-1,2,'l',1,'السينما الوحيدة في المدينة، 10 صالات. احجز الفيلم والموعد مسبقاً','Madinah\'s only cinema, 10 screens. Book the film and time in advance'],
-['pinz','fun','بنز بولينج','Pinz Bowling',24.4938,39.5958,75,'e',14,26,-1,2,'l',1,'بولينج وألعاب إلكترونية','Bowling and arcade games'],
-['bowlwood','fun','بولينج وود','BowlingWood',24.5075,39.6557,75,'e',14,24,-1,2,'l',0,'',''],
-['bowlplanet','fun','مركز كوكب البولينج','Bowling Planet Center',24.4881,39.6464,75,'e',14,26,-1,2,'l',0,'',''],
-['trend','fun','ترند للبلياردو','TREND pool hall',24.4155,39.5895,60,'e',14,24,-1,1,'l',1,'بلياردو','Billiards'],
-['marsa','fun','نادي المرسى للبلياردو','Al-Marsa Billiards Club',24.4490,39.6262,60,'e',14,24,-1,1,'l',0,'',''],
-['billibar','fun','بيلي بار','BilliBar',24.4404,39.6746,60,'e',14,24,-1,1,'l',0,'بلياردو','Billiards'],
+['pinz','fun','بنز بولينج','Pinz Bowling',24.4938,39.5958,75,'e',16,26,-1,2,'l',1,'بولينج وألعاب إلكترونية','Bowling and arcade games'],
+['bowlwood','fun','بولينج وود','BowlingWood',24.5075,39.6557,75,'e',17.5,29.5,-1,2,'l',0,'',''],
+['bowlplanet','fun','مركز كوكب البولينج','Bowling Planet Center',24.4881,39.6464,75,'e',17,26,-1,2,'l',0,'',''],
+['trend','fun','ترند للبلياردو','TREND pool hall',24.4155,39.5895,60,'e',17,29,-1,1,'l',1,'بلياردو','Billiards'],
+['marsa','fun','نادي المرسى للبلياردو','Al-Marsa Billiards Club',24.4490,39.6262,60,'e',14,29,-1,1,'l',0,'',''],
+['billibar','fun','بيلي بار','BilliBar',24.4404,39.6746,60,'e',13,28.5,-1,1,'l',0,'بلياردو','Billiards'],
 ['sparkys','fun','سباركيز (الراشد ميغا مول)','Sparky\'s (Al Rashid Mega Mall)',24.4877,39.6497,90,'e',10,24,-1,2,'l',1,'ألعاب وملاهي داخلية للعائلة','Indoor rides and games for the family'],
 ['sparkys2','fun','سباركيز (غرب العزيزية)','Sparky\'s (south-west)',24.4274,39.5849,90,'e',10,24,-1,2,'l',0,'ألعاب وملاهي داخلية للعائلة','Indoor rides and games for the family'],
 ['hokair','fun','الحكير تايم','Al Hokair Time',24.4276,39.5851,90,'e',10,24,-1,2,'l',0,'ألعاب وملاهي','Rides and games'],
@@ -81,7 +82,7 @@ const PL = [
 ['sela','parks','جبل سلع','Jabal Sal\'',24.4754,39.5990,60,'m',6,18,0,0,'h',0,'صعود جبلي قصير، والأفضل في الصباح','A short climb, best in the morning'],
 ['baydaa','parks','منتزه البيضاء','Albaidha Public Park',24.6858,39.4502,90,'a',8,23,0,0,'m',0,'منتزه واسع بين التلال البركانية، على بعد 30 كم تقريباً','Large park among volcanic hills, about 30 km away'],
 ['wadijinn','parks','وادي الجن (البيضاء)','Wadi al-Jinn (Al-Baydaa)',24.6982,39.4654,60,'a',6,20,0,0,'l',0,'وادٍ شمال غرب المدينة، على بعد 30 كم تقريباً','Valley north-west of the city, about 30 km away'],
-['gamesclub','fun','قيمز كلوب','Games Club',24.4899,39.5832,60,'e',14,24,-1,1,'l',0,'',''],
+['gamesclub','fun','قيمز كلوب','Games Club',24.4899,39.5832,60,'e',14,26,-1,1,'l',0,'',''],
 ];
 const P = {};
 PL.forEach(r => { const [id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq] = r; P[id] = {id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq} });
@@ -91,7 +92,7 @@ const PLACES = PL.map(r => P[r[0]]);
 const DAY_HOURS = {
   5: {seerah:[16,22], archexh:[16,21], darmadinah:[16,21], hejaz:[16,22], quranc:null, datemkt:[16,22], datefarm:[16,18],
       souq:[16,24], mall:[16,24], safiyyah:[16,23], creation:[16,23], khair:[16,23], sirah:[16,23], qisat:[16,24], majidi:[16,24], alnoor:[16,24], qubafront:[16,24], funday:[16,24],
-      empire:[16,24], pinz:[16,26], bowlwood:[16,24], bowlplanet:[16,26], trend:[16,24], marsa:[16,24], billibar:[16,24], sparkys:[16,24], sparkys2:[16,24], hokair:[16,24], gamesclub:[16,24]}
+      empire:[16,24], pinz:[16,28], bowlwood:[17.5,24.5], bowlplanet:[17,28], trend:[17,29], marsa:[14,29], billibar:[16,28.5], sparkys:[16,24], sparkys2:[16,24], hokair:[16,24], gamesclub:[16,26]}
 };
 const dow = c => toD(c.start).getUTCDay();
 // hours past 24 run into the next morning (26 = 2:00 am); a place open around the clock stays open after midnight too
@@ -102,7 +103,7 @@ const KIDS = ['qubawalk','kfpark','mall','datefarm','hejaz','seerah','aqiq','dat
 const AREA = {central:{lat:24.4680,lng:39.6110},north:{lat:24.4950,lng:39.6100},east:{lat:24.4700,lng:39.6450},south:{lat:24.4420,lng:39.6170},west:{lat:24.4820,lng:39.5800}};
 const AREA_ICON = {central:'🕌',north:'⬆',east:'➡',south:'⬇',west:'⬅'};
 const HARAM = P.nabawi;
-const MEAL = {breakfast:{low:15,mid:35,high:80}, lunch:{low:30,mid:60,high:150}, dinner:{low:25,mid:60,high:150}, coffee:{low:10,mid:25,high:45}};
+const MEAL = {breakfast:{low:15,mid:35,high:80}, lunch:{low:30,mid:60,high:150}, dinner:{low:25,mid:60,high:150}, coffee:{low:10,mid:25,high:45}, late:{low:10,mid:25,high:45}};
 const nm = p => lang === 'ar' ? p.ar : p.en;
 const note = p => lang === 'ar' ? p.nar : p.nen;
 
@@ -255,6 +256,8 @@ function fixedBlocks(d,c){
     if (meal && meals.includes(meal[0])){ const m = {type:'meal',k:meal[0],start:ok ? b.start+b.dur : Math.max(d.start,pt[k]+meal[2]),dur:meal[1],loc:null}; if (fits(m) && m.start <= pt[k]+meal[2]+180) f.push(m) }
   }
   if (meals.includes('breakfast')){ const m = {type:'meal',k:'breakfast',start:d.start,dur:45,loc:null}; if (m.start <= 660 && fits(m) && !f.some(x => x.start < m.start+m.dur && x.start+x.dur > m.start)) f.push(m) }
+  // a late-night coffee at a café open after midnight, when the plan runs to 00:30 or later
+  if (meals.includes('coffee') && d.end >= 1470){ const m = {type:'meal',k:'late',start:Math.max(d.start,1425),dur:45,loc:null}; if (fits(m) && !f.some(x => x.start < m.start+m.dur && x.start+x.dur > m.start)) f.push(m) }
   f.sort((a,b) => a.start-b.start);
   // drop a meal that would run into a prayer (with 20 minutes to get there), so prayers keep their time
   for (let i = f.length-1; i >= 0; i--){ const m = f[i];

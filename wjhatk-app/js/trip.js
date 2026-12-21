@@ -24,7 +24,7 @@ function dayView(d, di, forPrint){
     } else {
       let ico = '', label = '', cls = 'soft';
       if (it.type === 'prayer'){ ico = '🕌'; cls = 'prayer'; label = `${T('p')[it.k]} <small style="display:inline">(${tf(it.adhan)}) ${esc(prayWhere(it))}</small>`; if (it.loc) at = it.loc }
-      if (it.type === 'meal'){ ico = {breakfast:'🥙',coffee:'☕'}[it.k] || '🍽'; label = T(it.k)[c.budget]; cost += MEAL[it.k][c.budget]*people;
+      if (it.type === 'meal'){ ico = {breakfast:'🥙',coffee:'☕',late:'🌙'}[it.k] || '🍽'; label = T(it.k)[c.budget]; cost += MEAL[it.k][c.budget]*people;
         const mp = mealPick(at, eaten, c.cuisines, it.k, c.drinks); if (mp) sub.push('📍 '+mp) }
       if (it.type === 'rest'){ ico = '🛏'; label = T('rest') }
       if (it.type === 'checkin'){ ico = '🧳'; label = T('checkin') }
@@ -177,7 +177,7 @@ function planRows(){
     let r = null;
     if (it.type === 'act'){ const p = P[it.id]; at = p; r = {ico:ICON[p.cat], t:nm(p), s:T('until')+' '+tf(it.e)} }
     else if (it.type === 'prayer'){ if (it.loc) at = it.loc; r = {ico:'🕌', t:T('p')[it.k]+' ('+tf(it.adhan)+')', s:prayWhere(it), pr:true} }
-    else if (it.type === 'meal'){ r = {ico:{breakfast:'🥙',coffee:'☕'}[it.k] || '🍽', t:T(it.k)[c.budget], s:[T('until')+' '+tf(it.e), mealPick(at, eaten, c.cuisines, it.k, c.drinks)].filter(Boolean).join(' · ')} }
+    else if (it.type === 'meal'){ r = {ico:{breakfast:'🥙',coffee:'☕',late:'🌙'}[it.k] || '🍽', t:T(it.k)[c.budget], s:[T('until')+' '+tf(it.e), mealPick(at, eaten, c.cuisines, it.k, c.drinks)].filter(Boolean).join(' · ')} }
     if (!r) continue;
     if (via){ r.s = via+' · '+r.s; via = '' }
     r.tm = tf(it.s); rows.push(r);
