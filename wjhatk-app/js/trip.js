@@ -66,7 +66,7 @@ function render(){
 // with a chosen restaurant the row names the meal only (breakfast, lunch...), since the place itself says what it serves
 const mealWhat = k => k === 'late' ? (lang === 'ar' ? 'قهوة آخر الليل' : 'Late-night coffee') : T('mealsN')[k];
 const mealIco = k => ({breakfast:'🥙',coffee:'☕',late:'🌙'}[k] || '🍽');
-const prayWhere = it => it.at === 'haram' ? T('prayHaram') : it.at ? T('prayAt')(lang === 'ar' ? it.at.ar : it.at.en) : T('prayNear');
+const prayWhere = it => it.at === 'haram' ? T('prayHaram') : it.at ? T('prayAt')(lang === 'ar' ? it.at.ar : it.at.en) : it.near ? T('prayNearX')(lang === 'ar' ? it.near[0] : it.near[1]) : T('prayNear');
 function guideBox(c){
   const g = c.guide, h = Math.round((endM(c)-toM(c.startTime))/30)/2, initials = g[lang].split(' ').map(w => w.replace(/^(Al-|ال)/,'')[0]).join('');
   return `<div class="guidecard"><span class="av">${esc(initials)}</span><span style="flex:1;min-width:0"><b>🧑‍🏫 ${T('yourGuide')}: ${esc(g[lang])}</b>

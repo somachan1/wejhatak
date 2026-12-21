@@ -340,10 +340,10 @@ function histMosques(){
 }
 // f: a prayer block; from: where the visitor is just before it; t (optional): when they leave from there.
 // With t, a place they cannot reach in time is skipped for the next one: the Haram, then a historic mosque, then the nearest mosque.
-// used (optional): the mosques already prayed at today, so each prayer is at a different one (the Haram is the exception: praying there again is the point of the visit)
+// used (optional): the mosques already prayed at today ('haram' for Masjid an-Nabawi), so each prayer is at a different one
 function prayPlan(f,from,c,t,used){
   const j = f.k === 'jumuah', opts = [];
-  if (km(from,HARAM) <= NEAR_HARAM) opts.push({at:'haram', loc:HARAM, start:f.adhan-(j?45:15), dur:j?90:40});
+  if (km(from,HARAM) <= NEAR_HARAM && !(used && used.has('haram'))) opts.push({at:'haram', loc:HARAM, start:f.adhan-(j?45:15), dur:j?90:40});
   let best = null, bk = HIST_KM;
   for (const m of histMosques()){ const k = km(from,m); if (k <= bk && !(used && used.has(m.en))){ bk = k; best = m } }
   if (best && travel(c,from,best,f.adhan-30).min <= HIST_MIN) opts.push({at:best, loc:best, start:f.adhan-(j?20:10), dur:j?60:35});
@@ -383,14 +383,15 @@ function layout(d,ids,c){
     // the Haram visit is planned around a prayer there, at the first prayer the visitor can reach it for:
     // the whole visit just before the prayer if it fits (wantH), otherwise pray there first and visit after (after)
     const hd = H && q.includes(H) ? dur(H,c) : 0, hs = isP ? f.adhan-(f.k === 'jumuah'?45:15) : 0;
-    const reach = isP && hd > 0 && cur+travel(c,loc,HARAM,cur).min <= hs;
+    // (once a prayer has been at the Haram, the next prayers go to other mosques and the visit is planned like any other place)
+    const reach = isP && hd > 0 && !prayed.has('haram') && cur+travel(c,loc,HARAM,cur).min <= hs;
     const wantH = reach && cur+travel(c,loc,HARAM,cur).min+hd <= hs, after = reach && !wantH;
     for (;;){
       let pick = -1, pl;
       // first try to keep the preferred prayer place; if nothing fits that way, let the visit fill the time and pray at a closer mosque
       for (const relax of isP ? [false, true] : [false]){ if (pick >= 0) break;
       for (let i = 0; i < q.length; i++){
-        const a = q[i], h = hoursOn(a,d.wd,d.pt); if (!h || (a === H && f.type !== 'end')) continue;
+        const a = q[i], h = hoursOn(a,d.wd,d.pt); if (!h || (a === H && f.type !== 'end' && !prayed.has('haram'))) continue;
         // the visit starts once the place is open and has to end before it closes (or before its midday break)
         const tr = travel(c,loc,a,cur); let s = fitIn(h, cur+tr.min, dur(a,c)); if (s < 0) continue;
         // outdoors: not between 12 and 4 pm; wait for 4 pm only if that is at most half an hour away
@@ -417,8 +418,10 @@ function layout(d,ids,c){
           if (e-s >= 30){ go(gl, s, tr); items.push({type:'meal',k:'coffee',rest:true,loc:gl,g,s,e}); cur = e; loc = gl }
           else eat.delete(mealChain(g)) } } }
     if (isP){ const pp = after ? {at:'haram', loc:HARAM, start:hs, dur:f.k === 'jumuah'?90:40} : prayPlan(f,loc,c,cur,prayed), tr = pp.loc ? travel(c,loc,pp.loc,cur) : {min:0}, s = Math.max(pp.start,cur+tr.min);
-      if (pp.at && pp.at !== 'haram') prayed.add(pp.at.en);
-      go(pp.loc, s, tr); items.push({...f,at:pp.at,loc:pp.loc,s,e:s+pp.dur}); cur = s+pp.dur; if (pp.loc) loc = pp.loc;
+      if (pp.at) prayed.add(pp.at === 'haram' ? 'haram' : pp.at.en);
+      // no named mosque close by: say which place the nearby mosque is close to (the last visit or meal), so each prayer reads as its own mosque
+      const lastAt = !pp.at && [...items].reverse().find(x => x.type === 'act' || (x.type === 'meal' && x.g)), near = !lastAt ? null : lastAt.type === 'act' ? [P[lastAt.id].ar, P[lastAt.id].en] : [lastAt.g[2], lastAt.g[1]];
+      go(pp.loc, s, tr); items.push({...f,at:pp.at,loc:pp.loc,near,s,e:s+pp.dur}); cur = s+pp.dur; if (pp.loc) loc = pp.loc;
       if (after){ // visit after the prayer, shortened (to at least 30 minutes) so it does not run into the next prayer or the end of the day
         const np = fb.slice(fi+1).find(b => b.type === 'prayer'), lim = Math.min(d.end, np ? np.adhan-(np.k === 'jumuah'?45:15) : d.end);
         let e = cur+hd; if (e > lim && lim-cur >= 30) e = lim;
