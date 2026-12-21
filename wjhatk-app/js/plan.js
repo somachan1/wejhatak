@@ -16,7 +16,7 @@ const VIEWS = {
       <label class="field"><span>${T('from')}</span><input type="time" id="fFrom" value="${S.startTime}" onchange="S.startTime=this.value;saveS();keepScroll(render)"></label>
       <label class="field"><span>${T('to')}</span><input type="time" id="fTo" value="${S.endTime}" onchange="S.endTime=this.value;saveS();keepScroll(render)"></label>
     </div>
-    ${toM(S.endTime) > toM(S.startTime) ? `<p class="hint" style="margin:-2px 0 10px">⏱ ${T('hoursN')(Math.round((toM(S.endTime)-toM(S.startTime))/30)/2)}</p>` : ''}` }),
+    ${!check('when') ? `<p class="hint" style="margin:-2px 0 10px">⏱ ${T('hoursN')(Math.round((endM(S)-toM(S.startTime))/30)/2)}${endM(S) > 1440 ? ' · '+T('nextDay') : ''}</p>` : ''}` }),
 
   who: () => ({ title:T('whoQ'), body:`
     <div class="opts two">${[['solo','🧍'],['couple','👫'],['family','👨‍👩‍👧'],['friends','👥']].map(([k,i]) => opt(S.group===k, `setGroup('${k}')`, i, T('groups')[k])).join('')}</div>
@@ -103,7 +103,8 @@ function chooseGuide(id){ S.guide = (S.guideList||[]).find(g => g.id === id) || 
 function check(id){
   if (id === 'when'){
     if (!S.start || !S.startTime || !S.endTime) return T('errDate');
-    if (toM(S.endTime)-toM(S.startTime) < 120) return T('errOrder');
+    if (endM(S) > 1440+LATE_END) return T('errLate');
+    if (endM(S)-toM(S.startTime) < 120) return T('errOrder');
   }
   if (id === 'cats' && !S.cats.length) return T('errCats');
   if (id === 'food' && S.meals.some(m => m !== 'coffee') && !S.cuisines.length) return T('errCuis');

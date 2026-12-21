@@ -64,7 +64,7 @@ ar: {
   reviewQ:'جاهز؟ راجع يومك', reviewH:'اضغط على أي سطر لتعديله.',
   rv:{guide:'المرشد',meals:'الوجبات',when:'اليوم والوقت',arrive:'البداية',depart:'المغادرة',who:'المسافرون',stay:'السكن',acts:'الأنشطة',pace:'الوتيرة',budget:'الميزانية',food:'الأكل'},
   prayHaram:'في المسجد النبوي', prayNear:'في أقرب مسجد', create:'أنشئ خطتي ✦',
-  errDate:'أدخل التاريخ والوقت.', errOrder:'يجب أن يكون وقت النهاية بعد البداية بساعتين على الأقل.',
+  errDate:'أدخل التاريخ والوقت.', errOrder:'يجب أن يكون وقت النهاية بعد البداية بساعتين على الأقل.', errLate:'يمكن أن تمتد الخطة بعد منتصف الليل حتى الساعة 4:00 صباحاً.', nextDay:'تنتهي بعد منتصف الليل 🌙',
   errLong:'الحد الأقصى للرحلة 14 يوماً.', errNone:'اختر نشاطاً واحداً على الأقل.', errCats:'اختر اهتماماً واحداً على الأقل.',
   placesCount:n=>n+' أماكن',
 
@@ -141,7 +141,7 @@ en: {
   reviewQ:'Ready? Review your day', reviewH:'Tap any line to change it.',
   rv:{guide:'Guide',meals:'Meals',when:'Day & time',arrive:'Start',depart:'Departure',who:'Travellers',stay:'Stay',acts:'Activities',pace:'Pace',budget:'Budget',food:'Food'},
   prayHaram:'at Masjid an-Nabawi', prayNear:'at the nearest mosque', create:'Create my plan ✦',
-  errDate:'Enter the date and time.', errOrder:'The end time must be at least 2 hours after the start.',
+  errDate:'Enter the date and time.', errOrder:'The end time must be at least 2 hours after the start.', errLate:'A plan can run past midnight until 4:00 am.', nextDay:'ends after midnight 🌙',
   errLong:'Trips can be up to 14 days.', errNone:'Choose at least one activity.', errCats:'Choose at least one interest.',
   placesCount:n=>n+' places',
 

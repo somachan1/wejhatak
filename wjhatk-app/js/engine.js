@@ -62,9 +62,9 @@ const PL = [
 ['alnoor','shop','النور مول','Al Noor Mall',24.4961,39.5956,90,'e',10,24,-1,2,'l',0,'',''],
 /* ترفيه وألعاب | entertainment. Locations, names and ratings from Google Maps (21 Dec 2026); opening hours are approximate, verify them */
 ['empire','fun','إمباير سينما (الراشد ميغا مول)','Empire Cinemas (Al Rashid Mega Mall)',24.4885,39.6495,150,'e',14,24,-1,2,'l',1,'السينما الوحيدة في المدينة، 10 صالات. احجز الفيلم والموعد مسبقاً','Madinah\'s only cinema, 10 screens. Book the film and time in advance'],
-['pinz','fun','بنز بولينج','Pinz Bowling',24.4938,39.5958,75,'e',14,24,-1,2,'l',1,'بولينج وألعاب إلكترونية','Bowling and arcade games'],
+['pinz','fun','بنز بولينج','Pinz Bowling',24.4938,39.5958,75,'e',14,26,-1,2,'l',1,'بولينج وألعاب إلكترونية','Bowling and arcade games'],
 ['bowlwood','fun','بولينج وود','BowlingWood',24.5075,39.6557,75,'e',14,24,-1,2,'l',0,'',''],
-['bowlplanet','fun','مركز كوكب البولينج','Bowling Planet Center',24.4881,39.6464,75,'e',14,24,-1,2,'l',0,'',''],
+['bowlplanet','fun','مركز كوكب البولينج','Bowling Planet Center',24.4881,39.6464,75,'e',14,26,-1,2,'l',0,'',''],
 ['trend','fun','ترند للبلياردو','TREND pool hall',24.4155,39.5895,60,'e',14,24,-1,1,'l',1,'بلياردو','Billiards'],
 ['marsa','fun','نادي المرسى للبلياردو','Al-Marsa Billiards Club',24.4490,39.6262,60,'e',14,24,-1,1,'l',0,'',''],
 ['billibar','fun','بيلي بار','BilliBar',24.4404,39.6746,60,'e',14,24,-1,1,'l',0,'بلياردو','Billiards'],
@@ -91,10 +91,11 @@ const PLACES = PL.map(r => P[r[0]]);
 const DAY_HOURS = {
   5: {seerah:[16,22], archexh:[16,21], darmadinah:[16,21], hejaz:[16,22], quranc:null, datemkt:[16,22], datefarm:[16,18],
       souq:[16,24], mall:[16,24], safiyyah:[16,23], creation:[16,23], khair:[16,23], sirah:[16,23], qisat:[16,24], majidi:[16,24], alnoor:[16,24], qubafront:[16,24], funday:[16,24],
-      empire:[16,24], pinz:[16,24], bowlwood:[16,24], bowlplanet:[16,24], trend:[16,24], marsa:[16,24], billibar:[16,24], sparkys:[16,24], sparkys2:[16,24], hokair:[16,24], gamesclub:[16,24]}
+      empire:[16,24], pinz:[16,26], bowlwood:[16,24], bowlplanet:[16,26], trend:[16,24], marsa:[16,24], billibar:[16,24], sparkys:[16,24], sparkys2:[16,24], hokair:[16,24], gamesclub:[16,24]}
 };
 const dow = c => toD(c.start).getUTCDay();
-function hoursOn(p, wd){ const h = DAY_HOURS[wd]; return h && p.id in h ? h[p.id] : [p.open, p.close] }
+// hours past 24 run into the next morning (26 = 2:00 am); a place open around the clock stays open after midnight too
+function hoursOn(p, wd){ const d = DAY_HOURS[wd], h = d && p.id in d ? d[p.id] : [p.open, p.close]; return h && h[0] === 0 && h[1] === 24 ? [0,48] : h }
 /* mosques are not an interest: the visitor meets them at prayer times (prayPlan), so rows with cat 'mosques' are never picked as visits */
 const CATS = ['haram','heritage','shop','parks','fun'], ICON = {heritage:'🏛',fun:'🎳',haram:'🕌',mosques:'🧭',battle:'⛰',museums:'🏛',food:'🍯',shop:'🛍',parks:'🌳'};
 const KIDS = ['qubawalk','kfpark','mall','datefarm','hejaz','seerah','aqiq','datemkt','funday','qisat','safiyyah','creation','princepark','qubafront','alnoor','qwpark','empire','pinz','bowlwood','bowlplanet','sparkys','sparkys2','hokair'];
@@ -194,7 +195,7 @@ const stay = c => AREA[c.area] || AREA.central;
 const dur = (a,c) => Math.round(a.dur*(c.elderly?1.2:1)*(c.kids>0?1.1:1)/5)*5;
 // open on the chosen day, and open for at least the visit length inside the chosen from–to window
 function openInWindow(p,c){ const h = hoursOn(p,dow(c)); if (!h) return false;
-  return Math.min(h[1]*60,toM(c.endTime))-Math.max(h[0]*60,toM(c.startTime)) >= dur(p,c) }
+  return Math.min(h[1]*60,endM(c))-Math.max(h[0]*60,toM(c.startTime)) >= dur(p,c) }
 function allowed(p,c){ return !blockedWhy(p,c) }
 function blockedWhy(p,c){
   if (c.elderly && p.walk === 'h') return T('noElderly');
@@ -208,11 +209,14 @@ function hoursTxt(p,c){ const h = hoursOn(p,dow(c)); return !h ? T('closedDay') 
 /* ---------- الأيام والأوقات الثابتة | days and fixed blocks ---------- */
 function tripDays(c){ return 1 }
 function nDaysTxt(n){ return n === 1 ? T('d1') : n === 2 ? T('d2') : n+' '+T('days') }
+// an end time at or before the start time is on the next day (a late-night plan), up to LATE_END
+const LATE_END = 4*60;
+function endM(c){ const s = toM(c.startTime), e = toM(c.endTime); return e <= s ? e+1440 : e }
 function spanTxt(c){ return tf(toM(c.startTime))+' – '+tf(toM(c.endTime)) }
 // the plan covers one day, from the chosen start time to the chosen end time
 function dayList(c){
   const dt = toD(c.start), wd = dt.getUTCDay();
-  return [{i:0, dt, wd, fri:wd===5, start:toM(c.startTime), end:toM(c.endTime),
+  return [{i:0, dt, wd, fri:wd===5, start:toM(c.startTime), end:endM(c),
            pt:prayerTimes(dt.getUTCFullYear(),dt.getUTCMonth()+1,dt.getUTCDate(),hijriMonth(dt)===9)}];
 }
 /* ---------- أين يصلي الزائر | where the visitor prays ----------
@@ -247,7 +251,8 @@ function fixedBlocks(d,c){
     const ok = fits(b); if (ok) f.push(b);
     // a meal follows its prayer; if the prayer is outside the hours, it goes at the usual time
     const meal = {dhuhr:['lunch',60,30], asr:['coffee',30,40], isha:['dinner',60,40]}[k];
-    if (meal && meals.includes(meal[0])){ const m = {type:'meal',k:meal[0],start:ok ? b.start+b.dur : Math.max(d.start,pt[k]+meal[2]),dur:meal[1],loc:null}; if (fits(m)) f.push(m) }
+    // (skipped when the plan starts more than 3 hours after its usual time: no lunch at 8 pm)
+    if (meal && meals.includes(meal[0])){ const m = {type:'meal',k:meal[0],start:ok ? b.start+b.dur : Math.max(d.start,pt[k]+meal[2]),dur:meal[1],loc:null}; if (fits(m) && m.start <= pt[k]+meal[2]+180) f.push(m) }
   }
   if (meals.includes('breakfast')){ const m = {type:'meal',k:'breakfast',start:d.start,dur:45,loc:null}; if (m.start <= 660 && fits(m) && !f.some(x => x.start < m.start+m.dur && x.start+x.dur > m.start)) f.push(m) }
   f.sort((a,b) => a.start-b.start);

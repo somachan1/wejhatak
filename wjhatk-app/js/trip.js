@@ -63,7 +63,7 @@ function render(){
 // the guide joins for the whole plan: fee = hourly rate × planned hours
 const prayWhere = it => it.at === 'haram' ? T('prayHaram') : it.at ? T('prayAt')(lang === 'ar' ? it.at.ar : it.at.en) : T('prayNear');
 function guideBox(c){
-  const g = c.guide, h = Math.round((toM(c.endTime)-toM(c.startTime))/30)/2, initials = g[lang].split(' ').map(w => w.replace(/^(Al-|ال)/,'')[0]).join('');
+  const g = c.guide, h = Math.round((endM(c)-toM(c.startTime))/30)/2, initials = g[lang].split(' ').map(w => w.replace(/^(Al-|ال)/,'')[0]).join('');
   return `<div class="guidecard"><span class="av">${esc(initials)}</span><span style="flex:1;min-width:0"><b>🧑‍🏫 ${T('yourGuide')}: ${esc(g[lang])}</b>
     <small>⭐ ${g.rating} · 🗣 ${g.langs.map(k => T('gLangs')[k]).join(lang==='ar'?'، ':', ')} · ${T('guideFee')(Math.round(g.rate*h), h)}</small></span></div>`;
 }
