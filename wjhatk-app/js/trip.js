@@ -57,9 +57,11 @@ function render(){
   $('#screen').innerHTML = `
     ${c.wantGuide && c.guide ? guideBox(c) : ''}
     ${left.length ? `<button class="badge ideas" onclick="openLeftover()">${T('moreIdeas')(left.length)}</button><div style="height:8px"></div>` : ''}
-    <div class="tl">${v.html}</div>
+    <div class="seg" role="tablist"><button role="tab" aria-selected="${view !== 'map'}" class="${view !== 'map' ? 'on' : ''}" onclick="setView('list')">${T('listV')}</button><button role="tab" aria-selected="${view === 'map'}" class="${view === 'map' ? 'on' : ''}" onclick="setView('map')">${T('mapV')}</button></div>
+    ${view === 'map' ? mapView(d, day) : `<div class="tl">${v.html}</div>`}
     ${ds.length > 1 && day === 0 ? `<p class="notice">↔ ${T('swipe')}</p>` : ''}
     <p class="notice">${T('disclaimer')}</p>`;
+  if (view === 'map') drawMap();
   $('#bottom').innerHTML = `<button class="secondary" style="flex:0 0 auto" onclick="exportImg()">${T('imgBtn')}</button><button class="primary" onclick="openAdd()">${T('add')}</button>`;
 }
 // the guide joins for the whole plan: fee = hourly rate × planned hours
@@ -76,7 +78,8 @@ function setDay(i){ day = i; render(); $('#screen').scrollTop = 0 }
 
 /* swipe between days */
 let sx = null, sy = null;
-$('#screen').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY }, {passive:true});
+// (not on the map, where a swipe moves the map)
+$('#screen').addEventListener('touchstart', e => { if (e.target.closest('.map')){ sx = null; return } sx = e.touches[0].clientX; sy = e.touches[0].clientY }, {passive:true});
 $('#screen').addEventListener('touchend', e => {
   if (sx === null || !PLAN) return;
   const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
@@ -247,4 +250,86 @@ function printPlan(){
     `<p>${T('disclaimer')}</p>`;
   window.print();
 }
+
+/* ---------- اليوم على الخريطة | the day on a map ----------
+   On the app's own website: a street map (Leaflet with OpenStreetMap tiles, loaded only when the map is opened).
+   Inside the Claude link (which blocks map tiles) or with no internet: a simple drawn map of the stops, the route and three landmarks. */
+let view = ls.get('wjhatkView') || 'list', STOPS = [], lmap = null, LL = null;
+function setView(v){ view = v; ls.set('wjhatkView', v); render() }
+// the day's stops in order, starting where the visitor stays; each one keeps how the visitor got there (mode)
+function mapStops(d, di){
+  const c = C(), h = stay(c), out = [{lat:h.lat, lng:h.lng, ico:'🏨', t:T('stayPt'), tm:tf(d.start), home:true}]; let mode = null;
+  for (const it of layout(d, PLAN.days[di], c).items){
+    if (it.type === 'travel'){ mode = it.mode; continue }
+    let s = null;
+    if (it.type === 'act'){ const p = P[it.id]; s = {lat:p.lat, lng:p.lng, ico:ICON[p.cat], t:nm(p), id:p.id} }
+    else if (it.type === 'meal' && it.g) s = {lat:it.loc.lat, lng:it.loc.lng, ico:mealIco(it.k), t:gname(it.g), url:gmapUrl(it.g)};
+    else if (it.type === 'prayer' && it.loc) s = {lat:it.loc.lat, lng:it.loc.lng, ico:'🕌', t:T('p')[it.k]+' · '+prayWhere(it)};
+    if (!s) continue;
+    s.tm = tf(it.s); s.mode = mode; mode = null;
+    const last = out[out.length-1];
+    if (km(last, s) < 0.05 && !last.home){ last.t += ' · '+s.t; continue }   // the same spot again (a visit after praying there)
+    out.push(s) }
+  return out }
+function mapView(d, di){
+  STOPS = mapStops(d, di);
+  const row = (s, i) => { const inner = `<span class="num ${s.home ? 'home' : ''}">${s.home ? '⌂' : i}</span><span class="tm">${esc(s.tm)}</span><span class="tx"><b>${s.ico} ${esc(s.t)}</b></span>`;
+    return s.id ? `<button class="trow" onclick="openAct('${s.id}')">${inner}<span class="chev">${lang === 'ar' ? '‹' : '›'}</span></button>`
+      : s.url ? `<a class="trow" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${s.url}">${inner}<span class="chev">↗</span></a>`
+      : `<div class="trow soft">${inner}</div>` };
+  return `<div class="map" id="map" dir="ltr"></div><p class="hint" id="mapNote" style="margin:6px 2px 8px;font-size:12px">${T('mapLeg')}</p><div class="tl">${STOPS.map(row).join('')}</div>` }
+const LEG = {walk:{color:'#195744', dash:'5 7'}, bus:{color:'#2563a8'}, taxi:{color:'#1f2a24'}, car:{color:'#1f2a24'}};
+function drawMap(){
+  const el = $('#map'); if (!el) return;
+  if (lmap){ lmap.remove(); lmap = null }
+  if (EMBED || navigator.onLine === false){ svgMap(el); return }
+  loadLeaflet().then(() => { if (document.body.contains(el)) leafMap(el) }).catch(() => { if (document.body.contains(el)) svgMap(el) }) }
+function loadLeaflet(){
+  if (window.L) return Promise.resolve(); if (LL) return LL;
+  return LL = new Promise((ok, no) => {
+    const base = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/', css = document.createElement('link'), s = document.createElement('script');
+    css.rel = 'stylesheet'; css.href = base+'leaflet.min.css'; document.head.appendChild(css);
+    const fail = () => { LL = null; no() };
+    s.src = base+'leaflet.min.js'; s.onload = () => window.L ? ok() : fail(); s.onerror = fail; document.head.appendChild(s);
+    setTimeout(() => { if (!window.L) fail() }, 8000) }) }
+function leafMap(el){
+  const L = window.L;   // Leaflet (the app's own L in common.js holds its texts)
+  el.innerHTML = '';
+  lmap = L.map(el, {attributionControl:true}); lmap.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(lmap);
+  STOPS.forEach((s, i) => {
+    if (i){ const g = LEG[s.mode] || LEG.walk; L.polyline([[STOPS[i-1].lat, STOPS[i-1].lng], [s.lat, s.lng]], {color:g.color, dashArray:g.dash || null, weight:4, opacity:.85}).addTo(lmap) }
+    L.marker([s.lat, s.lng], {icon:L.divIcon({className:'pin'+(s.home ? ' home' : ''), html:`<b>${s.home ? '⌂' : i}</b>`, iconSize:[28,28], iconAnchor:[14,14]})})
+      .addTo(lmap).bindPopup(`<div dir="auto"><b>${esc(s.tm)}</b> ${s.ico} ${esc(s.t)}</div>`) });
+  lmap.fitBounds(STOPS.map(s => [s.lat, s.lng]), {padding:[30,30], maxZoom:16}) }
+// the drawn map: the stops fitted to the box (with 1 km scale), the Prophet's Mosque, Quba and Uhud as landmarks when they are close
+function svgMap(el){
+  const W = el.clientWidth || 340, H = el.clientHeight || 300, pad = 30, lat0 = STOPS[0].lat, kx = Math.cos(lat0*Math.PI/180);
+  const xy = p => [p.lng*kx, -p.lat];
+  let b = STOPS.map(xy), x0 = Math.min(...b.map(p => p[0])), x1 = Math.max(...b.map(p => p[0])), y0 = Math.min(...b.map(p => p[1])), y1 = Math.max(...b.map(p => p[1]));
+  const marks = [P.nabawi, P.quba, P.uhud].filter(Boolean).filter(m => { const [x, y] = xy(m); return x > x0-0.015 && x < x1+0.015 && y > y0-0.015 && y < y1+0.015 });
+  for (const m of marks){ const [x, y] = xy(m); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) }
+  const minSpan = 0.012; if (x1-x0 < minSpan){ const m = (x0+x1)/2; x0 = m-minSpan/2; x1 = m+minSpan/2 } if (y1-y0 < minSpan){ const m = (y0+y1)/2; y0 = m-minSpan/2; y1 = m+minSpan/2 }
+  const k = Math.min((W-2*pad)/(x1-x0), (H-2*pad)/(y1-y0)), ox = (W-(x1-x0)*k)/2, oy = (H-(y1-y0)*k)/2;
+  let pt = p => { const [x, y] = xy(p); return [ox+(x-x0)*k, oy+(y-y0)*k] };
+  const kmPx = k*(1/111.32), green = getComputedStyle(document.documentElement).getPropertyValue('--g2').trim() || '#173d34';
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T('mapV'))}"><rect width="${W}" height="${H}" fill="#e9eee6"/>`;
+  for (let gx = ox%kmPx; gx < W; gx += kmPx) s += `<line x1="${gx}" y1="0" x2="${gx}" y2="${H}" stroke="#dce3d8"/>`;
+  for (let gy = oy%kmPx; gy < H; gy += kmPx) s += `<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="#dce3d8"/>`;
+  for (const m of marks){ const [x, y] = pt(m); s += `<rect x="${x-5}" y="${y-5}" width="10" height="10" transform="rotate(45 ${x} ${y})" fill="#b78c44"/>` }
+  // stops a few hundred metres apart would cover each other: each one that lands on an earlier one moves round it until it is clear
+  const at = [];
+  for (const p of STOPS){ let [x, y] = pt(p), a = 0, r = 0;
+    while (at.some(q => Math.hypot(q[0]-x, q[1]-y) < 24) && r < 120){ a += 1.1; r = 14+a*4; [x, y] = pt(p); x += r*Math.cos(a); y += r*Math.sin(a) }
+    at.push([Math.max(14, Math.min(W-14, x)), Math.max(14, Math.min(H-14, y))]) }
+  const pt0 = pt; pt = p => at[STOPS.indexOf(p)] || pt0(p);
+  STOPS.forEach((p, i) => { if (!i) return; const [ax, ay] = pt(STOPS[i-1]), [bx, by] = pt(p), g = LEG[p.mode] || LEG.walk;
+    s += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${g.color}" stroke-width="3.5" stroke-linecap="round" ${g.dash ? `stroke-dasharray="${g.dash}"` : ''} opacity=".85"/>` });
+  STOPS.forEach((p, i) => { const [x, y] = pt(p);
+    s += `<circle cx="${x}" cy="${y}" r="13" fill="${p.home ? '#b78c44' : green}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${p.home ? '⌂' : i}</text>` });
+  for (const m of marks){ const [x, y] = pt0(m); s += `<text x="${x}" y="${y+22}" text-anchor="middle" font-size="11" font-weight="700" fill="#6b5a35" stroke="#e9eee6" stroke-width="3" paint-order="stroke">${esc(nm(m))}</text>` }
+  const u = kmPx > W/3 ? 0.5 : kmPx < 40 ? 2 : 1, ul = u === 0.5 ? (lang === 'ar' ? '500 م' : '500 m') : u+(lang === 'ar' ? ' كم' : ' km');
+  s += `<line x1="12" y1="${H-14}" x2="${12+kmPx*u}" y2="${H-14}" stroke="#1f2a24" stroke-width="3"/><text x="12" y="${H-20}" font-size="11" fill="#1f2a24">${ul}</text></svg>`;
+  el.innerHTML = s;
+  const n = $('#mapNote'); if (n) n.textContent = T('mapSimple')+' '+T('mapLeg') }
 boot();
