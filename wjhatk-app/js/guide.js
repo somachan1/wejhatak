@@ -66,7 +66,7 @@ function item(g){
   const meta = [fNb === 'all' ? '📍 '+nbName(g.nb) : '', note].filter(Boolean).join(' · ');
   return `<button class="gitem ${TOP.has(g) ? 'top' : ''}" onclick="openPlace(${i})"><span class="ti">${GICON[g[0]]}</span>
     <span class="tx"><b>${esc(gname(g))}${TOP.has(g) ? `<span class="gtop">${t('top')}</span>` : ''}</b>${meta ? `<small>${esc(meta)}</small>` : ''}${g[0] === 'cafe' ? `<span class="dchips">${drinkChips(g)}</span>` : ''}</span>
-    <span class="rt">★ ${g[3]}<small>${g[4].toLocaleString('en-US')}</small></span></button>`;
+    ${g[4] ? `<span class="rt">★ ${g[3]}<small>${g[4].toLocaleString('en-US')}</small></span>` : ''}</button>`;
 }
 
 function openPlace(i){
@@ -74,11 +74,11 @@ function openPlace(i){
   const skip = gdec(g), near = g.lat ? [...nearby(g.lat, g.lng, ['food'], 1.2, 3, skip), ...nearby(g.lat, g.lng, ['cafe'], 1.2, 2, skip), ...nearby(g.lat, g.lng, SIGHTS, 1.5, 3, skip)] : [];
   openSheet(`<h3>${GICON[g[0]]} ${esc(gname(g))}</h3>
     <small class="hint">${esc(ar ? g[1] : g[2])}</small>
-    <p style="margin:8px 0 0"><b style="color:var(--gold2)">★ ${g[3]}</b> · ${g[4].toLocaleString('en-US')} ${t('reviews')}</p>
+    ${g[4] ? `<p style="margin:8px 0 0"><b style="color:var(--gold2)">★ ${g[3]}</b> · ${g[4].toLocaleString('en-US')} ${t('reviews')}</p>` : ''}
     <p style="margin:4px 0 0">📍 ${t('nb')}: ${esc(nbName(g.nb))}${cu ? ` · ${t('cu')}: ${esc(lab(cu))}` : ''}</p>
     ${g[0] === 'cafe' && ctags(g).length ? `<p class="dchips" style="margin:8px 0 0">${drinkChips(g)}</p><small class="hint">${t('tagsH')}</small>` : ''}
     ${note ? `<p style="margin:8px 0 0">${esc(note)}</p>` : ''}
-    ${near.length ? `<div class="label" style="margin-top:14px">${t('near')}</div><ul style="margin:4px 0;padding-inline-start:20px;line-height:1.8">${near.map(([x,k]) => `<li>${GICON[x[0]]} <a href="#" onclick="openPlace(${G.indexOf(x)});return false">${esc(gname(x))}</a> <small style="display:inline">★ ${x[3]} · ${fmtKm(k)}</small></li>`).join('')}</ul>` : ''}
+    ${near.length ? `<div class="label" style="margin-top:14px">${t('near')}</div><ul style="margin:4px 0;padding-inline-start:20px;line-height:1.8">${near.map(([x,k]) => `<li>${GICON[x[0]]} <a href="#" onclick="openPlace(${G.indexOf(x)});return false">${esc(gname(x))}</a> <small style="display:inline">${x[4] ? `★ ${x[3]} · ` : ''}${fmtKm(k)}</small></li>`).join('')}</ul>` : ''}
     <div class="acts"><a class="full main" target="_blank" rel="noopener" href="${gmapUrl(g)}">${t('open')}</a></div>`);
 }
 

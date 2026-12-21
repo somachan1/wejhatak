@@ -83,6 +83,16 @@ const PL = [
 ['baydaa','parks','منتزه البيضاء','Albaidha Public Park',24.6858,39.4502,90,'a',8,23,0,0,'m',0,'منتزه واسع بين التلال البركانية، على بعد 30 كم تقريباً','Large park among volcanic hills, about 30 km away'],
 ['wadijinn','parks','وادي الجن (البيضاء)','Wadi al-Jinn (Al-Baydaa)',24.6982,39.4654,60,'a',6,20,0,0,'l',0,'وادٍ شمال غرب المدينة، على بعد 30 كم تقريباً','Valley north-west of the city, about 30 km away'],
 ['gamesclub','fun','قيمز كلوب','Games Club',24.4899,39.5832,60,'e',14,26,-1,1,'l',0,'',''],
+/* مساجد وآبار تاريخية | historic mosques and wells (from the user's list; Google Maps, 21 Dec 2026; hours approximate) */
+['suqya','mosques','مسجد السقيا','Masjid al-Suqya',24.4608,39.6001,15,'x',6,22,0,0,'l',0,'بجوار محطة سكة الحجاز','Beside the Hejaz Railway station'],
+['fash','mosques','مسجد الفسح','Masjid al-Fash',24.5100,39.6129,15,'x',6,22,0,0,'m',0,'عند سفح جبل أحد','At the foot of Mount Uhud'],
+['usbah','mosques','مسجد العصبة (مسجد النور)','Masjid al-Usbah (Masjid an-Nur)',24.4309,39.6057,15,'x',6,22,0,0,'l',0,'قرب قباء، ومعه بئر الهجين','Near Quba, with the Al-Hajeen well'],
+['khatam','heritage','بئر الخاتم (بئر أريس)','Bir al-Khatam (Well of Aris)',24.4389,39.6166,20,'x',8,22,0,0,'l',1,'قرب مسجد قباء، وفيها سقط خاتم النبي ﷺ','Near Quba Mosque, where the Prophet\'s ﷺ ring fell'],
+['ihn','heritage','بئر العهن','Bir al-Ihn',24.4380,39.6296,20,'x',8,20,0,0,'l',0,'في العوالي','In Al-Awali'],
+['faqir','heritage','بئر الفقير (بئر سلمان الفارسي)','Well of Salman al-Farsi (Bir al-Faqir)',24.4446,39.6326,20,'x',8,20,0,0,'l',1,'في البستان الذي غرس فيه سلمان النخل','In the garden where Salman planted palms'],
+['mustazil','heritage','بستان المستظل وبئر عذق','Bustan al-Mustazil & Idhq Well',24.4386,39.6158,30,'x',8,22,0,0,'l',1,'بستان وبئر تاريخيان قرب قباء','Historic garden and well near Quba'],
+['ayr','parks','جبل عير','Jabal Ayr',24.4120,39.5659,60,'m',6,18,0,0,'h',0,'الحد الجنوبي لحرم المدينة، صعود جبلي والأفضل في الصباح','The southern boundary of Madinah\'s sanctuary; a climb, best in the morning'],
+['marbad','parks','مزرعة المربد','Al Marbad Farm',24.4418,39.6285,45,'m',8,17,-1,1,'m',0,'مزرعة نخيل في العوالي، مع تذوق التمور وشرائها','Palm farm in Al-Awali, with date tasting and a shop'],
 ];
 const P = {};
 PL.forEach(r => { const [id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq] = r; P[id] = {id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq} });
@@ -194,9 +204,14 @@ function busTrip(c,a,b,t){
 }
 const stay = c => AREA[c.area] || AREA.central;
 const dur = (a,c) => Math.round(a.dur*(c.elderly?1.2:1)*(c.kids>0?1.1:1)/5)*5;
-// open on the chosen day, and open for at least the visit length inside the chosen from–to window
+/* outdoor places (parks, nature, farms, open historic sites) are visited only before 12 pm or after 4 pm, out of the midday heat */
+const OUT_IDS = new Set(['uhud','rumat','baqi','ghars','rumah','banihara','saqifa','khatam','ihn','faqir','mustazil']), HEAT = [720, 960];
+const isOutdoor = p => p.cat === 'parks' || OUT_IDS.has(p.id);
+const inHeat = (s,e) => s < HEAT[1] && e > HEAT[0];
+// open on the chosen day, and open for at least the visit length inside the chosen from–to window (outside the midday heat if outdoors)
 function openInWindow(p,c){ const h = hoursOn(p,dow(c)); if (!h) return false;
-  return Math.min(h[1]*60,endM(c))-Math.max(h[0]*60,toM(c.startTime)) >= dur(p,c) }
+  const a = Math.max(h[0]*60,toM(c.startTime)), b = Math.min(h[1]*60,endM(c)), n = dur(p,c);
+  return isOutdoor(p) ? Math.min(b,HEAT[0])-a >= n || b-Math.max(a,HEAT[1]) >= n : b-a >= n }
 function allowed(p,c){ return !blockedWhy(p,c) }
 function blockedWhy(p,c){
   if (c.elderly && p.walk === 'h') return T('noElderly');
@@ -268,7 +283,7 @@ function fixedBlocks(d,c){
 
 /* ---------- ترتيب الأنشطة في اليوم | lay activities into a day ---------- */
 function layout(d,ids,c){
-  const items = [], q = ids.filter(id => P[id]).map(id => P[id]), H = q.find(a => a.id === 'nabawi'); let cur = d.start, loc = stay(c);
+  const items = [], q = ids.filter(id => P[id]).map(id => P[id]), H = q.find(a => a.id === 'nabawi'), eat = new Set(); let cur = d.start, loc = stay(c);
   const go = (to, s, tr) => { if (tr.min) items.push({type:'travel',s:s-tr.min,e:s,...tr}) };
   const fb = fixedBlocks(d,c);
   for (let fi = 0; fi < fb.length; fi++){
@@ -282,7 +297,10 @@ function layout(d,ids,c){
       let pick = -1, pl;
       for (let i = 0; i < q.length; i++){
         const a = q[i], h = hoursOn(a,d.wd); if (!h || (a === H && f.type !== 'end')) continue;
-        const tr = travel(c,loc,a,cur), s = Math.max(cur+tr.min,h[0]*60), e = s+dur(a,c);
+        const tr = travel(c,loc,a,cur); let s = Math.max(cur+tr.min,h[0]*60);
+        // outdoors: not between 12 and 4 pm; wait for 4 pm only if that is at most half an hour away
+        if (isOutdoor(a) && inHeat(s, s+dur(a,c))){ if (HEAT[1]-s > 30) continue; s = HEAT[1] }
+        const e = s+dur(a,c);
         let ok;
         if (wantH || after) ok = e+travel(c,a,HARAM,e).min+(wantH ? hd : 0) <= hs;
         else if (isP){ const pp = prayPlan(f,a,c); ok = e+(pp.loc ? travel(c,a,pp.loc,e).min : 0) <= pp.start }
@@ -303,9 +321,12 @@ function layout(d,ids,c){
         let e = cur+hd; if (e > lim && lim-cur >= 30) e = lim;
         items.push({type:'act',id:H.id,s:cur,e,haramPrayer:true}); cur = e; q.splice(q.indexOf(H),1) }
       continue }
-    const tr = f.loc ? travel(c,loc,f.loc,cur) : {min:0}, s = Math.max(f.start,cur+tr.min);
-    go(f.loc, s, tr);
-    items.push({...f,s,e:s+f.dur}); cur = s+f.dur; if (f.loc) loc = f.loc;
+    // a meal goes to one restaurant or café near where the visitor is (mealPlace in places.js); the travel there is counted,
+    // and the meal ends on time if it can (it keeps at least 60% of its length)
+    let fm = f; if (f.type === 'meal' && typeof mealPlace === 'function'){ const g = mealPlace(loc, eat, c, f.k); if (g) fm = {...f, loc:{lat:g.lat, lng:g.lng}, g} }
+    const tr = fm.loc ? travel(c,loc,fm.loc,cur) : {min:0}, s = Math.max(fm.start,cur+tr.min), e = fm.type === 'meal' ? Math.max(fm.start+fm.dur, s+Math.ceil(fm.dur*0.6/5)*5) : s+fm.dur;
+    go(fm.loc, s, tr);
+    items.push({...fm,s,e}); cur = e; if (fm.loc) loc = fm.loc;
     if (f.type === 'depart') break;
   }
   return {items, overflow:q.map(a => a.id)};

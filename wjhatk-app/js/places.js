@@ -584,6 +584,19 @@ G.push(
 ['cafe','Basim G Juices','باسم جي للعصيرات',4.5,302,'0x3073a4064c4b901d','','','juice',24.4782,39.6412],
 ['cafe','Veranda Cafe','فارندا كافيه',4.5,291,'0x59d0b467d1a802b2','','','coffee',24.4788,39.6523]);
 
+/* ---------- historic mosques, wells and valleys (from the user's list; Google Maps, 21 Dec 2026) ---------- */
+G.push(
+['holy','Masjid al-Fash','مسجد الفسح',4.9,996,'0xe73388ab22cc24d3','Small mosque at the foot of Mount Uhud, near the battlefield.','مسجد صغير عند سفح جبل أحد قرب موقع الغزوة.','',24.5100,39.6129],
+['holy','Masjid al-Usbah (Masjid an-Nur)','مسجد العصبة (مسجد النور)',4.7,373,'0x80c18be1b8374ee8','Near Quba, where the first emigrants settled; with the Al-Hajeen well.','قرب قباء حيث نزل أوائل المهاجرين، ومعه بئر الهجين.','',24.4309,39.6057],
+['holy','Masjid al-Suqya','مسجد السقيا',4.6,106,'0xcfdccb1cadb71179','Small historic mosque beside the Hejaz Railway station, linked to the march to Badr.','مسجد تاريخي صغير بجوار محطة سكة الحجاز، مرتبط بالخروج إلى بدر.','',24.4608,39.6001],
+['history','Bir al-Khatam (Well of Aris)','بئر الخاتم (بئر أريس)',4.8,605,'0x8c14a8a81f07bd3e','Near Quba Mosque; the well where the Prophet\'s ﷺ ring fell from Uthman\'s hand.','قرب مسجد قباء، وفيها سقط خاتم النبي ﷺ من يد عثمان رضي الله عنه.','',24.4389,39.6166],
+['history','Well of Salman al-Farsi (Bir al-Faqir)','بئر الفقير (بئر سلمان الفارسي)',4.7,1014,'0xa1d3baf584cce47e','In the garden where Salman al-Farsi planted the palms that freed him.','في البستان الذي غرس فيه سلمان الفارسي النخل ليعتق نفسه.','',24.4446,39.6326],
+['history','Bir al-Ihn','بئر العهن',4.6,541,'0x6e20d27331d59714','Historic well in Al-Awali (Al-Yusayrah).','بئر تاريخية في العوالي (اليسيرة).','',24.4380,39.6296],
+['history','Bustan al-Mustazil & Idhq Well','بستان المستظل وبئر عذق',4.4,3649,'0x6c031c507a2896c6','Historic garden and well near Quba.','بستان وبئر تاريخيان قرب قباء.','',24.4386,39.6158],
+['nature','Jabal Ayr','جبل عير',4.2,745,'0xfb69ba97ba78f6b2','The mountain marking the southern boundary of Madinah\'s sanctuary (haram), south of the city.','الجبل الذي يحد حرم المدينة من الجنوب، جنوب المدينة.','',24.4120,39.5659],
+['nature','Wadi Buthan','وادي بطحان',0,0,'0x2b70a6aa86af87f6','One of Madinah\'s valleys, mentioned in hadith; runs through the south of the city.','من أودية المدينة الوارد ذكرها في الحديث، ويمر بجنوب المدينة.','',24.4108,39.6402],
+['trip','Bir al-Rawha','بئر الروحاء',0,0,'0x654fab888f56fd40','About 70 km south-west on the old road to Makkah and Badr.','على بعد 70 كم تقريباً جنوب غرب المدينة، على الطريق القديم إلى مكة وبدر.','',24.0746,39.1674]);
+
 /* ---------- neighbourhoods ---------- */
 const NB = [['central','المنطقة المركزية (حول الحرم)','Central area (around the Haram)',24.4675,39.6110],['quba','قباء','Quba',24.4420,39.6170],['awali','العوالي والجنوب الشرقي','Al-Awali & south-east',24.4330,39.6480],['south','العزيزية وجنوب المدينة','Al-Aziziyah & south',24.4200,39.6100],['uhud','أحد وسيد الشهداء','Uhud & Sayyid al-Shuhada',24.5000,39.6120],['west','القبلتين وسلطانة','Qiblatayn & Sultanah',24.4830,39.5820],['north','شمال غرب المدينة (النور مول)','North-west (Al Noor Mall area)',24.5020,39.5920],['east','شرق المدينة (الراشد مول)','East (Al Rashid Mall area)',24.4850,39.6450],['out','أطراف المدينة وخارجها','Outskirts & beyond',0,0]];
 const dkm = (a,b,c,d) => { const r = Math.PI/180, x = Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2; return 12742*Math.asin(Math.sqrt(x)) };
@@ -598,7 +611,7 @@ const gmapUrl = g => g[5] ? 'https://maps.google.com/?cid='+gdec(g) : 'https://w
 const nbName = k => (NB.find(n => n[0] === k) || NB[8])[lang === 'ar' ? 1 : 2];
 
 /* the exact Google Maps place for each planner stop */
-const PCID = {khalidiyah:'10459294939745465729',qaswa:'12188892160880450712',qanat:'9280331512366700660',uhudview:'12948011963290707053',sela:'8534660275296973691',baydaa:'8697821913608094895',wadijinn:'282433822745633551',datefarm:'2420421057693247907',aliya:'8892241074692419250',ajwafarm:'12122798117198451786',salman:'8332256002064625962',
+const PCID = {suqya:'14978069784761405817',fash:'16659809715178185939',usbah:'9277850508934467304',khatam:'10093878104872697150',ihn:'7935573935625967380',faqir:'11660869423850120318',mustazil:'7783095712998790854',ayr:'18116216136905848498',khalidiyah:'10459294939745465729',qaswa:'12188892160880450712',qanat:'9280331512366700660',uhudview:'12948011963290707053',sela:'8534660275296973691',baydaa:'8697821913608094895',wadijinn:'282433822745633551',datefarm:'2420421057693247907',aliya:'8892241074692419250',ajwafarm:'12122798117198451786',salman:'8332256002064625962',
   empire:'6117437795056528283',pinz:'10766515569159266512',bowlwood:'14631881498471831797',bowlplanet:'13833881032853439277',trend:'2601862881861517409',marsa:'369674837449279943',billibar:'18036909649065555056',sparkys:'921985599192624490',sparkys2:'7861752000532760890',hokair:'7020244108418304747',gamesclub:'3152359475011524510',
   nabawi:'4164084360606748207',quba:'7550015683493755470',qiblatain:'15727014482807593534',uhud:'5498450492024269087',rumat:'9926883612078003154',sab3:'16434854115162004954',ghamama:'9906442453783030358',jumuah:'1054591198533393633',saqifa:'7295829937512191148',
   seerah:'16987222150058120948',darmadinah:'10144107613328840979',hejaz:'18002810918518369525',quranc:'8473997865014230579',datemkt:'7372467700484152022',qubawalk:'3506170333292675420',kfpark:'4337791356463799228',aqiq:'9634829646053658592',mall:'17930843216312576989'};
@@ -611,7 +624,7 @@ function nearby(lat, lng, cats, maxKm, n, skip){
     .filter(x => x[1] <= maxKm).sort((a,b) => gscore(b[0]) - gscore(a[0])).slice(0, n);
 }
 const fmtKm = k => k < 1 ? Math.max(50, Math.round(k*20)*50)+(lang === 'ar' ? ' م' : ' m') : k.toFixed(1)+(lang === 'ar' ? ' كم' : ' km');
-const nearItem = ([g,k]) => `<li><a target="_blank" rel="noopener" href="${gmapUrl(g)}">${esc(gname(g))}</a> <small style="display:inline">★ ${g[3]} (${g[4].toLocaleString('en-US')}) · ${fmtKm(k)}</small></li>`;
+const nearItem = ([g,k]) => `<li><a target="_blank" rel="noopener" href="${gmapUrl(g)}">${esc(gname(g))}</a> <small style="display:inline">${g[4] ? `★ ${g[3]} (${g[4].toLocaleString('en-US')}) · ` : ''}${fmtKm(k)}</small></li>`;
 const SIGHTS = ['holy','history','museum','walk','family','shop','farm'];
 /* the "nearby" part of a stop's sheet on the trip screen */
 function nearHtml(p){
@@ -622,13 +635,23 @@ function nearHtml(p){
 }
 /* a meal slot: the best-rated restaurants near where you are */
 /* kind: the meal (coffee → cafés); cuisines: the visitor's choices (CUIS in engine.js). Falls back to popular mixed menus, then to anything. */
+const mealChain = g => g[1].split(' (')[0];
+/* the candidates for a meal near `at`: [g, km] pairs, best first */
+function mealList(at, cuisines, kind, drinks){
+  if (kind === 'coffee' || kind === 'late') return cafePick(at, drinks, kind === 'late');
+  const tags = new Set((cuisines || []).flatMap(k => CUIS[k] || [])), pick = f => nearby(at.lat, at.lng, ['food'], 3, 80).filter(x => f(x[0][8]));
+  if (kind !== 'breakfast') tags.delete('bfast');
+  let list = pick(t => tags.has(t)); if (list.length < 2) list = list.concat(pick(t => t === 'mixed')); if (!list.length) list = nearby(at.lat, at.lng, ['food'], 2, 12);
+  return list }
+/* the one place for a meal: among the best matches, a good rating close by (each km counts like 0.15 of a star),
+   one branch per chain and nothing already chosen today. Used by layout() in engine.js. */
+function mealPlace(at, used, c, kind){
+  const l = mealList(at, c.cuisines, kind, c.drinks).slice(0, 15).sort((a,b) => (gscore(b[0])-0.15*b[1]) - (gscore(a[0])-0.15*a[1]));
+  const x = l.find(x => !used.has(mealChain(x[0]))); if (!x) return null;
+  used.add(mealChain(x[0])); return x[0] }
 function mealPick(at, used, cuisines, kind, drinks){ used = used || new Set();
-  const chain = g => g[1].split(' (')[0], l = [];   /* one branch per chain, and nothing already suggested today */
-  let list;
-  if (kind === 'coffee' || kind === 'late') list = cafePick(at, drinks, kind === 'late');
-  else { const tags = new Set((cuisines || []).flatMap(k => CUIS[k] || [])), pick = f => nearby(at.lat, at.lng, ['food'], 3, 80).filter(x => f(x[0][8]));
-    if (kind !== 'breakfast') tags.delete('bfast');
-    list = pick(t => tags.has(t)); if (list.length < 2) list = list.concat(pick(t => t === 'mixed')); if (!list.length) list = nearby(at.lat, at.lng, ['food'], 2, 12) }
+  const chain = mealChain, l = [];   /* one branch per chain, and nothing already suggested today */
+  const list = mealList(at, cuisines, kind, drinks);
   for (const x of list){ if (l.length < 2 && !used.has(chain(x[0]))){ used.add(chain(x[0])); l.push(x) } }
   const has = g => (kind === 'coffee' || kind === 'late') && drinks && drinks.length ? drinks.filter(d => ctags(g).includes(d)).map(d => DRINK[d][0]).join('') : '';
   return l.length ? (lang === 'ar' ? 'قريب: ' : 'Nearby: ')+l.map(([g,k]) => gname(g)+' ★'+g[3]+' ('+fmtKm(k)+')'+(has(g) ? ' '+has(g) : '')).join(lang === 'ar' ? '، ' : ', ') : '' }

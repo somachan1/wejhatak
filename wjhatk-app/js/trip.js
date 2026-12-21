@@ -17,6 +17,10 @@ function dayView(d, di, forPrint){
       if (it.mode === 'taxi') cost += Math.round(10+2*it.k); if (it.mode === 'bus') cost += BUS_FARE*it.bus.legs.length; continue }
     const sub = []; if (via){ sub.push(via); via = '' }
     const end = it.e > it.s ? T('until')+' '+tf(it.e) : '';
+    // a meal at one chosen restaurant or café (layout() picks it): its name and rating, and a tap opens it on the map
+    if (it.type === 'meal' && it.g){ const g = it.g; at = it.loc; cost += MEAL[it.k][c.budget]*people;
+      html += `<a class="trow" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${gmapUrl(g)}"><span class="tm">${tf(it.s)}</span><span class="ti">${mealIco(it.k)}</span><span class="tx"><b>${esc(gname(g))}${g[3] ? ` <small style="display:inline">★ ${g[3]}</small>` : ''}</b><small>${[T(it.k)[c.budget], end, ...sub].filter(Boolean).join(' · ')}</small></span><span class="chev">${forPrint ? '' : '↗'}</span></a>`;
+      continue }
     if (it.type === 'act'){
       const p = P[it.id]; at = p; if (p.cost > 0) cost += p.cost*people;
       if (p.cost < 0) sub.push('💳 '+T('checkFee'));
@@ -24,7 +28,7 @@ function dayView(d, di, forPrint){
     } else {
       let ico = '', label = '', cls = 'soft';
       if (it.type === 'prayer'){ ico = '🕌'; cls = 'prayer'; label = `${T('p')[it.k]} <small style="display:inline">(${tf(it.adhan)}) ${esc(prayWhere(it))}</small>`; if (it.loc) at = it.loc }
-      if (it.type === 'meal'){ ico = {breakfast:'🥙',coffee:'☕',late:'🌙'}[it.k] || '🍽'; label = T(it.k)[c.budget]; cost += MEAL[it.k][c.budget]*people;
+      if (it.type === 'meal'){ ico = mealIco(it.k); label = T(it.k)[c.budget]; cost += MEAL[it.k][c.budget]*people;
         const mp = mealPick(at, eaten, c.cuisines, it.k, c.drinks); if (mp) sub.push('📍 '+mp) }
       if (it.type === 'rest'){ ico = '🛏'; label = T('rest') }
       if (it.type === 'checkin'){ ico = '🧳'; label = T('checkin') }
@@ -61,6 +65,7 @@ function render(){
   $('#bottom').innerHTML = `<button class="secondary" style="flex:0 0 auto" onclick="exportImg()">${T('imgBtn')}</button><button class="primary" onclick="openAdd()">${T('add')}</button>`;
 }
 // the guide joins for the whole plan: fee = hourly rate × planned hours
+const mealIco = k => ({breakfast:'🥙',coffee:'☕',late:'🌙'}[k] || '🍽');
 const prayWhere = it => it.at === 'haram' ? T('prayHaram') : it.at ? T('prayAt')(lang === 'ar' ? it.at.ar : it.at.en) : T('prayNear');
 function guideBox(c){
   const g = c.guide, h = Math.round((endM(c)-toM(c.startTime))/30)/2, initials = g[lang].split(' ').map(w => w.replace(/^(Al-|ال)/,'')[0]).join('');
@@ -88,6 +93,7 @@ function openAct(id){
   openSheet(`<h3>${ICON[p.cat]} ${esc(nm(p))}</h3>
     <small class="hint">${it ? tf(it.s)+' – '+tf(it.e) : T('dayOver')}${p.cost < 0 ? ' · 💳 '+T('checkFee') : ''}<br>🕘 ${T('openHours')}: ${hoursTxt(p,c)}</small>
     ${note(p) ? `<p style="margin:6px 0 0">${esc(note(p))}</p>` : ''}
+    ${typeof isOutdoor === 'function' && isOutdoor(p) ? `<p class="hint" style="margin:6px 0 0">${T('outdoorH')}</p>` : ''}
     ${busHtml(p, c, tr)}
     ${nearHtml(p)}
     <div class="acts">
@@ -161,7 +167,7 @@ function planText(){
     lines.push('', T('dayTypes')[c.dayType||'wd']+' · '+spanTxt(c));
     if (c.wantGuide && c.guide) lines.push('🧑‍🏫 '+T('yourGuide')+': '+c.guide[lang]+' · '+c.guide.rate+' '+T('perHour'));
     for (const it of layout(d, PLAN.days[i], c).items){
-      const label = it.type === 'act' ? nm(P[it.id]) : it.type === 'prayer' ? T('p')[it.k]+' ('+tf(it.adhan)+') '+prayWhere(it) : it.type === 'meal' ? T(it.k)[c.budget]
+      const label = it.type === 'act' ? nm(P[it.id]) : it.type === 'prayer' ? T('p')[it.k]+' ('+tf(it.adhan)+') '+prayWhere(it) : it.type === 'meal' ? T(it.k)[c.budget]+(it.g ? ': '+gname(it.g) : '')
         : it.type === 'rest' ? T('rest') : it.type === 'checkin' ? T('checkin') : it.type === 'depart' ? T('depart')[c.leave] : '';
       if (label) lines.push(tf(it.s)+'  '+label);
     }
@@ -177,7 +183,8 @@ function planRows(){
     let r = null;
     if (it.type === 'act'){ const p = P[it.id]; at = p; r = {ico:ICON[p.cat], t:nm(p), s:T('until')+' '+tf(it.e)} }
     else if (it.type === 'prayer'){ if (it.loc) at = it.loc; r = {ico:'🕌', t:T('p')[it.k]+' ('+tf(it.adhan)+')', s:prayWhere(it), pr:true} }
-    else if (it.type === 'meal'){ r = {ico:{breakfast:'🥙',coffee:'☕',late:'🌙'}[it.k] || '🍽', t:T(it.k)[c.budget], s:[T('until')+' '+tf(it.e), mealPick(at, eaten, c.cuisines, it.k, c.drinks)].filter(Boolean).join(' · ')} }
+    else if (it.type === 'meal' && it.g){ at = it.loc; r = {ico:mealIco(it.k), t:gname(it.g)+(it.g[3] ? ' ★'+it.g[3] : ''), s:T(it.k)[c.budget]+' · '+T('until')+' '+tf(it.e)} }
+    else if (it.type === 'meal'){ r = {ico:mealIco(it.k), t:T(it.k)[c.budget], s:[T('until')+' '+tf(it.e), mealPick(at, eaten, c.cuisines, it.k, c.drinks)].filter(Boolean).join(' · ')} }
     if (!r) continue;
     if (via){ r.s = via+' · '+r.s; via = '' }
     r.tm = tf(it.s); rows.push(r);
