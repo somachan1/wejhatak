@@ -147,6 +147,11 @@ const PL = [
 ['qubasouq','shop','سوق قباء المدينة','Quba City Souq',24.4388,39.6180,40,'m',7,19,-1,1,'l',0,'سوق بجوار مسجد قباء','Market next to Quba Mosque'],
 ['oberoi','shop','مول أوبروي التجاري','Oberoi Mall',24.4714,39.6130,40,'e',9,24,-1,1,'l',0,'',''],
 ['citymall','shop','سيتي مول','City Mall',24.4569,39.6087,45,'e',16.5,24,-1,1,'l',0,'',''],
+/* more in Al-Awali (Google Maps, 22 Dec 2026) */
+['haras','heritage','بئر حرس (بئر علي)','Bir Haras (Bir Ali)',24.4452,39.6271,20,'m',6,22,0,0,'l',0,'بئر تاريخية بين مزارع العوالي','Historic well in the Al-Awali farms'],
+['awffarm','parks','مزرعة الصحابي عبدالرحمن بن عوف','Abdulrahman ibn Awf Farm',24.4341,39.6299,45,'m',8.75,24,-1,1,'m',0,'مزرعة ومحل تمور','Date farm and shop'],
+['khawaja','parks','عجوة العالية (مزارع خواجة)','Ajwa Al-Aliya (Khawaja Farms)',24.4328,39.6232,45,'m',7,22,-1,1,'m',0,'مزرعة عجوة','Ajwa farm'],
+['badrani','fun','ملاهي الطفل المغامر (البدراني)','Al-Tifl al-Mughamir (Al-Badrani)',24.4470,39.6806,60,'e',16,24,-1,1,'l',0,'ملاهي أطفال','Children\'s rides'],
 ];
 const P = {};
 PL.forEach(r => { const [id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq] = r; P[id] = {id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq} });
@@ -180,6 +185,7 @@ const GHOURS = {
   chuck:{d:[14,24], 4:[12,25], 5:[13,25]}, kinetic:{d:[16,24], 5:[14,24], 6:[14,24]}, sultana:{d:[10,24], 5:[16,24]},
   mazaya:{d:[8,24]}, qubablvd:{d:[10,24], 5:[16,24]}, hakaya:{d:[14,25]}, nemo:{d:[15,24], 4:[16,25], 5:[16,25]}, drivemode:{d:[16,28]},
   manuscripts:{d:[8,20.5], 5:null}, qubasouq:{d:[7,19]}, oberoi:{d:[9,24]}, citymall:{d:[9.25,12,16.5,24], 5:[16.5,24]},
+  awffarm:{d:[8.75,24], 0:[8.75,24.75], 5:null}, khawaja:{d:[7,22]}, badrani:{d:[16,24]},
   // not on Google Maps: Empire's first show is about 10 am (elCinema) and the mall closes at 1 am; Khair Al-Khalq is in the As Safiyyah building, so its hours
   empire:{d:[10,25], 5:[14,25]}, khair:{d:[7,23.5], 5:[13,24]}
 };
@@ -298,7 +304,7 @@ function busTrip(c,a,b,t){
 const stay = c => AREA[c.area] || AREA.central;
 const dur = (a,c) => Math.round(a.dur*(c.elderly?1.2:1)*(c.kids>0?1.1:1)/5)*5;
 /* outdoor places (parks, nature, farms, open historic sites) are visited only before 12 pm or after 4 pm, out of the midday heat */
-const OUT_IDS = new Set(['ihab','qubacastle','qurayza','waqif','uhudcave','uhud','rumat','baqi','ghars','rumah','banihara','saqifa','khatam','ihn','faqir','mustazil']), HEAT = [720, 960];
+const OUT_IDS = new Set(['haras','ihab','qubacastle','qurayza','waqif','uhudcave','uhud','rumat','baqi','ghars','rumah','banihara','saqifa','khatam','ihn','faqir','mustazil']), HEAT = [720, 960];
 const isOutdoor = p => p.cat === 'parks' || OUT_IDS.has(p.id);
 const inHeat = (s,e) => s < HEAT[1] && e > HEAT[0];
 // open on the chosen day, and open for at least the visit length inside the chosen from–to window (outside the midday heat if outdoors)
@@ -502,13 +508,13 @@ const rideCost = L => L.items.filter(x => x.type === 'travel' && (x.mode === 'ca
 /* نوع كل مكان | the type of each place: a plan takes one of each type when it can (build). A place not listed here counts as its interest (cat). */
 const KINDS = {
   museum:'manuscripts seerah archexh darmadinah hejaz quranc safiyyah creation khair qisat sirah callig madmuseum amoudi artscenter',
-  mount:'maharis uhud rumat uhudcave qurayza uhudview sela ayr banihara', well:'ihab ghars rumah khatam ihn faqir mustazil', cemetery:'baqi',
-  landmark:'qubacastle saqifa urwa waqif', farm:'datefarm salman aliya ajwafarm marbad', market:'qubasouq hakaya datemkt souq castle basmat milaf',
+  mount:'maharis uhud rumat uhudcave qurayza uhudview sela ayr banihara', well:'haras ihab ghars rumah khatam ihn faqir mustazil', cemetery:'baqi',
+  landmark:'qubacastle saqifa urwa waqif', farm:'awffarm khawaja datefarm salman aliya ajwafarm marbad', market:'qubasouq hakaya datemkt souq castle basmat milaf',
   mall:'oberoi citymall mazaya qubablvd mall majidi alnoor alqarrat manar aliat mac anwar familymall sultana',
   walk:'qubawalk qanat hijrahwalk aqiqwalk halimawalk muqrin shuran qubafront maqsid qubasq',
   park:'kfpark qwpark princepark khalidiyah qaswa baydaa reefbustan volcanic kfdpark medpark', wadi:'aqiq wadijinn', view:'overlook frame',
   cinema:'empire', bowling:'pinz bowlwood bowlplanet', billiards:'trend marsa billibar gamesclub', escape:'escape',
-  play:'nemo drivemode funday sparkys sparkys2 hokair khatqafz landactive funtory happy chuck kinetic', cafe:'sweets qissat dabiat noon x44'
+  play:'badrani nemo drivemode funday sparkys sparkys2 hokair khatqafz landactive funtory happy chuck kinetic', cafe:'sweets qissat dabiat noon x44'
 };
 const KIND = {}; for (const k in KINDS) for (const id of KINDS[k].split(' ')) KIND[id] = k;
 const kindOf = p => KIND[p.id] || p.cat;
