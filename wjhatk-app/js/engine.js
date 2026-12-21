@@ -163,7 +163,7 @@ const GHOURS = {
   khatqafz:{d:[16,24], 4:[16,25], 5:[16,25]}, uhudview:{d:[9,18.5]}, ihn:{d:[9,24], 5:null}, faqir:{d:[9,17], 5:[13,17]},
   reefbustan:{d:[16,25.5], 4:[16,26], 5:[16,26]}, gamesclub:{d:[17,26], 4:[17,28], 5:[17,28], 6:[17,27]},
   happy:{d:[15,24]}, escape:{d:[16,24], 0:null}, familymall:{d:[8,25], 5:[16,25]}, basmat:{d:[7.5,26.5], 5:[14,26.5]},
-  chuck:{d:[14,24], 4:[12,25], 5:[13,25]}, kinetic:{d:[16,24], 5:[14,24], 6:[14,24]},
+  chuck:{d:[14,24], 4:[12,25], 5:[13,25]}, kinetic:{d:[16,24], 5:[14,24], 6:[14,24]}, sultana:{d:[10,24], 5:[16,24]},
   // not on Google Maps: Empire's first show is about 10 am (elCinema) and the mall closes at 1 am; Khair Al-Khalq is in the As Safiyyah building, so its hours
   empire:{d:[10,25], 5:[14,25]}, khair:{d:[7,23.5], 5:[13,24]}
 };
@@ -431,12 +431,28 @@ function poolOf(c){ return PLACES.filter(p => c.cats.includes(p.cat) && allowed(
    the one that leaves the day with the fewest car or taxi rides (each ride counts 3 plus its km). It also builds the plan
    the simple way (always the best-scored place) and keeps whichever visits more places, then has fewer rides. */
 const rideCost = L => L.items.filter(x => x.type === 'travel' && (x.mode === 'car' || x.mode === 'taxi')).reduce((a,x) => a+3+x.k, 0);
+/* نوع كل مكان | the type of each place: a plan takes one of each type when it can (build). A place not listed here counts as its interest (cat). */
+const KINDS = {
+  museum:'seerah archexh darmadinah hejaz quranc safiyyah creation khair qisat sirah callig madmuseum amoudi artscenter',
+  mount:'uhud rumat uhudcave qurayza uhudview sela ayr banihara', well:'ghars rumah khatam ihn faqir mustazil', cemetery:'baqi',
+  landmark:'saqifa urwa waqif', farm:'datefarm salman aliya ajwafarm marbad', market:'datemkt souq castle basmat milaf',
+  mall:'mall majidi alnoor alqarrat manar aliat mac anwar familymall sultana',
+  walk:'qubawalk qanat hijrahwalk aqiqwalk halimawalk muqrin shuran qubafront maqsid qubasq',
+  park:'kfpark qwpark princepark khalidiyah qaswa baydaa reefbustan volcanic kfdpark medpark', wadi:'aqiq wadijinn', view:'overlook frame',
+  cinema:'empire', bowling:'pinz bowlwood bowlplanet', billiards:'trend marsa billibar gamesclub', escape:'escape',
+  play:'funday sparkys sparkys2 hokair khatqafz landactive funtory happy chuck kinetic', cafe:'sweets qissat dabiat noon x44'
+};
+const KIND = {}; for (const k in KINDS) for (const id of KINDS[k].split(' ')) KIND[id] = k;
+const kindOf = p => KIND[p.id] || p.cat;
+// a second place of the same type counts like 30 km of extra travel: in tests a bigger number removed no more repeats (the ones left are when nothing else fits the time)
+const KPEN = 30;
 function build(c){
   const days = dayList(c), pool = poolOf(c).map(id => P[id]), home = stay(c);
   const make = N => { const plan = days.map(() => []), used = new Set();
-    // balanced mix: each place already taken from the same interest counts like 4 km of extra travel
-    const same = (p,i) => plan[i].filter(id => P[id].cat === p.cat).length;
-    const score = (p,loc,d,i) => { const k = km(loc,p); return k+(k > walkKm(c) ? 3 : 0)+km(home,p)*0.7-p.pri*2.5+same(p,i)*4-(p.id==='quba'&&d.dt.getUTCDay()===6?2:0) };
+    // balanced mix: each place already taken from the same interest counts like 4 km of extra travel,
+    // and one place of each type (one museum, one mall, one bowling alley…): a second of a type costs KPEN, so it is only taken when nothing else fits
+    const same = (p,i) => plan[i].filter(id => P[id].cat === p.cat).length, sameKind = (p,i) => plan[i].filter(id => kindOf(P[id]) === kindOf(p)).length;
+    const score = (p,loc,d,i) => { const k = km(loc,p); return k+(k > walkKm(c) ? 3 : 0)+km(home,p)*0.7-p.pri*2.5+same(p,i)*4+sameKind(p,i)*KPEN-(p.id==='quba'&&d.dt.getUTCDay()===6?2:0) };
     days.forEach((d,i) => { let loc = home;
       while (plan[i].length < 12){ const cands = [];
         for (const p of pool.filter(p => !used.has(p.id)).sort((a,b) => score(a,loc,d,i)-score(b,loc,d,i))){
