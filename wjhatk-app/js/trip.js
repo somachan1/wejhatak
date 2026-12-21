@@ -55,9 +55,7 @@ function render(){
   const on = $('#tabs .on'); if (on) on.scrollIntoView({inline:'center', block:'nearest'});
   const left = poolOf(c).filter(id => !PLAN.days.flat().includes(id));
   $('#screen').innerHTML = `
-    <div class="dayhead"><div><h2>${T('dayTypes')[c.dayType || (d.fri?'fri':'wd')]}</h2><small>${T('prayFor')} ${fmtDate(d.dt)}</small></div><span class="costpill">≈ ${v.cost} ${T('sar')} ${T('perPerson')}</span></div>
     ${c.wantGuide && c.guide ? guideBox(c) : ''}
-    <div class="pr">${['fajr','dhuhr','asr','maghrib','isha'].map(k => `<span>${k==='dhuhr'&&d.fri ? T('p').jumuah : T('p')[k]} ${tf(d.pt[k])}</span>`).join('')}</div>
     ${left.length ? `<button class="badge ideas" onclick="openLeftover()">${T('moreIdeas')(left.length)}</button><div style="height:8px"></div>` : ''}
     <div class="tl">${v.html}</div>
     ${ds.length > 1 && day === 0 ? `<p class="notice">↔ ${T('swipe')}</p>` : ''}
