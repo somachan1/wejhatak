@@ -14,7 +14,7 @@ const PL = [
 ['sab3','mosques','المساجد السبعة (غزوة الخندق)','The Seven Mosques (Battle of the Trench)',24.4767,39.5962,40,'x',6,22,0,0,'m',1,'',''],
 ['ghamama','mosques','مسجد الغمامة','Masjid al-Ghamama',24.4654,39.6084,20,'x',6,22,0,0,'l',0,'',''],
 ['jumuah','mosques','مسجد الجمعة','Masjid al-Jumu\'ah',24.4545,39.6121,20,'x',5,23,0,0,'l',0,'',''],
-['saqifa','mosques','سقيفة بني ساعدة','Saqifat Bani Sa\'ida',24.4695,39.6098,20,'x',7,22,0,0,'l',0,'',''],
+['saqifa','battle','سقيفة بني ساعدة','Saqifat Bani Sa\'ida',24.4695,39.6098,20,'x',7,22,0,0,'l',0,'',''],
 ['seerah','battle','المتحف الدولي للسيرة النبوية','International Museum of the Prophet\'s Biography',24.4658,39.6094,75,'x',9,22,-1,1,'l',2,'',''],
 ['archexh','museums','معرض عمارة المسجد النبوي','Prophet\'s Mosque Architecture Exhibition',24.4683,39.6087,45,'x',9,21,-1,0,'l',0,'',''],
 ['darmadinah','museums','متحف دار المدينة','Dar Al Madinah Museum',24.4772,39.6879,60,'x',9,21,-1,1,'l',0,'',''],
@@ -29,16 +29,16 @@ const PL = [
 ['souq','shop','أسواق المنطقة المركزية (هدايا وعطور)','Central-area markets (gifts & perfume)',24.4660,39.6125,60,'e',9,24,-1,1,'l',0,'',''],
 ['mall','shop','الراشد ميغا مول','Al Rashid Mega Mall',24.4875,39.6492,90,'e',10,24,-1,2,'l',0,'',''],
 /* more places (Google Maps locations, 21 Dec 2026) */
-['baqi','mosques','مقبرة البقيع','Al-Baqi Cemetery',24.4672,39.6135,30,'m',6,9,0,0,'l',2,'زيارة الرجال في أوقات محددة، غالباً بعد الفجر والعصر','Men may visit at set times, usually after Fajr and Asr'],
+['baqi','battle','مقبرة البقيع','Al-Baqi Cemetery',24.4672,39.6135,30,'m',6,9,0,0,'l',2,'زيارة الرجال في أوقات محددة، غالباً بعد الفجر والعصر','Men may visit at set times, usually after Fajr and Asr'],
 ['miqat','mosques','مسجد ذي الحليفة (ميقات أبيار علي)','Dhul Hulaifah Miqat Mosque',24.4137,39.5430,30,'x',0,24,0,0,'l',1,'ميقات من يتجه من المدينة إلى مكة','The miqat for pilgrims heading to Makkah'],
 ['abubakr','mosques','مسجد أبي بكر الصديق','Masjid Abu Bakr as-Siddiq',24.4662,39.6064,15,'x',6,22,0,0,'l',0,'',''],
 ['alimosque','mosques','مسجد علي بن أبي طالب','Masjid Ali ibn Abi Talib',24.4670,39.6064,15,'x',6,22,0,0,'l',0,'',''],
 ['mustarah','mosques','مسجد المستراح','Masjid al-Mustarah',24.4918,39.6097,15,'x',6,22,0,0,'l',0,'',''],
 ['ijabah','mosques','مسجد الإجابة','Masjid al-Ijabah',24.4719,39.6184,15,'x',6,22,0,0,'l',0,'',''],
 ['anbariya','mosques','مسجد العنبرية','Al-Anbariya Mosque',24.4616,39.6017,15,'x',6,22,0,0,'l',0,'مسجد عثماني بجوار محطة سكة الحجاز','Ottoman-era mosque beside the Hejaz Railway station'],
-['ghars','mosques','بئر غرس','Ghars Well',24.4450,39.6272,30,'x',8,22,-1,0,'l',1,'',''],
-['rumah','mosques','بئر رومة (بئر عثمان)','Well of Uthman (Bir Rumah)',24.4945,39.5786,30,'m',8,17,-1,0,'m',0,'',''],
-['shuhada','battle','مسجد سيد الشهداء','Masjid Sayyid al-Shuhada',24.5033,39.6127,20,'m',5,23,0,0,'l',1,'',''],
+['ghars','battle','بئر غرس','Ghars Well',24.4450,39.6272,30,'x',8,22,-1,0,'l',1,'',''],
+['rumah','battle','بئر رومة (بئر عثمان)','Well of Uthman (Bir Rumah)',24.4945,39.5786,30,'m',8,17,-1,0,'m',0,'',''],
+['shuhada','mosques','مسجد سيد الشهداء','Masjid Sayyid al-Shuhada',24.5033,39.6127,20,'m',5,23,0,0,'l',1,'',''],
 ['banihara','battle','كهف بني حرام','Cave of Bani Haram',24.4742,39.5988,20,'m',6,18,0,0,'h',0,'يتطلب صعوداً قصيراً','Needs a short climb'],
 ['sirah','battle','السيرة (قرب مسجد قباء)','AL SIRAH (near Quba Mosque)',24.4394,39.6158,60,'x',9,23,-1,1,'l',1,'',''],
 ['urwa','museums','قصر عروة بن الزبير','Qasr Urwa ibn al-Zubayr',24.4504,39.5817,30,'a',8,18,0,0,'m',0,'',''],
@@ -71,7 +71,8 @@ const DAY_HOURS = {
 };
 const dow = c => toD(c.start).getUTCDay();
 function hoursOn(p, wd){ const h = DAY_HOURS[wd]; return h && p.id in h ? h[p.id] : [p.open, p.close] }
-const CATS = ['haram','mosques','battle','museums','food','shop','parks'], ICON = {haram:'🕌',mosques:'🧭',battle:'⛰',museums:'🏛',food:'🍯',shop:'🛍',parks:'🌳'};
+/* mosques are not an interest: the visitor meets them at prayer times (prayPlan), so rows with cat 'mosques' are never picked as visits */
+const CATS = ['haram','battle','museums','food','shop','parks'], ICON = {haram:'🕌',mosques:'🧭',battle:'⛰',museums:'🏛',food:'🍯',shop:'🛍',parks:'🌳'};
 const KIDS = ['qubawalk','kfpark','mall','datefarm','hejaz','seerah','aqiq','datemkt','funday','qisat','safiyyah','creation','princepark','qubafront','alnoor','qwpark'];
 const AREA = {central:{lat:24.4680,lng:39.6110},north:{lat:24.4950,lng:39.6100},east:{lat:24.4700,lng:39.6450},south:{lat:24.4420,lng:39.6170},west:{lat:24.4820,lng:39.5800}};
 const AREA_ICON = {central:'🕌',north:'⬆',east:'➡',south:'⬇',west:'⬅'};
@@ -196,8 +197,12 @@ function dayList(c){
 const NEAR_HARAM = 1.5, HIST_KM = 2.5, HIST_MIN = 20;
 let HMOSQ = null;
 function histMosques(){
-  if (!HMOSQ) HMOSQ = typeof G === 'undefined' ? [] : G.filter(g => g.lat && (g[0] === 'holy' || (g[0] === 'history' && /Mosque|Masjid/.test(g[1])))
-    && !/Nabawi|Baqi|Dhul Hulaifah/.test(g[1])).map(g => ({lat:g.lat, lng:g.lng, ar:g[2], en:g[1]}));
+  if (HMOSQ) return HMOSQ;
+  // the planner's own historic mosques (with their notes), then any other mosque in the places guide that is not one of them
+  HMOSQ = PLACES.filter(p => p.cat === 'mosques' && p.id !== 'miqat').map(p => ({lat:p.lat, lng:p.lng, ar:p.ar, en:p.en, nar:p.nar, nen:p.nen}));
+  if (typeof G !== 'undefined') for (const g of G){
+    if (!g.lat || !(g[0] === 'holy' || (g[0] === 'history' && /Mosque|Masjid/.test(g[1]))) || /Nabawi|Baqi|Dhul Hulaifah|Miqat/.test(g[1])) continue;
+    if (!HMOSQ.some(m => km(m, g) < 0.4)) HMOSQ.push({lat:g.lat, lng:g.lng, ar:g[2], en:g[1]}) }
   return HMOSQ;
 }
 // f: a prayer block; from: where the visitor is just before it
@@ -316,6 +321,8 @@ let S = defaults(); try { const s = JSON.parse(ls.get('wjhatkTrip')||'null');
 if (S.v !== 3){ const m = {rel:['haram','mosques','battle'],cul:['museums'],food:['food'],nat:['shop','parks']};
   S.cats = [...new Set((S.cats||[]).flatMap(k => m[k] || (CATS.includes(k) ? [k] : [])))]; if (!S.cats.length) S.cats = [...CATS];
   S.meals = ['lunch','dinner']; S.v = 3 }
+// the mosques interest was removed: mosques are prayer places only
+S.cats = (S.cats||[]).filter(k => CATS.includes(k)); if (!S.cats.length) S.cats = [...CATS];
 // the visitor only says "weekday" or "Friday"; prayer times use the next such day from today
 function dateFor(type){ const d = new Date(); for (let i = 0; i < 7; i++){ if ((d.getDay() === 5) === (type === 'fri')) return isoLocal(d); d.setDate(d.getDate()+1) } return isoLocal(d) }
 if (S.dayType !== 'fri' && S.dayType !== 'wd') S.dayType = toD(S.start).getUTCDay() === 5 ? 'fri' : 'wd';
@@ -330,6 +337,7 @@ function setDayType(t){ S.dayType = t; S.start = S.end = dateFor(t) }
 let PLAN = null; try { PLAN = JSON.parse(ls.get('wjhatkPlan')||'null') } catch(e){}
 if (PLAN && (!PLAN.s || PLAN.s.v !== 3)) PLAN = null;   // a plan saved by an older version is dropped; the visitor plans their day again
 if (PLAN){ PLAN.s.dayType = PLAN.s.dayType || (toD(PLAN.s.start).getUTCDay() === 5 ? 'fri' : 'wd'); PLAN.s.start = PLAN.s.end = dateFor(PLAN.s.dayType); Object.assign(PLAN.s, {group:'solo', adults:1, kids:0, elderly:false});
-  PLAN.s.area = {quba:'south', other:'central'}[PLAN.s.area] || (PLAN.s.area in AREA ? PLAN.s.area : 'central'); PLAN.s.transport = PLAN.s.transport || 'taxi'; PLAN.s.cuisines = PLAN.s.cuisines || ['local'] }
+  PLAN.s.area = {quba:'south', other:'central'}[PLAN.s.area] || (PLAN.s.area in AREA ? PLAN.s.area : 'central'); PLAN.s.transport = PLAN.s.transport || 'taxi'; PLAN.s.cuisines = PLAN.s.cuisines || ['local'];
+  PLAN.s.cats = PLAN.s.cats.filter(k => CATS.includes(k)); PLAN.days = PLAN.days.map(ids => ids.filter(id => P[id] && CATS.includes(P[id].cat))) }
 const saveS = () => ls.set('wjhatkTrip',JSON.stringify(S));
 const saveP = () => PLAN ? ls.set('wjhatkPlan',JSON.stringify(PLAN)) : ls.del('wjhatkPlan');
