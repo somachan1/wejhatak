@@ -425,7 +425,7 @@ G.push(
 ['food','Hawaif Pizza Napoli','حوايف بيتزا نابولي',4.9,314,'0xea2963603677da7b','','','italian',24.427,39.5855],
 ['food','Mashwa Shaker','مشوى شاكر',4.8,406,'0x3380052036c997a8','','','shawarma',24.4255,39.5978],
 ['food','Camel Burger (Al-Hijrah)','برجر الجمل (الهجرة)',4.7,564,'0xe2596270406049cf','Food truck.','عربة طعام.','burger',24.4157,39.6004],
-['food','Hippo (Al-Hijrah)','هيبو (الهجرة)',4.6,1151,'0x14172dbb9d6cb55','','','mixed',24.4243,39.5915],
+['food','Hippo (Al-Hijrah)','هيبو (الهجرة)',4.6,1151,'0x14172dbb9d6cb55','Sandwiches.','ساندويتشات.','burger',24.4243,39.5915],
 ['food','Mutabbaq Nubalaa Saba','مطبق نبلاء سبأ',4.9,244,'0x61027f932bfd1438','','','bfast',24.4192,39.6],
 ['food','Al-Kadi Restaurants','مطابخ ومطاعم الكادي',4.5,1616,'0x92af1f738acee62d','','','mixed',24.4158,39.5892],
 ['food','Daraj Al-Yasmeen','مطعم درج الياسمين',4.5,1551,'0xf8a7d92dff65a29c','','','shawarma',24.4242,39.5908],
@@ -725,7 +725,9 @@ function mealList(at, cuisines, kind, drinks){
    and a place farther than the visitor walks at that time, walkKm in engine.js, loses half a star),
    one branch per chain and nothing already chosen today. Used by layout() in engine.js; t is the meal time. */
 function mealPlace(at, used, c, kind, t){
-  const wk = typeof walkKm === 'function' ? walkKm(c, t) : 1.1, v = x => gscore(x[0])-0.1*x[1]-(x[1] > wk ? 0.5 : 0);
+  // a restaurant that is not one of the chosen cuisines (a mixed menu, the fallback) loses a whole star, so it is a last resort
+  const tags = new Set((c.cuisines || []).flatMap(k => CUIS[k] || [])), off = x => kind !== 'coffee' && kind !== 'late' && !tags.has(x[0][8]);
+  const wk = typeof walkKm === 'function' ? walkKm(c, t) : 1.1, v = x => gscore(x[0])-0.1*x[1]-(x[1] > wk ? 0.5 : 0)-(off(x) ? 1 : 0);
   const l = mealList(at, c.cuisines, kind, c.drinks).sort((a,b) => v(b) - v(a));
   const x = l.find(x => !used.has(mealChain(x[0]))); if (!x) return null;
   used.add(mealChain(x[0])); return x[0] }
