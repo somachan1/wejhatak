@@ -148,9 +148,11 @@ function tf(m){ m = Math.round(m); const h = Math.floor(m/60)%24, mi = ((m%60)+6
 /* ---------- التنقل | travel ---------- */
 function km(a,b){ const dLat=(b.lat-a.lat)*RAD, dLng=(b.lng-a.lng)*RAD, x=Math.sin(dLat/2)**2+Math.cos(a.lat*RAD)*Math.cos(b.lat*RAD)*Math.sin(dLng/2)**2; return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))*1.3 }
 // t: the minute of the day the trip starts (used to skip bus routes that are not running then)
+// how far the visitor is asked to walk: about 20 minutes, less in the midday heat (12-4 pm) and for elderly travellers
+const walkKm = (c,t) => c.elderly ? 0.6 : t != null && t >= 720 && t < 960 ? 1.1 : 1.6;
 function travel(c,a,b,t){ const k = km(a,b); if (k < 0.15) return {min:0,k};
   const walkMin = k/(c.elderly?3:4.5)*60;
-  if (k <= (c.elderly?0.6:1.1)) return {min:ceil5(walkMin),mode:'walk',k};
+  if (k <= walkKm(c,t)) return {min:ceil5(walkMin),mode:'walk',k};
   // own car: drive + parking; otherwise a taxi or ride app
   if (c.transport === 'car') return {min:ceil5(10+k/25*60),mode:'car',k};
   // bus: a real Madinah Bus route (walk to the stop, wait, ride, walk on); walk if that is quicker; taxi if no route fits
@@ -340,26 +342,31 @@ const order = ids => ids.map((id,i) => [id,i]).sort((a,b) => SLOT[P[a[0]].slot]-
 // the visitor picks interests only; every open, affordable place in them is a candidate
 function poolOf(c){ return PLACES.filter(p => c.cats.includes(p.cat) && allowed(p,c)).map(p => p.id) }
 
-/* ---------- بناء الخطة | build the plan ---------- */
+/* ---------- بناء الخطة | build the plan ----------
+   Nearby first, to keep car and taxi rides few: a place counts its distance from the last one, a 3 km penalty if it is not
+   walkable from there, and 0.7 of its distance from where the visitor stays. Among the 5 best candidates the planner takes
+   the one that leaves the day with the fewest car or taxi rides (each ride counts 3 plus its km). It also builds the plan
+   the simple way (always the best-scored place) and keeps whichever visits more places, then has fewer rides. */
+const rideCost = L => L.items.filter(x => x.type === 'travel' && (x.mode === 'car' || x.mode === 'taxi')).reduce((a,x) => a+3+x.k, 0);
 function build(c){
-  const days = dayList(c), pool = poolOf(c).map(id => P[id]), plan = days.map(() => []), used = new Set();
-  // balanced mix: each place already taken from the same interest counts like 6 km of extra travel
-  const same = (p,i) => plan[i].filter(id => P[id].cat === p.cat).length;
-  const score = (p,loc,d,i) => km(loc,p)-p.pri*2.5+same(p,i)*6-(p.id==='quba'&&d.dt.getUTCDay()===6?2:0);
-  const fill = () => days.forEach((d,i) => {
-    let loc = plan[i].length ? P[plan[i][plan[i].length-1]] : stay(c);
-    while (plan[i].length < 12){
-      let ok = false;
-      for (const p of pool.filter(p => !used.has(p.id)).sort((a,b) => score(a,loc,d,i)-score(b,loc,d,i))){
-        // in its usual place in the day first; otherwise as the last choice, so it only fills a gap left between fixed times (prayers, meals)
-        const t = [order([...plan[i],p.id]), [...plan[i],p.id]].find(t => !layout(d,t,c).overflow.length);
-        if (t){ plan[i] = t; used.add(p.id); loc = p; ok = true; break }
-      }
-      if (!ok) break;
-    }
-  });
-  fill();
-  return {s:JSON.parse(JSON.stringify(c)), days:plan};
+  const days = dayList(c), pool = poolOf(c).map(id => P[id]), home = stay(c);
+  const make = N => { const plan = days.map(() => []), used = new Set();
+    // balanced mix: each place already taken from the same interest counts like 4 km of extra travel
+    const same = (p,i) => plan[i].filter(id => P[id].cat === p.cat).length;
+    const score = (p,loc,d,i) => { const k = km(loc,p); return k+(k > walkKm(c) ? 3 : 0)+km(home,p)*0.7-p.pri*2.5+same(p,i)*4-(p.id==='quba'&&d.dt.getUTCDay()===6?2:0) };
+    days.forEach((d,i) => { let loc = home;
+      while (plan[i].length < 12){ const cands = [];
+        for (const p of pool.filter(p => !used.has(p.id)).sort((a,b) => score(a,loc,d,i)-score(b,loc,d,i))){
+          // in its usual place in the day first; otherwise as the last choice, so it only fills a gap left between fixed times (prayers, meals)
+          for (const t of [order([...plan[i],p.id]), [...plan[i],p.id]]){ const L = layout(d,t,c);
+            if (!L.overflow.length){ cands.push({p, t, v:score(p,loc,d,i)+(N > 1 ? rideCost(L) : 0)}); break } }
+          if (cands.length >= N) break }
+        if (!cands.length) break;
+        const b = cands.sort((x,y) => x.v-y.v)[0]; plan[i] = b.t; used.add(b.p.id); loc = b.p } });
+    const L = layout(days[0], plan[0], c);
+    return {plan, acts:L.items.filter(x => x.type === 'act').length, rides:rideCost(L)} };
+  const a = make(5), b = make(1), best = a.acts > b.acts || (a.acts === b.acts && a.rides <= b.rides) ? a : b;
+  return {s:JSON.parse(JSON.stringify(c)), days:best.plan};
 }
 
 /* ---------- الحالة المحفوظة | saved state ---------- */
