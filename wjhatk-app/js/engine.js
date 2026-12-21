@@ -133,6 +133,13 @@ const PL = [
 ['chuck','fun','تشكي تشيز','Chuck E. Cheese',24.4867,39.5867,90,'e',14,24,-1,2,'l',0,'ألعاب أطفال ووجبات','Children\'s games and food'],
 ['kinetic','fun','كاينتك (طريق السلام)','Kinetic (Al-Salam Road)',24.4865,39.5295,75,'e',16,24,-1,1,'l',0,'صالة ألعاب حركية','Active games park'],
 ['sultana','shop','حدائق سلطانة مول','Sultanah Gardens Mall',24.4826,39.5723,45,'e',10,24,-1,1,'l',0,'',''],
+/* more near Uhud and the south (Google Maps, 22 Dec 2026) */
+['maharis','parks','مهاريس جبل أحد','Maharis of Uhud',24.5155,39.6147,40,'m',6,18,0,0,'h',0,'تجاويف صخرية يتجمع فيها ماء المطر','Rock hollows that hold rainwater'],
+['mazaya','shop','مزايا مول','Mazaya Mall',24.4847,39.6105,45,'e',8,24,-1,1,'l',0,'',''],
+['qubablvd','shop','بوليفارد قباء','Quba Boulevard',24.4078,39.6257,60,'e',10,24,-1,1,'l',0,'شارع تسوق مفتوح فيه مطاعم','Open-air shopping street with restaurants'],
+['hakaya','shop','حكاية الحي التراثي','Hakaya Heritage Market',24.4173,39.6097,45,'e',14,25,-1,1,'l',0,'سوق بطابع تراثي بجوار حديقة الملك فهد','Heritage-style market by King Fahd Park'],
+['nemo','fun','ملاهي نيمو لاند','Nemo Land',24.3783,39.6188,75,'e',15,24,-1,1,'l',0,'ملاهي أطفال','Children\'s rides'],
+['drivemode','fun','درايف مود','Drive Mode',24.4157,39.5898,60,'e',16,28,-1,1,'l',0,'ألعاب قيادة','Driving games'],
 ];
 const P = {};
 PL.forEach(r => { const [id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq] = r; P[id] = {id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq} });
@@ -164,6 +171,7 @@ const GHOURS = {
   reefbustan:{d:[16,25.5], 4:[16,26], 5:[16,26]}, gamesclub:{d:[17,26], 4:[17,28], 5:[17,28], 6:[17,27]},
   happy:{d:[15,24]}, escape:{d:[16,24], 0:null}, familymall:{d:[8,25], 5:[16,25]}, basmat:{d:[7.5,26.5], 5:[14,26.5]},
   chuck:{d:[14,24], 4:[12,25], 5:[13,25]}, kinetic:{d:[16,24], 5:[14,24], 6:[14,24]}, sultana:{d:[10,24], 5:[16,24]},
+  mazaya:{d:[8,24]}, qubablvd:{d:[10,24], 5:[16,24]}, hakaya:{d:[14,25]}, nemo:{d:[15,24], 4:[16,25], 5:[16,25]}, drivemode:{d:[16,28]},
   // not on Google Maps: Empire's first show is about 10 am (elCinema) and the mall closes at 1 am; Khair Al-Khalq is in the As Safiyyah building, so its hours
   empire:{d:[10,25], 5:[14,25]}, khair:{d:[7,23.5], 5:[13,24]}
 };
@@ -332,11 +340,12 @@ function histMosques(){
 }
 // f: a prayer block; from: where the visitor is just before it; t (optional): when they leave from there.
 // With t, a place they cannot reach in time is skipped for the next one: the Haram, then a historic mosque, then the nearest mosque.
-function prayPlan(f,from,c,t){
+// used (optional): the mosques already prayed at today, so each prayer is at a different one (the Haram is the exception: praying there again is the point of the visit)
+function prayPlan(f,from,c,t,used){
   const j = f.k === 'jumuah', opts = [];
   if (km(from,HARAM) <= NEAR_HARAM) opts.push({at:'haram', loc:HARAM, start:f.adhan-(j?45:15), dur:j?90:40});
   let best = null, bk = HIST_KM;
-  for (const m of histMosques()){ const k = km(from,m); if (k <= bk){ bk = k; best = m } }
+  for (const m of histMosques()){ const k = km(from,m); if (k <= bk && !(used && used.has(m.en))){ bk = k; best = m } }
   if (best && travel(c,from,best,f.adhan-30).min <= HIST_MIN) opts.push({at:best, loc:best, start:f.adhan-(j?20:10), dur:j?60:35});
   opts.push({at:null, loc:null, start:f.adhan-(j?20:5), dur:j?60:30});
   return t == null ? opts[0] : opts.find(o => t+(o.loc ? travel(c,from,o.loc,t).min : 0) <= o.start) || opts[opts.length-1];
@@ -366,7 +375,7 @@ function fixedBlocks(d,c){
 
 /* ---------- ترتيب الأنشطة في اليوم | lay activities into a day ---------- */
 function layout(d,ids,c){
-  const items = [], q = ids.filter(id => P[id]).map(id => P[id]), H = q.find(a => a.id === 'nabawi'), eat = new Set(); let cur = d.start, loc = stay(c);
+  const items = [], q = ids.filter(id => P[id]).map(id => P[id]), H = q.find(a => a.id === 'nabawi'), eat = new Set(), prayed = new Set(); let cur = d.start, loc = stay(c);
   const go = (to, s, tr) => { if (tr.min) items.push({type:'travel',s:s-tr.min,e:s,...tr}) };
   const fb = fixedBlocks(d,c);
   for (let fi = 0; fi < fb.length; fi++){
@@ -389,7 +398,7 @@ function layout(d,ids,c){
         const e = s+dur(a,c);
         let ok;
         if (wantH || after) ok = e+travel(c,a,HARAM,e).min+(wantH ? hd : 0) <= hs;
-        else if (isP){ const pp = prayPlan(f,a,c,relax ? e : undefined); ok = e+(pp.loc ? travel(c,a,pp.loc,e).min : 0) <= pp.start }
+        else if (isP){ const pp = prayPlan(f,a,c,relax ? e : undefined,prayed); ok = e+(pp.loc ? travel(c,a,pp.loc,e).min : 0) <= pp.start }
         else ok = e+(f.loc ? travel(c,a,f.loc,e).min : 0) <= f.start;
         if (ok){ pick = i; pl = {a,tr,s,e}; break }
       } }
@@ -400,7 +409,15 @@ function layout(d,ids,c){
     if (wantH){ const tr = travel(c,loc,HARAM,cur), s = Math.max(cur+tr.min, hs-hd);
       go(HARAM, s, tr); items.push({type:'act',id:H.id,s,e:s+hd,haramPrayer:true}); cur = s+hd; loc = HARAM; q.splice(q.indexOf(H),1) }
     if (f.type === 'end') break;
-    if (isP){ const pp = after ? {at:'haram', loc:HARAM, start:hs, dur:f.k === 'jumuah'?90:40} : prayPlan(f,loc,c,cur), tr = pp.loc ? travel(c,loc,pp.loc,cur) : {min:0}, s = Math.max(pp.start,cur+tr.min);
+    // nothing else fits before this prayer and at least 45 minutes would be left empty since the last prayer: a coffee break at a café close by
+    if (isP && !wantH && !after && items.some(x => x.type === 'prayer') && typeof mealPlace === 'function'){
+      const pp0 = prayPlan(f,loc,c,cur,prayed), slack = pp0.start-(cur+(pp0.loc ? travel(c,loc,pp0.loc,cur).min : 0));
+      if (slack >= 45){ const g = mealPlace(loc, eat, c, 'coffee', cur);
+        if (g){ const gl = {lat:g.lat, lng:g.lng}, tr = travel(c,loc,gl,cur), s = cur+tr.min, pp = prayPlan(f,gl,c,s+30,prayed), e = Math.min(s+60, pp.start-(pp.loc ? travel(c,gl,pp.loc,s+30).min : 0));
+          if (e-s >= 30){ go(gl, s, tr); items.push({type:'meal',k:'coffee',rest:true,loc:gl,g,s,e}); cur = e; loc = gl }
+          else eat.delete(mealChain(g)) } } }
+    if (isP){ const pp = after ? {at:'haram', loc:HARAM, start:hs, dur:f.k === 'jumuah'?90:40} : prayPlan(f,loc,c,cur,prayed), tr = pp.loc ? travel(c,loc,pp.loc,cur) : {min:0}, s = Math.max(pp.start,cur+tr.min);
+      if (pp.at && pp.at !== 'haram') prayed.add(pp.at.en);
       go(pp.loc, s, tr); items.push({...f,at:pp.at,loc:pp.loc,s,e:s+pp.dur}); cur = s+pp.dur; if (pp.loc) loc = pp.loc;
       if (after){ // visit after the prayer, shortened (to at least 30 minutes) so it does not run into the next prayer or the end of the day
         const np = fb.slice(fi+1).find(b => b.type === 'prayer'), lim = Math.min(d.end, np ? np.adhan-(np.k === 'jumuah'?45:15) : d.end);
@@ -434,20 +451,26 @@ const rideCost = L => L.items.filter(x => x.type === 'travel' && (x.mode === 'ca
 /* نوع كل مكان | the type of each place: a plan takes one of each type when it can (build). A place not listed here counts as its interest (cat). */
 const KINDS = {
   museum:'seerah archexh darmadinah hejaz quranc safiyyah creation khair qisat sirah callig madmuseum amoudi artscenter',
-  mount:'uhud rumat uhudcave qurayza uhudview sela ayr banihara', well:'ghars rumah khatam ihn faqir mustazil', cemetery:'baqi',
-  landmark:'saqifa urwa waqif', farm:'datefarm salman aliya ajwafarm marbad', market:'datemkt souq castle basmat milaf',
-  mall:'mall majidi alnoor alqarrat manar aliat mac anwar familymall sultana',
+  mount:'maharis uhud rumat uhudcave qurayza uhudview sela ayr banihara', well:'ghars rumah khatam ihn faqir mustazil', cemetery:'baqi',
+  landmark:'saqifa urwa waqif', farm:'datefarm salman aliya ajwafarm marbad', market:'hakaya datemkt souq castle basmat milaf',
+  mall:'mazaya qubablvd mall majidi alnoor alqarrat manar aliat mac anwar familymall sultana',
   walk:'qubawalk qanat hijrahwalk aqiqwalk halimawalk muqrin shuran qubafront maqsid qubasq',
   park:'kfpark qwpark princepark khalidiyah qaswa baydaa reefbustan volcanic kfdpark medpark', wadi:'aqiq wadijinn', view:'overlook frame',
   cinema:'empire', bowling:'pinz bowlwood bowlplanet', billiards:'trend marsa billibar gamesclub', escape:'escape',
-  play:'funday sparkys sparkys2 hokair khatqafz landactive funtory happy chuck kinetic', cafe:'sweets qissat dabiat noon x44'
+  play:'nemo drivemode funday sparkys sparkys2 hokair khatqafz landactive funtory happy chuck kinetic', cafe:'sweets qissat dabiat noon x44'
 };
 const KIND = {}; for (const k in KINDS) for (const id of KINDS[k].split(' ')) KIND[id] = k;
 const kindOf = p => KIND[p.id] || p.cat;
+// the minutes left empty between prayers, counting only gaps of 45 minutes or more (a coffee break that layout() adds to fill a gap counts as empty)
+function prayerGaps(L){ const it = L.items, pr = it.filter(x => x.type === 'prayer'); let n = 0;
+  for (let i = 0; i+1 < pr.length; i++){ const a = pr[i].e, b = pr[i+1].s, busy = it.filter(x => x.s >= a && x.e <= b && !x.rest).reduce((s,x) => s+x.e-x.s, 0);
+    if (b-a-busy >= 45) n += b-a-busy }
+  return n }
 // a second place of the same type counts like 30 km of extra travel: in tests a bigger number removed no more repeats (the ones left are when nothing else fits the time)
 const KPEN = 30;
 function build(c){
   const days = dayList(c), pool = poolOf(c).map(id => P[id]), home = stay(c);
+  const extraPool = PLACES.filter(p => !c.cats.includes(p.cat) && CATS.includes(p.cat) && allowed(p,c));
   const make = N => { const plan = days.map(() => []), used = new Set();
     // balanced mix: each place already taken from the same interest counts like 4 km of extra travel,
     // and one place of each type (one museum, one mall, one bowling alley…): a second of a type costs KPEN, so it is only taken when nothing else fits
@@ -461,7 +484,16 @@ function build(c){
             if (!L.overflow.length){ cands.push({p, t, v:score(p,loc,d,i)+(N > 1 ? rideCost(L) : 0)}); break } }
           if (cands.length >= N) break }
         if (!cands.length) break;
-        const b = cands.sort((x,y) => x.v-y.v)[0]; plan[i] = b.t; used.add(b.p.id); loc = b.p } });
+        const b = cands.sort((x,y) => x.v-y.v)[0]; plan[i] = b.t; used.add(b.p.id); loc = b.p }
+      // a gap of 45 minutes or more left between two prayers (say only parks were chosen, and it is the midday heat): it takes the best
+      // open place from outside the chosen interests that fits there and shortens the gap by at least 20 minutes
+      for (let tries = 0; tries < 4; tries++){ const g0 = prayerGaps(layout(d,plan[i],c)); if (g0 < 45) break;
+        let got = null;
+        for (const p of extraPool.filter(p => !used.has(p.id)).sort((a,b) => score(a,loc,d,i)-score(b,loc,d,i)).slice(0,12)){
+          for (const t of [order([...plan[i],p.id]), [...plan[i],p.id]]){ const L = layout(d,t,c);
+            if (!L.overflow.length && prayerGaps(L) <= g0-20){ got = {p,t}; break } }
+          if (got) break }
+        if (!got) break; plan[i] = got.t; used.add(got.p.id) } });
     const L = layout(days[0], plan[0], c);
     return {plan, acts:L.items.filter(x => x.type === 'act').length, rides:rideCost(L)} };
   const a = make(5), b = make(1), best = a.acts > b.acts || (a.acts === b.acts && a.rides <= b.rides) ? a : b;
