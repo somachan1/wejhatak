@@ -152,6 +152,9 @@ const PL = [
 ['awffarm','parks','مزرعة الصحابي عبدالرحمن بن عوف','Abdulrahman ibn Awf Farm',24.4341,39.6299,45,'m',8.75,24,-1,1,'m',0,'مزرعة ومحل تمور','Date farm and shop'],
 ['khawaja','parks','عجوة العالية (مزارع خواجة)','Ajwa Al-Aliya (Khawaja Farms)',24.4328,39.6232,45,'m',7,22,-1,1,'m',0,'مزرعة عجوة','Ajwa farm'],
 ['badrani','fun','ملاهي الطفل المغامر (البدراني)','Al-Tifl al-Mughamir (Al-Badrani)',24.4470,39.6806,60,'e',16,24,-1,1,'l',0,'ملاهي أطفال','Children\'s rides'],
+/* more in the east and north (Google Maps, 22 Dec 2026) */
+['jabalpark','parks','حديقة الجبل','Al-Jabal Park',24.5135,39.6929,60,'e',16,24,0,0,'m',0,'حديقة كبيرة على سفح جبل','Large hillside park'],
+['oyouncastle','heritage','قلعة العيون العثمانية','Al-Oyoun Ottoman Castle',24.5031,39.6004,20,'m',6,22,0,0,'l',0,'بقايا قلعة عثمانية','Ruins of an Ottoman fort'],
 ];
 const P = {};
 PL.forEach(r => { const [id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq] = r; P[id] = {id,cat,ar,en,lat,lng,dur,slot,open,close,cost,price,walk,pri,nar,nen,mq} });
@@ -304,7 +307,7 @@ function busTrip(c,a,b,t){
 const stay = c => AREA[c.area] || AREA.central;
 const dur = (a,c) => Math.round(a.dur*(c.elderly?1.2:1)*(c.kids>0?1.1:1)/5)*5;
 /* outdoor places (parks, nature, farms, open historic sites) are visited only before 12 pm or after 4 pm, out of the midday heat */
-const OUT_IDS = new Set(['haras','ihab','qubacastle','qurayza','waqif','uhudcave','uhud','rumat','baqi','ghars','rumah','banihara','saqifa','khatam','ihn','faqir','mustazil']), HEAT = [720, 960];
+const OUT_IDS = new Set(['oyouncastle','haras','ihab','qubacastle','qurayza','waqif','uhudcave','uhud','rumat','baqi','ghars','rumah','banihara','saqifa','khatam','ihn','faqir','mustazil']), HEAT = [720, 960];
 const isOutdoor = p => p.cat === 'parks' || OUT_IDS.has(p.id);
 const inHeat = (s,e) => s < HEAT[1] && e > HEAT[0];
 // open on the chosen day, and open for at least the visit length inside the chosen from–to window (outside the midday heat if outdoors)
@@ -509,10 +512,10 @@ const rideCost = L => L.items.filter(x => x.type === 'travel' && (x.mode === 'ca
 const KINDS = {
   museum:'manuscripts seerah archexh darmadinah hejaz quranc safiyyah creation khair qisat sirah callig madmuseum amoudi artscenter',
   mount:'maharis uhud rumat uhudcave qurayza uhudview sela ayr banihara', well:'haras ihab ghars rumah khatam ihn faqir mustazil', cemetery:'baqi',
-  landmark:'qubacastle saqifa urwa waqif', farm:'awffarm khawaja datefarm salman aliya ajwafarm marbad', market:'qubasouq hakaya datemkt souq castle basmat milaf',
+  landmark:'oyouncastle qubacastle saqifa urwa waqif', farm:'awffarm khawaja datefarm salman aliya ajwafarm marbad', market:'qubasouq hakaya datemkt souq castle basmat milaf',
   mall:'oberoi citymall mazaya qubablvd mall majidi alnoor alqarrat manar aliat mac anwar familymall sultana',
   walk:'qubawalk qanat hijrahwalk aqiqwalk halimawalk muqrin shuran qubafront maqsid qubasq',
-  park:'kfpark qwpark princepark khalidiyah qaswa baydaa reefbustan volcanic kfdpark medpark', wadi:'aqiq wadijinn', view:'overlook frame',
+  park:'jabalpark kfpark qwpark princepark khalidiyah qaswa baydaa reefbustan volcanic kfdpark medpark', wadi:'aqiq wadijinn', view:'overlook frame',
   cinema:'empire', bowling:'pinz bowlwood bowlplanet', billiards:'trend marsa billibar gamesclub', escape:'escape',
   play:'badrani nemo drivemode funday sparkys sparkys2 hokair khatqafz landactive funtory happy chuck kinetic', cafe:'sweets qissat dabiat noon x44'
 };
