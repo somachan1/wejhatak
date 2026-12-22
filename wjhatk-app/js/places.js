@@ -903,8 +903,9 @@ function mealList(at, cuisines, kind, drinks){
    and a place farther than the visitor walks at that time, walkKm in engine.js, loses half a star),
    one branch per chain and nothing already chosen today. Used by layout() in engine.js; t is the meal time.
    to: where the visitor goes after the meal (set by the meal swap): then places near either stop are looked at, and the distance
-   that counts is the detour between the two (plus half the distance to the nearer one), so one on the way comes first. */
-function mealPlace(at, used, c, kind, t, to){
+   that counts is the detour between the two (plus half the distance to the nearer one), so one on the way comes first.
+   maxKm: only places at most that far from at (null when it does not fit: nothing is marked as used then). */
+function mealPlace(at, used, c, kind, t, to, maxKm){
   // a restaurant that is not one of the chosen cuisines (a mixed menu, the fallback) loses a whole star, so it is a last resort
   const tags = new Set((c.cuisines || []).flatMap(k => CUIS[k] || [])), off = x => kind !== 'coffee' && kind !== 'late' && !tags.has(x[0][8]);
   const wk = typeof walkKm === 'function' ? walkKm(c, t) : 1.1;
@@ -913,6 +914,7 @@ function mealPlace(at, used, c, kind, t, to){
     l = l.concat(mealList(to, c.cuisines, kind, c.drinks).filter(x => !seen.has(x[0])).map(x => [x[0], km(at, x[0])]));
     const dk = g => { const a = km(at, g), b = km(g, to); return a+b-ab+0.5*Math.min(a, b) };
     v = x => gscore(x[0])-0.25*dk(x[0])-(dk(x[0]) > wk ? 0.5 : 0)-(off(x) ? 1 : 0) }
+  if (maxKm != null) l = l.filter(x => x[1] <= maxKm);
   l = l.sort((a,b) => v(b) - v(a));
   const x = l.find(x => !used.has(mealChain(x[0]))); if (!x) return null;
   used.add(mealChain(x[0])); return x[0] }
