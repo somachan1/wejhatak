@@ -853,6 +853,14 @@ G.push(
 ['farm','Abdulrahman Al-Jilani Farm','مزرعة عبد الرحمن الجيلاني',4.2,39,'0xe51ffd1ec2ed2b6a','','','',24.5292,39.5876],
 ['farm','Sheikha Fawzia Farm','مزرعة الشيخة فوزية',4.3,12,'0xc73d41a9805179ff','','','',24.4945,39.6351]);
 
+/* ---------- more in the west, second pass (Google Maps, 22 Dec 2026) ---------- */
+G.push(
+['family','Al-Amoudi Garden','حديقة العمودي',4.2,233,'0x7b4d030b0536d5d1','Neighbourhood park near Sultanah Road.','حديقة حي قرب طريق السلطانة.','',24.4813,39.5739],
+['walk','Wadi al-Aqiq Walk (Qiblatayn roads)','ممشى وادي العقيق (طرق القبلتين)',4.6,15,'0x32accdc62aff4b0e','Riverside path along Wadi al-Aqiq north of Masjid al-Qiblatayn.','ممشى على ضفاف وادي العقيق شمال مسجد القبلتين.','',24.4917,39.5728],
+['walk','Bir Uthman Walkway','ممشى بئر عثمان',4.5,11,'0xaf91e7ce95dbadb','','','',24.4926,39.5821],
+['family','Al-Qiblatayn Garden','حديقة القبلتين',4.3,12,'0x57fa0bf620eb772f','','','',24.4861,39.5784],
+['farm','Ayesh Barrak Al-Maghdhawi Farm','مزرعة عايش براك المغذوي',4.7,12,'0x320ddd7040a8fb4a','','','',24.4740,39.5707]);
+
 /* ---------- neighbourhoods ---------- */
 const NB = [['central','المنطقة المركزية (حول الحرم)','Central area (around the Haram)',24.4675,39.6110],['quba','قباء','Quba',24.4420,39.6170],['awali','العوالي والجنوب الشرقي','Al-Awali & south-east',24.4330,39.6480],['south','العزيزية وجنوب المدينة','Al-Aziziyah & south',24.4200,39.6100],['uhud','أحد وسيد الشهداء','Uhud & Sayyid al-Shuhada',24.5000,39.6120],['west','القبلتين وسلطانة','Qiblatayn & Sultanah',24.4830,39.5820],['north','شمال غرب المدينة (النور مول)','North-west (Al Noor Mall area)',24.5020,39.5920],['east','شرق المدينة (الراشد مول)','East (Al Rashid Mall area)',24.4850,39.6450],['out','أطراف المدينة وخارجها','Outskirts & beyond',0,0]];
 const dkm = (a,b,c,d) => { const r = Math.PI/180, x = Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2; return 12742*Math.asin(Math.sqrt(x)) };
